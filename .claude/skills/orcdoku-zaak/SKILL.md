@@ -52,6 +52,8 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
   (makkelijk 1, gemiddeld 2, moeilijk 3) en geeft iedereen behalve de moordenaar een positieve aanwijzing -
   de gebruiker vindt veel "niet naast"-hints onprettig. `--spoil` toont de oplossing (niet aan de gebruiker tonen).
 - Faalt hij ("geen geschikte puzzel")? Meer of andere voorwerpen, andere seed, of andere moeilijkheid.
+  `--why` toont waarom pogingen afgewezen worden (r3 = geen opties meer, r5 = startpunten, r8 = te veel gokwerk).
+  10x10 lukt, maar ongeveer 1 op 3 seeds; een mislukte seed duurt ±1,5 minuut. Probeer er 6 en kies.
 - Daarna: id in `puzzles/index.json`, `node tools/check.mjs`, screenshot (stap 9 hieronder).
 - Wil de gebruiker iets bijsturen ("die aanwijzing is te makkelijk"), pas dan het gegenereerde zaakbestand met
   de hand aan volgens de werkwijze hieronder, of genereer opnieuw met een andere seed.
@@ -142,6 +144,14 @@ betreedbaar voorwerp (brug). Zet het slachtoffer daar niet: er kan dan geen moor
 | sameRoom / notSameRoom | other (id) | was in dezelfde kamer als X |
 | above / below / leftOf / rightOf | other (id) | stond ergens hoger/lager/links/rechts dan X (in een hogere rij ...) - betekent niet "direct ernaast" |
 | alone / notAlone | - | was (niet) alleen in een kamer |
+| rowIn / colIn | rows / cols (lijst) | stond in de bovenste rij of de onderste rij / eerste kolom of laatste kolom |
+| nextToAny | objects (lijst) | stond naast een A of een B |
+| corner | - | stond in een hoek van de kamer (muur/rand aan 2 aangrenzende kanten) |
+| colOffset / rowOffset | other, d (+/-) | stond precies 2 kolommen rechts van X / precies 1 rij hoger dan X |
+| withKind / notWithKind | kind | was in een kamer met een orc / zonder humans |
+
+Feit extra: `emptyRooms {count}` -> "Er was precies 1 lege kamer."
+Sleutelwoorden worden automatisch **vet** in het spel (clueText/factText met `{ html: true }`).
 
 Het slachtoffer "lag" i.p.v. "stond". Nieuwe regelsoort nodig? Dan in `js/solver.js` (unaryOk of fullOk),
 in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
@@ -206,6 +216,31 @@ in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
     15 rood haar + rode mantel, 16 knot, 17 blond + harnas, 21 krullen + mantel, 22 witte kap, 23 tovenaarshoed
   - het slachtoffer gebruikt ook een human-portret (paarse rand).
   Gebruik binnen één zaak geen portret twee keer; varieer liefst t.o.v. eerdere zaken.
+
+## Inspiratie uit voorbeeldpuzzels (map `voorbeelden/`, lokaal, niet in Git)
+De gebruiker legde screenshots van een ander spel als inspiratie. Alleen de *ideeën* gebruiken, nooit
+hun puzzels, namen of teksten overnemen. Wat opviel:
+- **Het slachtoffer heeft meestal géén eigen aanwijzing**: alleen "alleen met de moordenaar". Zo wordt
+  het vanzelf als laatste geplaatst. **Ondersteund**: generator-optie `victimNoClue` (standaard true).
+  Andere personen verwijzen dan naar het slachtoffer ("ergens lager dan Theodric"); die regels tellen niet
+  mee voor de limiet op kruisregels. Handgemaakte zaken 1-3 hebben nog een slachtofferaanwijzing
+  (zonder zijn ze niet uniek).
+- Ingebouwd uit de voorbeelden: of/of, hoek van de kamer, precieze afstand, orc/human in de kamer,
+  "precies N lege kamers", vette sleutelwoorden. Nog niet: verborgen rol, iets op afstand
+  ("twee rijen boven haar stond iemand naast..."), grote voorwerpen over meerdere vakjes.
+- Oorspronkelijke ideeënlijst:
+  - **exacte afstand**: "precies 1 kolom links van X", "precies 2 rijen boven X"
+  - **of/of**: "in de eerste of laatste kolom", "naast een standbeeld óf naast puin"
+  - **soort in kamer**: "alleen met een man", "in haar kamer zat een man op een stoel", "enige vrouw in de kamer"
+    (bij ons: orc/human)
+  - **hoek van de kamer**, "aan de rand van het bord"
+  - **iets op afstand**: "twee rijen boven haar stond iemand naast een standbeeld"
+  - **kolom niet naast die van X**
+  - feiten over het geheel: "er was precies één lege kamer"
+  - **verborgen rol** (bv. een spion/bandiet onder de verdachten, die niet de moordenaar hoeft te zijn)
+- Plattegrond: onregelmatige vormen (een ring rond een lege binnenplaats), grote voorwerpen over
+  meerdere vakjes (tafel van 3 breed, kar), veel zitplaatsen zodat "zat op een stoel" iets betekent.
+- Opmaak: sleutelwoorden in de aanwijzing **vet** (beside, not, alone, kamer).
 
 ## Valkuilen
 - Bewerk meerregelige code met de Edit-tool, niet met PowerShell `.Replace()`-paren: daar ging eerder

@@ -4,7 +4,7 @@
   "difficulty": "gemiddeld",
   "story": "Een karavaan van orcs en humans rust bij de oase van Sarim. De koopman Theodric wilde er zijn zilver ruilen voor water. De volgende ochtend ligt hij dood in het zand, zijn beurs is verdwenen. Wie heeft hem vermoord?",
   "size": 7,
-  "generated": { "seed": 748182400, "spec": "puzzles/specs/zaak-004.json" },
+  "generated": { "seed": 767896576, "spec": "puzzles/specs/zaak-004.json" },
   "rooms": {
     "M": {"name": "Markt", "floor": "zandpad"},
     "O": {"name": "Oase", "floor": "grasveld"},
@@ -13,52 +13,52 @@
     "K": {"name": "Karavaanplaats", "floor": "droogtebodem"}
   },
   "layout": [
-    "KKKKKOO",
-    "DKKKOOO",
-    "DKKKOOO",
-    "DDDDOOO",
-    "DDDDMMM",
-    "TTTTMMM",
-    "TTTTMMM"
+    "TTTTTTK",
+    "OTTTTKK",
+    "OMMMMKK",
+    "OODDMKK",
+    "OODDMMK",
+    "OODDMMK",
+    "OODDDDK"
   ],
   "objects": [
-    {"type": "cactus", "r": 0, "c": 4},
-    {"type": "cactus", "r": 3, "c": 3},
-    {"type": "cactus", "r": 1, "c": 6},
-    {"type": "cactus", "r": 5, "c": 0},
-    {"type": "palmboom", "r": 3, "c": 4},
-    {"type": "palmboom", "r": 6, "c": 1},
-    {"type": "palmboom", "r": 6, "c": 5},
-    {"type": "kruik", "r": 1, "c": 4},
-    {"type": "kruik", "r": 0, "c": 3},
-    {"type": "kruik", "r": 3, "c": 2},
-    {"type": "marktkraam", "r": 1, "c": 1},
-    {"type": "marktkraam", "r": 5, "c": 5},
-    {"type": "sfinx", "r": 3, "c": 0},
-    {"type": "sfinx", "r": 1, "c": 5},
-    {"type": "woestijnput", "r": 4, "c": 3},
-    {"type": "woestijnput", "r": 6, "c": 2},
-    {"type": "obelisk", "r": 2, "c": 1},
-    {"type": "obelisk", "r": 3, "c": 5}
+    {"type": "cactus", "r": 6, "c": 6},
+    {"type": "cactus", "r": 1, "c": 0},
+    {"type": "cactus", "r": 3, "c": 4},
+    {"type": "cactus", "r": 1, "c": 4},
+    {"type": "palmboom", "r": 5, "c": 5},
+    {"type": "palmboom", "r": 1, "c": 3},
+    {"type": "palmboom", "r": 5, "c": 1},
+    {"type": "kruik", "r": 5, "c": 0},
+    {"type": "kruik", "r": 6, "c": 3},
+    {"type": "kruik", "r": 1, "c": 5},
+    {"type": "marktkraam", "r": 1, "c": 6},
+    {"type": "marktkraam", "r": 6, "c": 1},
+    {"type": "sfinx", "r": 4, "c": 5},
+    {"type": "sfinx", "r": 0, "c": 4},
+    {"type": "woestijnput", "r": 2, "c": 4},
+    {"type": "woestijnput", "r": 3, "c": 3},
+    {"type": "obelisk", "r": 6, "c": 0},
+    {"type": "obelisk", "r": 0, "c": 5}
   ],
   "rugs": [
-    {"type": "zandgoud", "r": 5, "c": 3, "w": 1, "h": 2}
+    {"type": "zandgoud", "r": 0, "c": 1, "w": 1, "h": 2}
   ],
   "people": [
     { "id": "theodric", "name": "Theodric", "kind": "victim", "avatar": 5,
-      "rules": [{"type": "nextTo", "object": "kruik"}] },
+      "rules": [] },
     { "id": "amira", "name": "Amira", "kind": "human", "avatar": 15,
-      "rules": [{"type": "inRoom", "room": "T"}] },
+      "rules": [{"type": "corner"},{"type": "nextToAny", "objects": ["palmboom", "sfinx"]}] },
     { "id": "lucan", "name": "Lucan", "kind": "human", "avatar": 9,
-      "rules": [{"type": "inRoom", "room": "O"}] },
+      "rules": [{"type": "inRoom", "room": "M"}] },
     { "id": "selwyn", "name": "Selwyn", "kind": "human", "avatar": 22,
       "rules": [{"type": "inRoom", "room": "K"}] },
     { "id": "grak", "name": "Grak", "kind": "orc", "avatar": 12,
-      "rules": [{"type": "nextTo", "object": "sfinx"},{"type": "nextTo", "object": "obelisk"}] },
+      "rules": [{"type": "inRoom", "room": "D"},{"type": "rightOf", "other": "morza"}] },
     { "id": "morza", "name": "Morza", "kind": "orc", "avatar": 19,
-      "rules": [{"type": "inRoom", "room": "D"},{"type": "above", "other": "lucan"}] },
+      "rules": [{"type": "inRoom", "room": "D"}] },
     { "id": "drubbek", "name": "Drubbek", "kind": "orc", "avatar": 8,
-      "rules": [{"type": "nextTo", "object": "palmboom"}] }
+      "rules": [{"type": "colIn", "cols": [2,6]}] }
   ],
   "facts": [
 

@@ -50,7 +50,7 @@ async function start() {
   buildBoard();
   buildLegend();
   const facts = puzzle.facts ?? [];
-  $("facts").innerHTML = facts.map(f => `<li>${factText(f, puzzle)}</li>`).join("");
+  $("facts").innerHTML = facts.map(f => `<li>${factText(f, puzzle, { html: true })}</li>`).join("");
   document.querySelector(".facts-box").hidden = facts.length === 0;   // geen feiten? geen vak
   render();
 
@@ -438,7 +438,7 @@ function render() {
     li.innerHTML = `${token(p, "portrait")}
       <span class="person-name">${p.name}</span>
       <span class="person-kind">${KIND_LABEL[p.kind]}</span>
-      <span class="person-clue">${clueText(p, puzzle)}</span>`;
+      <span class="person-clue">${clueText(p, puzzle, { html: true })}</span>`;
     li.tabIndex = 0;
     li.onclick = () => selectPerson(p.id);
     li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPerson(p.id); } };

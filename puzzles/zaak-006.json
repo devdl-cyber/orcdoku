@@ -1,0 +1,83 @@
+{
+  "id": "zaak-006",
+  "title": "Dood op de IJspas",
+  "difficulty": "moeilijk",
+  "story": "Een sneeuwstorm sluit de enige pas door de Grijze Bergen af. Orcs en humans moeten samen schuilen in het winterkamp onder de bergtop. De volgende ochtend ligt gids Ingrith dood in de sneeuw, en de storm heeft alle sporen uitgewist. Wie van de schuilers heeft het gedaan?",
+  "size": 10,
+  "generated": { "seed": 834592768, "spec": "puzzles/specs/zaak-006.json" },
+  "rooms": {
+    "P": {"name": "Bergpas", "floor": "leisteen", "prep": "op"},
+    "M": {"name": "Mijn", "floor": "zwarterots"},
+    "B": {"name": "Dennenbos", "floor": "sneeuw", "article": "het"},
+    "L": {"name": "IJsmeer", "floor": "bevrorenijs", "prep": "op", "article": "het"},
+    "W": {"name": "Winterkamp", "floor": "vuilesneeuw", "article": "het"},
+    "R": {"name": "Rotswand", "floor": "ijssteen", "prep": "bij"}
+  },
+  "layout": [
+    "LBBMMMMMWW",
+    "LBBBBBMMWW",
+    "LLLLBBBMWW",
+    "LLLLBBBMMW",
+    "LLLLBBBMMW",
+    "LLLLBBMMMW",
+    "LLLLBMMMMW",
+    "RLBBBPPMWW",
+    "RRRRPPPPWW",
+    "RRRRRRRWWW"
+  ],
+  "objects": [
+    {"type": "sneeuwspar", "r": 3, "c": 3},
+    {"type": "sneeuwspar", "r": 3, "c": 9},
+    {"type": "sneeuwspar", "r": 7, "c": 0},
+    {"type": "sneeuwspar", "r": 7, "c": 7},
+    {"type": "bergrots", "r": 4, "c": 1},
+    {"type": "bergrots", "r": 9, "c": 2},
+    {"type": "bergrots", "r": 1, "c": 3},
+    {"type": "bergrots", "r": 6, "c": 9},
+    {"type": "iglo", "r": 4, "c": 6},
+    {"type": "iglo", "r": 9, "c": 7},
+    {"type": "iglo", "r": 8, "c": 5},
+    {"type": "mijnkar", "r": 8, "c": 9},
+    {"type": "mijnkar", "r": 2, "c": 4},
+    {"type": "mijnkar", "r": 6, "c": 2},
+    {"type": "bergtent", "r": 8, "c": 8},
+    {"type": "bergtent", "r": 7, "c": 4},
+    {"type": "bergtent", "r": 8, "c": 4},
+    {"type": "ijskristal", "r": 3, "c": 1},
+    {"type": "ijskristal", "r": 8, "c": 0},
+    {"type": "ijskristal", "r": 9, "c": 8},
+    {"type": "berggeit", "r": 2, "c": 6},
+    {"type": "berggeit", "r": 7, "c": 5},
+    {"type": "sneeuwbank", "r": 8, "c": 7},
+    {"type": "sneeuwbank", "r": 9, "c": 1},
+    {"type": "sneeuwbank", "r": 0, "c": 8}
+  ],
+  "rugs": [
+    {"type": "vacht", "r": 7, "c": 8, "w": 2, "h": 1}
+  ],
+  "people": [
+    { "id": "ingrith", "name": "Ingrith", "kind": "victim", "avatar": 22,
+      "rules": [] },
+    { "id": "arvid", "name": "Arvid", "kind": "human", "avatar": 17,
+      "rules": [{"type": "on", "object": "sneeuwbank"},{"type": "colOffset", "other": "vulgra", "d": -2}] },
+    { "id": "elske", "name": "Elske", "kind": "human", "avatar": 4,
+      "rules": [{"type": "on", "object": "sneeuwbank"}] },
+    { "id": "mattis", "name": "Mattis", "kind": "human", "avatar": 3,
+      "rules": [{"type": "inRoom", "room": "B"}] },
+    { "id": "runa", "name": "Runa", "kind": "human", "avatar": 16,
+      "rules": [{"type": "inRoom", "room": "M"}] },
+    { "id": "dorgash", "name": "Dorgash", "kind": "orc", "avatar": 1,
+      "rules": [{"type": "inRoom", "room": "P"}] },
+    { "id": "kragnor", "name": "Kragnor", "kind": "orc", "avatar": 7,
+      "rules": [{"type": "nextTo", "object": "bergrots"},{"type": "rowOffset", "other": "mattis", "d": -2}] },
+    { "id": "skarn", "name": "Skarn", "kind": "orc", "avatar": 12,
+      "rules": [{"type": "inRoom", "room": "W"},{"type": "rowOffset", "other": "ingrith", "d": -1}] },
+    { "id": "tharok", "name": "Tharok", "kind": "orc", "avatar": 18,
+      "rules": [{"type": "inRoom", "room": "P"},{"type": "colIn", "cols": [0,6]}] },
+    { "id": "vulgra", "name": "Vulgra", "kind": "orc", "avatar": 20,
+      "rules": [{"type": "notInRoom", "room": "M"}] }
+  ],
+  "facts": [
+
+  ]
+}

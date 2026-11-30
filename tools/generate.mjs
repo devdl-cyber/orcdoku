@@ -181,13 +181,30 @@ function rulePool(puzzle, B, pos, p) {
   for (const t of types) pool.push(near.has(t) ? { type: "nextTo", object: t } : { type: "notNextTo", object: t });
   if (B.obj(r, c)) pool.push({ type: "on", object: B.obj(r, c) });
   if (B.rug(r, c)) pool.push({ type: "onRug", rug: B.rug(r, c) });
-  if (spec.allowRowCol !== false) { pool.push({ type: "row", row: r }, { type: "col", col: c }); }
+  if (spec.allowRowCol !== false) {
+    pool.push({ type: "row", row: r }, { type: "col", col: c });
+    // of/of: eigen rij/kolom samen met een willekeurige andere (vaak: eerste of laatste)
+    const n = B.n, edge = (k) => k === 0 ? n - 1 : k === n - 1 ? 0 : (rand() < 0.5 ? 0 : n - 1);
+    pool.push({ type: "colIn", cols: [c, edge(c)].sort((a, b) => a - b) });
+    pool.push({ type: "rowIn", rows: [r, edge(r)].sort((a, b) => a - b) });
+  }
+  // naast A of B: een voorwerp waar hij naast staat + een ander soort
+  const types2 = shuffle(types);
+  for (const t of near) { const other = types2.find(u => u !== t); if (other) pool.push({ type: "nextToAny", objects: [t, other].sort() }); }
+  if (unaryOk({ type: "corner" }, r, c, B)) pool.push({ type: "corner" });
+  for (const kind of ["orc", "human"]) {
+    const has = puzzle.people.some(q => q.id !== p.id && q.kind === kind && B.room(...pos[q.id]) === room);
+    pool.push({ type: has ? "withKind" : "notWithKind", kind });
+  }
   for (const q of puzzle.people) {
     if (q.id === p.id) continue;
     const [qr, qc] = pos[q.id];
     pool.push({ type: r < qr ? "above" : "below", other: q.id });
     pool.push({ type: c < qc ? "leftOf" : "rightOf", other: q.id });
     pool.push({ type: B.room(qr, qc) === room ? "sameRoom" : "notSameRoom", other: q.id });
+    // precieze afstand, alleen als die klein is (1-2): anders is het rekenwerk i.p.v. puzzelen
+    if (Math.abs(c - qc) <= 2) pool.push({ type: "colOffset", other: q.id, d: c - qc });
+    if (Math.abs(r - qr) <= 2) pool.push({ type: "rowOffset", other: q.id, d: r - qr });
   }
   return pool;
 }
@@ -200,12 +217,18 @@ function factPool(puzzle, B, pos) {
     else pool.push({ type: "roomCount", room, count: inside.length });
     for (const kind of ["orc", "human"]) if (inside.length && !inside.some(p => p.kind === kind)) pool.push({ type: "noKindInRoom", room, kind });
   }
+  const empty = Object.keys(puzzle.rooms).filter(room => !puzzle.people.some(p => B.room(...pos[p.id]) === room)).length;
+  pool.push({ type: "emptyRooms", count: empty });
   return pool;
 }
 
-const isCross = (rule) => "other" in rule;
+// "kruisregel" = hangt af van andere personen (geen concrete plek-aanwijzing)
+const CROSS_TYPES = new Set(["withKind", "notWithKind"]);
+const isCross = (rule) => "other" in rule || CROSS_TYPES.has(rule.type);
 const isNeg = (rule) => rule.type.startsWith("not");
-const POSITIVE = new Set(["inRoom", "nextTo", "on", "onRug"]);
+const POSITIVE = new Set(["inRoom", "nextTo", "on", "onRug", "nextToAny", "corner"]);
+// slachtoffer zonder eigen aanwijzing (enkel "alleen met de moordenaar") - zoals in de beste voorbeelden
+const VICTIM_NO_CLUE = spec.victimNoClue ?? true;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // slachtoffer liefst als laatste (of bijna laatste) te plaatsen: dat zijn de leukste puzzels
 const VICTIM_LATE = spec.victimLate ?? true;
@@ -249,7 +272,7 @@ function deductionOrder(puzzle, B) {
     }
     // kruisregels
     for (const p of free()) for (const rule of p.rules ?? []) {
-      if (!isCross(rule)) continue;
+      if (!("other" in rule)) continue;
       const q = rule.other;
       const qCells = placed[q] ? [placed[q]] : cands[q];
       if (!qCells.length) continue;
@@ -262,6 +285,8 @@ function deductionOrder(puzzle, B) {
           case "rightOf": return c > Math.min(...qc);
           case "sameRoom": return qRooms.has(B.room(r, c));
           case "notSameRoom": return !(placed[q] && B.room(...placed[q]) === B.room(r, c));
+          case "colOffset": return qc.includes(c - rule.d);
+          case "rowOffset": return qr.includes(r - rule.d);
           default: return true;
         }
       });
@@ -287,6 +312,8 @@ function deductionOrder(puzzle, B) {
   return order;
 }
 
+const WHY = {};
+function why(k) { WHY[k] = (WHY[k] ?? 0) + 1; return null; }
 function attempt(seed) {
   rand = rng(seed);
   const n = spec.size;
@@ -301,7 +328,7 @@ function attempt(seed) {
   puzzle.rugs = placeRugs(puzzle);
   let B = makeBoard(puzzle);
   const pos = makeSolution(puzzle, B);
-  if (!pos) return null;
+  if (!pos) return why("r1");
   puzzle.objects = placeObjects(puzzle, pos);
   B = makeBoard(puzzle);
   const killer = findKiller(puzzle, pos, B);
@@ -312,7 +339,8 @@ function attempt(seed) {
 
   // startregel: positief en vaag (meer dan 1 mogelijke plek); de moordenaar krijgt een extra vage regel
   for (const p of puzzle.people) {
-    const weak = pools[p.id].filter(r => !isCross(r) && r.type !== "row" && r.type !== "col")
+    if (VICTIM_NO_CLUE && p.kind === "victim") { p.rules = []; continue; }
+    const weak = pools[p.id].filter(r => !isCross(r) && !["row", "col", "rowIn", "colIn"].includes(r.type))
       .filter(r => { p.rules = [r]; return cand(p) >= (p === killer ? 6 : 2); });
     const positive = weak.filter(r => POSITIVE.has(r.type));
     if (VICTIM_LATE && p.kind === "victim" && positive.length) {
@@ -330,18 +358,23 @@ function attempt(seed) {
   // bijsturen tot uniek
   for (let step = 0; step < 80; step++) {
     const sols = solve(puzzle, 2);
-    if (sols.length === 0) return null;                       // mag niet gebeuren: alles is waar in pos
+    if (sols.length === 0) return why("r2");                       // mag niet gebeuren: alles is waar in pos
     if (sols.length === 1) break;
-    const alt = sols.find(s => !same(s, pos)) ?? sols[1];
+    // per persoon vergelijken (de volgorde van de sleutels verschilt tussen oplossingen)
+    const samePos = (s) => puzzle.people.every(p => s[p.id][0] === pos[p.id][0] && s[p.id][1] === pos[p.id][1]);
+    const alt = sols.find(s => !samePos(s));
+    if (!alt) return why("r0");
     // kandidaten die waar zijn in de oplossing en onwaar in het alternatief
     const options = [];
     for (const f of facts) if (!puzzle.facts.some(x => same(x, f)) && !factOk(f, alt, puzzle, B))
       options.push({ kind: "fact", item: f, w: 1 + 6 * level.factBias });
     for (const p of puzzle.people) {
       if (p.rules.length >= MAX_RULES) continue;
+      if (VICTIM_NO_CLUE && p.kind === "victim") continue;
       for (const r of pools[p.id]) {
         if (p.rules.some(x => same(x, r)) || ruleOk(r, p.id, alt, puzzle, B)) continue;
         if ((r.type === "row" || r.type === "col") && rand() < 0.7) continue;   // rij/kolom liever zelden
+        if ((r.type === "colOffset" || r.type === "rowOffset") && rand() < 0.5) continue;   // precieze afstand: af en toe
         p.rules.push(r); const after = cand(p); p.rules.pop();
         if (after === 1 && level.maxStarts < 3 && rand() < 0.85) continue;      // niet vastpinnen
         let w = isCross(r) ? 1 + 6 * level.crossBias : 1 + Math.min(after, 8) / 4;
@@ -352,20 +385,44 @@ function attempt(seed) {
       }
     }
     // te veel kruisregels of "niet ..."-regels? dan die opties weglaten
-    const crossNow = puzzle.people.reduce((s, p) => s + p.rules.filter(isCross).length, 0);
+    // Regels die naar het slachtoffer verwijzen tellen niet mee voor de limiet als het slachtoffer zelf
+    // geen aanwijzing heeft: alleen zo kan het slachtoffer vastgelegd worden ("ergens lager dan Theodric").
+    const victimId = puzzle.people.find(p => p.kind === "victim").id;
+    const capped = (r) => isCross(r) && !(VICTIM_NO_CLUE && r.other === victimId);
+    const crossNow = puzzle.people.reduce((s, p) => s + p.rules.filter(capped).length, 0);
     const negNow = puzzle.people.reduce((s, p) => s + p.rules.filter(isNeg).length, 0);
     for (let i = options.length - 1; i >= 0; i--) {
       const o = options[i];
       if (o.kind !== "rule") continue;
-      if ((crossNow >= level.maxCross && isCross(o.item)) || (negNow >= level.maxNeg && isNeg(o.item))) options.splice(i, 1);
+      if ((crossNow >= level.maxCross && capped(o.item)) || (negNow >= level.maxNeg && isNeg(o.item))) options.splice(i, 1);
+      else if (VICTIM_NO_CLUE && o.item.other === victimId) o.w *= 2;   // die zijn juist nuttig
     }
-    if (!options.length) return null;
+    if (!options.length) { const diff = puzzle.people.filter(p => !same(pos[p.id], alt[p.id])).map(p => p.kind === "victim" ? "V" : p === killer ? "K" : (p.rules.length >= MAX_RULES ? "x" : "o")).sort().join(""); return why("r3:" + diff); }
     // gewogen loting
     let x = rand() * options.reduce((s, o) => s + o.w, 0);
     const chosen = options.find(o => (x -= o.w) <= 0) ?? options[options.length - 1];
     if (chosen.kind === "fact") puzzle.facts.push(chosen.item); else chosen.person.rules.push(chosen.item);
   }
-  if (solve(puzzle, 2).length !== 1) return null;
+  if (solve(puzzle, 2).length !== 1) return why("r4");
+
+  // 4b. te weinig startpunten (personen met maar 1 mogelijke plek)? dan iemand een extra positieve regel
+  //     geven die hem vastpint - zo heeft de speler een begin.
+  const startsNow = () => puzzle.people.filter(p => cand(p) === 1).length;
+  for (let k = 0; k < 4 && startsNow() < level.minStarts; k++) {
+    const pinOpts = [];
+    for (const p of shuffle(puzzle.people)) {
+      if (p.kind === "victim" || p === killer || cand(p) === 1) continue;
+      for (const r of pools[p.id]) {
+        if (isCross(r) || isNeg(r) || p.rules.some(x => same(x, r))) continue;
+        p.rules.push(r); const after = cand(p); p.rules.pop();
+        if (after === 1) pinOpts.push({ p, r, w: POSITIVE.has(r.type) ? 3 : 1 });
+      }
+    }
+    if (!pinOpts.length) break;
+    let x = rand() * pinOpts.reduce((s, o) => s + o.w, 0);
+    const chosen = pinOpts.find(o => (x -= o.w) <= 0) ?? pinOpts[pinOpts.length - 1];
+    chosen.p.rules.push(chosen.r);
+  }
 
   // 5. inkorten: schrappen wat niet nodig is
   //    (iedereen houdt minstens 1 concrete regel: kamer, voorwerp, tapijt, rij/kolom - geen kale kruisregel)
@@ -377,7 +434,8 @@ function attempt(seed) {
     ...puzzle.people.flatMap(p => p.rules.map(r => ({ kind: "rule", person: p, item: r }))),
   ]).sort((a, b) => order(a) - order(b));
   for (const it of items) {
-    if (it.kind === "rule" && !isCross(it.item) && it.person.rules.filter(r => !isCross(r)).length <= 1) continue;
+    if (it.kind === "rule" && !isCross(it.item) && it.person.rules.filter(r => !isCross(r)).length <= 1
+        && !(VICTIM_NO_CLUE && it.person.kind === "victim")) continue;
     const list = it.kind === "fact" ? puzzle.facts : it.person.rules;
     const i = list.indexOf(it.item);
     list.splice(i, 1);
@@ -387,23 +445,26 @@ function attempt(seed) {
 
   // 6. moeilijkheid en toon controleren
   const s = starts();
-  if (s < level.minStarts || s > level.maxStarts) return null;
+  if (s < level.minStarts || s > level.maxStarts) return why("r5:" + s);
   const negTotal = puzzle.people.reduce((n, p) => n + p.rules.filter(isNeg).length, 0);
-  if (negTotal > level.maxNeg) return null;
+  if (negTotal > level.maxNeg) return why("r6");
   // niemand (behalve de moordenaar) mag alleen maar "niet ..." als concrete aanwijzing hebben
-  if (puzzle.people.some(p => p !== killer && !p.rules.some(r => !isCross(r) && !isNeg(r)))) return null;
+  if (puzzle.people.some(p => p !== killer && p.kind !== "victim" && !p.rules.some(r => !isCross(r) && !isNeg(r)))) return why("r7");
   // slachtoffer pas als (bijna) laatste te plaatsen?
   const placeOrder = deductionOrder(puzzle, B);
   const victim = puzzle.people.find(p => p.kind === "victim");
   const vIndex = placeOrder.indexOf(victim.id);   // -1 = pas te vinden met "het slachtoffer ligt nooit alleen"
-  if (n - placeOrder.length > level.unsolved) return null;             // te veel gokwerk
-  if (VICTIM_LATE && vIndex !== -1 && vIndex < n - 2) return null;
+  // te veel gokwerk? (het slachtoffer telt niet mee: dat vind je met "alleen met de moordenaar")
+  const unsolvedSuspects = puzzle.people.filter(p => p !== victim && !placeOrder.includes(p.id)).length;
+  if (unsolvedSuspects > level.unsolved) return why("r8");
+  if (VICTIM_LATE && vIndex !== -1 && vIndex < n - 2) return why("r9");
   return { puzzle, pos, killer, starts: s, order: placeOrder, vIndex };
 }
 
 // ---------- uitvoeren ----------
 let result = null, seed = startSeed;
 for (let t = 0; t < TRIES && !result; t++, seed = (seed * 1103515245 + 12345) >>> 0) result = attempt(seed);
+if (!result && flag("why")) console.error("afgewezen:", JSON.stringify(WHY));
 if (!result) fail(`geen geschikte puzzel gevonden na ${TRIES} pogingen. Probeer een andere --seed, meer voorwerpen, of een andere moeilijkheid.`);
 const { puzzle, pos, killer, starts, order, vIndex } = result;
 

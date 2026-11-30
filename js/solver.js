@@ -339,6 +339,15 @@ export function unaryOk(rule, r, c, B) {
     case "notNextTo":  return !B.neighbours(r, c).some(([a, b]) => B.obj(a, b) === rule.object);
     case "row":        return r === rule.row;
     case "col":        return c === rule.col;
+    // of/of: "in de eerste of laatste kolom", "naast een A of een B"
+    case "rowIn":      return rule.rows.includes(r);
+    case "colIn":      return rule.cols.includes(c);
+    case "nextToAny":  return B.neighbours(r, c).some(([a, b]) => rule.objects.includes(B.obj(a, b)));
+    // in een hoek van de eigen kamer: aan twee aangrenzende kanten (boven/onder + links/rechts) een muur of de rand
+    case "corner": {
+      const wall = (a, b) => a < 0 || b < 0 || a >= B.n || b >= B.n || B.room(a, b) !== B.room(r, c);
+      return (wall(r - 1, c) || wall(r + 1, c)) && (wall(r, c - 1) || wall(r, c + 1));
+    }
     default:           return null; // geen unaire regel
   }
 }
@@ -356,6 +365,12 @@ function fullOk(rule, me, pos, puzzle, B) {
     case "below":       return r > pos[rule.other][0];
     case "leftOf":      return c < pos[rule.other][1];
     case "rightOf":     return c > pos[rule.other][1];
+    // precieze afstand: d > 0 = rechts / lager, d < 0 = links / hoger
+    case "colOffset":   return c - pos[rule.other][1] === rule.d;
+    case "rowOffset":   return r - pos[rule.other][0] === rule.d;
+    // soort in dezelfde kamer (zichzelf niet meegerekend)
+    case "withKind":    return puzzle.people.some(p => p.id !== me && p.kind === rule.kind && roomOf(p.id) === B.room(r, c));
+    case "notWithKind": return !puzzle.people.some(p => p.id !== me && p.kind === rule.kind && roomOf(p.id) === B.room(r, c));
     default:            throw new Error(`Onbekende regel: ${rule.type}`);
   }
 }
@@ -382,6 +397,7 @@ export function factOk(fact, pos, puzzle, B) {
     case "roomEmpty":     return inRoom(fact.room).length === 0;
     case "noKindInRoom":  return !inRoom(fact.room).some(p => p.kind === fact.kind);
     case "roomCount":     return inRoom(fact.room).length === fact.count;
+    case "emptyRooms":    return Object.keys(puzzle.rooms).filter(id => inRoom(id).length === 0).length === fact.count;
     default:              throw new Error(`Onbekend feit: ${fact.type}`);
   }
 }
@@ -416,6 +432,30 @@ export function solve(puzzle, max = 2) {
   const pos = {};
   const out = [];
 
+  // Vroeg snoeien: regels tussen twee personen controleren zodra beide staan (i.p.v. pas op het einde).
+  const PAIR = new Set(["sameRoom", "notSameRoom", "above", "below", "leftOf", "rightOf", "colOffset", "rowOffset"]);
+  const pairChecks = people.map(() => []);   // per positie in `order`: regels die dan voor het eerst controleerbaar zijn
+  const rank = {}; order.forEach((i, k) => { rank[people[i].id] = k; });
+  people.forEach(p => (p.rules ?? []).forEach(rule => {
+    if (!PAIR.has(rule.type) || !(rule.other in rank)) return;
+    pairChecks[Math.max(rank[p.id], rank[rule.other])].push([rule, p.id]);
+  }));
+  // feiten die al kunnen falen zodra één persoon in een kamer staat
+  const earlyFacts = facts.filter(f => f.type === "roomEmpty" || f.type === "noKindInRoom" || f.type === "roomCount");
+  const placedIn = {};                       // kamer -> aantal geplaatst
+  const earlyOk = (p, room) => earlyFacts.every(f => {
+    if (f.room !== room) return true;
+    if (f.type === "roomEmpty") return false;
+    if (f.type === "noKindInRoom") return p.kind !== f.kind;
+    return (placedIn[room] ?? 0) <= f.count;  // roomCount: niet méér dan toegelaten
+  });
+  // iedereen die nog moet komen, heeft nog minstens één vrij vakje?
+  const stillPossible = (k) => {
+    for (let j = k; j < order.length; j++)
+      if (!cand[order[j]].some(([r, c]) => !usedR.has(r) && !usedC.has(c))) return false;
+    return true;
+  };
+
   (function bt(k) {
     if (out.length >= max) return;
     if (k === order.length) {
@@ -427,12 +467,16 @@ export function solve(puzzle, max = 2) {
       if (ok) out.push(structuredClone(pos));
       return;
     }
-    const i = order[k];
+    const i = order[k], p = people[i];
     for (const [r, c] of cand[i]) {
       if (usedR.has(r) || usedC.has(c)) continue;
-      usedR.add(r); usedC.add(c); pos[people[i].id] = [r, c];
-      bt(k + 1);
-      usedR.delete(r); usedC.delete(c); delete pos[people[i].id];
+      const room = B.room(r, c);
+      placedIn[room] = (placedIn[room] ?? 0) + 1;
+      usedR.add(r); usedC.add(c); pos[p.id] = [r, c];
+      if (earlyOk(p, room) && pairChecks[k].every(([rule, who]) => fullOk(rule, who, pos, puzzle, B)) && stillPossible(k + 1))
+        bt(k + 1);
+      usedR.delete(r); usedC.delete(c); delete pos[p.id];
+      placedIn[room]--;
     }
   })(0);
 
