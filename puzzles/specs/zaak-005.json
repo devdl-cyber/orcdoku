@@ -3,6 +3,7 @@
   "title": "Een Dagje Hondenpark",
   "difficulty": "moeilijk",
   "story": "Voor één keer geen oorlog: orcs en humans gaan samen een dagje met hun honden naar het grote hondenpark. Er wordt gespeeld, gepicknickt en over de hindernissen gesprongen. Tot hondentrainster Ottilie bij het vallen van de avond levenloos wordt gevonden. Wie van de parkbezoekers heeft het gedaan?",
+  "_note": "Wacht op een cartoon-hondenparkblad: de voorwerpen hieronder bestonden alleen in pixel-art (verwijderd, nog in Git-commit 829af34).",
   "size": 9,
   "victimLate": true,
   "rooms": {

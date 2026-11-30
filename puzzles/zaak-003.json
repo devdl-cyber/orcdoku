@@ -34,9 +34,9 @@
     { "type": "feesttafel", "r": 4, "c": 1 },
     { "type": "feesttafel", "r": 4, "c": 2 },
 
-    { "type": "boeien",     "r": 6, "c": 0 },
+    { "type": "kooi",     "r": 6, "c": 0 },
     { "type": "kandelaar",  "r": 6, "c": 3 },
-    { "type": "boeien",     "r": 8, "c": 1 },
+    { "type": "kooi",     "r": 8, "c": 1 },
     { "type": "vuurpot",    "r": 8, "c": 3 },
 
     { "type": "touwbrug",   "r": 1, "c": 4 },
@@ -45,15 +45,15 @@
 
     { "type": "orctent",    "r": 0, "c": 5 },
     { "type": "orctent",    "r": 0, "c": 8 },
-    { "type": "boeien",     "r": 1, "c": 7 },
+    { "type": "kooi",     "r": 1, "c": 7 },
     { "type": "feesttafel", "r": 2, "c": 6 },
 
     { "type": "vuurpot",    "r": 3, "c": 8 },
     { "type": "feesttafel", "r": 4, "c": 6 },
 
-    { "type": "oefenpaal",  "r": 6, "c": 6 },
+    { "type": "schedelpaal",  "r": 6, "c": 6 },
     { "type": "orctent",    "r": 7, "c": 8 },
-    { "type": "oefenpaal",  "r": 8, "c": 6 }
+    { "type": "schedelpaal",  "r": 8, "c": 6 }
   ],
   "rugs": [
     { "type": "rood", "r": 0, "c": 1, "w": 1, "h": 3 }
@@ -74,7 +74,7 @@
     { "id": "gortak",   "name": "Gortak",   "kind": "orc",    "avatar": 14,
       "rules": [{ "type": "nextTo", "object": "vuurpot" }] },
     { "id": "ozgra",    "name": "Ozgra",    "kind": "orc",    "avatar": 7,
-      "rules": [{ "type": "nextTo", "object": "oefenpaal" }, { "type": "above", "other": "zulmok" }] },
+      "rules": [{ "type": "nextTo", "object": "schedelpaal" }, { "type": "above", "other": "zulmok" }] },
     { "id": "zulmok",   "name": "Zulmok",   "kind": "orc",    "avatar": 20,
       "rules": [{ "type": "inRoom", "room": "D" }] }
   ],

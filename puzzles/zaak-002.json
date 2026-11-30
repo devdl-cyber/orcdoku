@@ -55,8 +55,8 @@
     { "type": "heksenketel", "r": 5, "c": 7 },
     { "type": "mosrotsen",   "r": 6, "c": 6 },
     { "type": "mosrotsen",   "r": 7, "c": 5 },
-    { "type": "beenderbank", "r": 7, "c": 7 },
-    { "type": "beenderbank", "r": 8, "c": 6 }
+    { "type": "beenderbed", "r": 7, "c": 7 },
+    { "type": "beenderbed", "r": 8, "c": 6 }
   ],
   "rugs": [
     { "type": "kassei", "r": 6, "c": 2, "w": 1, "h": 3 }
@@ -65,7 +65,7 @@
     { "id": "wendela", "name": "Wendela", "kind": "victim", "avatar": 23,
       "rules": [{ "type": "on", "object": "steiger" }, { "type": "nextTo", "object": "waterlelie" }] },
     { "id": "krulgar", "name": "Krulgar", "kind": "orc", "avatar": 12,
-      "rules": [{ "type": "on", "object": "beenderbank" }] },
+      "rules": [{ "type": "on", "object": "beenderbed" }] },
     { "id": "dragha",  "name": "Dragha",  "kind": "orc", "avatar": 19,
       "rules": [{ "type": "notNextTo", "object": "waterlelie" }] },
     { "id": "snorrik", "name": "Snorrik", "kind": "orc", "avatar": 13,

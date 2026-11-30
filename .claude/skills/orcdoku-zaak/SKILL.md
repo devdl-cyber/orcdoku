@@ -97,7 +97,9 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
      --screenshot=<scratchpad>\zaak.png "http://localhost:8080/?zaak=zaak-XXX"
    ```
    Bekijk de screenshot (Read). Let op: passen alle personenkaarten zonder scrollen **en is elke aanwijzing
-   volledig leesbaar** (niet afgeknipt) - test ook op `--window-size=1366,768`, zeker als er 3+ feiten zijn.
+   volledig leesbaar** (niet afgeknipt) - test ook op `--window-size=1366,768` en `1280,650`, zeker als er
+   3+ feiten of 8 soorten voorwerpen (lange legende rechts) zijn. Beide zijpanelen schalen mee met de
+   schermhoogte (clamp(..vh..) in css/style.css) en mogen niet scrollen.
    Zijn kamernamen leesbaar, botsen voorwerpen niet visueel met elkaar?
 10. Niet committen tot de gebruiker "commit en push" zegt. Verklap de moordenaar niet in je antwoord
     (de gebruiker wil zelf testen) tenzij gevraagd.
@@ -153,23 +155,40 @@ in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
     hooikar, orc-/humanbanier, tent, kampvuur, waterput, kist, krat, palissade, muur, wachttoren, orchut,
     huisje, droogrek, zuil, totem, bank*, bed*, orcbed*, schatkist, houtstapel, graanzak, emmer, voerbak,
     ketel, bakoven, hakblok, ladder*, kookvuur, haard, deur, hek.
-  - Blad 2 en 3, **pixel-art** (zaak 2), per thema: moeras, woestijn, sneeuw, elfen, humans, orcs
-    (zie de commentaarkoppen in OBJECTS). Betreedbaar o.a.: steiger, touwbrug, ijsbrug, elfentroon, beenderbank.
-  - Blad 4, **kasteel** (`assets/castle.png`, pixel-art, donkerder en gedetailleerder): troon*, kasteeltoren,
-    valpoort, celdeur, poortboog, fakkel, vuurschaal, kroon, kasteelkist, harnas, ridderhelm, spiesenrek,
-    lessenaar, glasraam, kasteelvaandel, waterspuwer, ballista, stormram, kasteelklok, boeien, wijnvat,
-    feesttafel, kandelaar, schouw, trap*, kaartentafel; stal/smidse: paardenstal, hooibaal*, ruif, drinkbak,
-    zadel, hoefijzer, smidsaambeeld, smidsvuur, hooivork, kar, oefenpaal; orc: orctent, vachtbed*,
-    schedelpaal, strijdbijl, vuurpot, trom, orckooi, beendertroon*, orcketel, schedelhoop, orcstandaard.
-    Past qua stijl het best bij blad 2/3 (pixel-art) - niet mengen met blad 1 (cartoon).
-  - Blad 5, **hondenpark** (`assets/dogpark.png`, pixel-art): frisbee, stok, hondenbot, touwring, waterkom,
-    stenentrog, voerkom, regenton, brokkenzak, hondenhok, orchondenhok, kennel, omheining, tuinpoort,
-    wegwijzer, vuilnisvat, schep, hark, modderplas, grasheuvel, paddenstronk (boomstronk), lijnpaal,
-    slalompalen, horde, springschans, hondentunnel, loopplank*, hondenbrug*, steenplateau*, vijver, fontein,
-    schaduwdoek, picknicktafel, parklantaarn, vuurkuil, bolderkar, hondenmand, strobedje, hondenkooi,
-    honden: strijdhond, jachthond, herdershond, kettinghond, vechthond, schoothondje (+ kleine spulletjes).
-  - `*` = betreedbaar. Alles zonder afbeelding bestaat niet; controleer met `Test-Path`.
-  - **Niet gebruiken** (rare icoontjes volgens de gebruiker): lastkameel, aardepad (als pad).
+  - **Alles is cartoon.** De gebruiker vond pixel-art te donker; die is verwijderd (nog in Git-commit 829af34).
+    Nieuwe bladen alleen in cartoonstijl. Bronbladen staan in `assets/cartoon/`.
+  - Blad 2, **moeras** (`moeras.webp`): waterlelie (vijvertje), steiger*, roeiboot, steltenhut, uitkijkpost,
+    moeraspalissade, treurwilg, dodeboom, mosrotsen, riet, moerasbrug*, runensteen, ruine, spiraalsteen,
+    lantaarnpaal, kooi, orctent, schedelpaal, schedel, geraamte, moeraskist, moeraspot, moerasvat, moeraskrat,
+    visnet, fuik, moeraswegwijzer, mosstronk, kookpot, visrek, moerasgras, paddenstoelen, gifpaddenstoel,
+    heksenketel, moerasschild, schedelvaandel.
+  - Blad 3, **woestijn** (`woestijn.webp`): streeptent, kameel, zandboog, palmboom, zandtoren, marktkraam,
+    kleed*, cactus, zandduin, oase, woestijnput, kruik, zandkrat, huifkar, zandruine, stierenschedel, zandkist,
+    vuurpot, sfinx, zandzuil, obelisk, agave, schorpioen, slang, hagedis, zandgeraamte, amfoor, perkament,
+    zandhek, zonnevaandel, leemoven, woestijnvuur, vleesrek, zonnedoek, waterbak, strohut, kruikje,
+    vuuraltaar, zandmuurtje, stenenhoop, wagenwiel, woestijnstruik, zandkeien, tapijtrol, nomadentent, zandladder.
+  - Blad 4, **sneeuw** (`sneeuw.webp`): sneeuwspar, sneeuwden, iglo, slee, sneeuwtent, sneeuwtoren, blokhut,
+    sneeuwvaandel, ijskristal, sneeuwrots, sneeuwhoop, ijsvijver, ijsrune, ijsboog, ijsbrug*, sneeuwpalissade,
+    sneeuwvuur, sneeuwkookpot, sneeuwkar, sneeuwzak, sneeuwkist, ijsvaandel, ijsschedelpaal, sneeuwpop,
+    rendier, wolf, ijsbeer, sneeuwuil, sneeuwvat, sneeuwkrat, bontrek, sneeuwvisrek, ijspaddenstoel, sneeuwhek,
+    sneeuwschedel, sparrenbosje, sneeuwboot, runenrots, runenzuil, sneeuwlantaarn, ijsgrot, sneeuwbult,
+    sneeuwbank*, sneeuwpaal, ijspunten, ijspegels, sneeuwschutting, bivak.
+  - Blad 5, **bergen** (`bergen.webp`): bergtop, berg, bergmijn, bergspar, berghut, bergtoren, touwbrug*,
+    bergrune, waterval, mijnstelling, mijnkar, mijntunnel, bergwegwijzer, bergvaandel, bergvuur, bergkookpot,
+    bergtent, bergvat, bergkrat, bergkist, brandhout, bijlstronk, bergaambeeld, bergoven, berggeit, steenbok,
+    beer, bergwolf, sneeuwluipaard, marmot, klimtouw, houweel, klimgerei, bergladder, bergrots,
+    steenmannetje, bergslee, bergpaal, rotsboog, kapelletje.
+  - Blad 6, **meubels** (`meubels.webp`, goed voor kasteel/herberg/binnen): stoel*, bontstoel*, orctroon*,
+    troon*, vaandelstoel*, steentroon*, schedelstoel*, leunstoel*, zitbank*, bontbank*, steenbank*, orcbank*,
+    sofa*, blauwbed*, groenbed*, bontbed*, beenderbed*, ridderbed*, rondetafel, orctafel, feesttafel, kruk*,
+    voetbank*, kleedkruk*, bijzettafel, steentafel, kast, voorraadrek, boekenkast, kamerkist, orckast,
+    kamerscherm, kandelaar, vloerkleed*.
+  - `*` = betreedbaar (zitten/liggen/staan op). Alles zonder afbeelding bestaat niet; controleer met `Test-Path`.
+  - Nieuw cartoonblad met elkaar rakende iconen? Snij met
+    `-AlphaMin 200 -Near 8 -MinArea 500 -Fragment 3000 -Pad 5` en controleer het aantal; maak een
+    contactblad met namen (zie hoe blad 2-6 gecontroleerd werden) voor je ze registreert.
+    Daarna altijd **kruimels opruimen** (stukjes van buur-iconen aan de rand):
+    `pwsh tools/clean-icons.ps1 -Folder <map> -DryRun`, nakijken (voor/na), dan zonder `-DryRun`.
 - **Vloeren** (`assets/floors/`): gras, hooggras, grasveld, grasrand, zandpad, aarde, donkereaarde,
   steenaarde, wortelgrond, zand, rodeaarde, duinen, droogtebodem, gloeirots, zwarterots, sneeuw, vuilesneeuw,
   ijs, ijsvlak, bevrorenijs, ondiepwater, diepwater, moeraswater, lelievijver, mosgrond, strand, kustlijn,

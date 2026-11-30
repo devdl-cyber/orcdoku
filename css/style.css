@@ -211,9 +211,11 @@ body {
   background-size: 600% 400%;   /* 6 kolommen x 4 rijen */
   border-width: 3px;
 }
-.token.avatar.kind-orc { border-color: var(--orc); }
-.token.avatar.kind-human { border-color: var(--human); }
-.token.avatar.kind-victim { border-color: var(--victim); background-color: #d9c6e3; }
+/* elke persoon een eigen kleur (--pc, gezet door game.js); slachtoffer paars */
+.token.avatar { border-color: var(--pc, #888); }
+.token.avatar.kind-victim { background-color: #d9c6e3; }
+.token:not(.avatar) { background: var(--pc, #888); }
+.token .badge { background: var(--pc, #888); }
 .token.avatar { position: relative; }
 .token.big { width: 80cqmin; }
 
@@ -270,9 +272,6 @@ body {
   cursor: pointer; text-align: left;
 }
 .person.kind-orc, .person.kind-human, .person.kind-victim { background: #3a2e22; }
-.person.kind-orc { --kind-color: var(--orc); }
-.person.kind-human { --kind-color: var(--human); }
-.person.kind-victim { --kind-color: var(--victim); }
 .person:hover { border-color: #6b5640; border-top-color: var(--kind-color); }
 .person.selected { border-color: var(--accent); border-top-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: #4a3825; }
 .person.placed { opacity: .55; }
@@ -321,9 +320,35 @@ dialog {
 }
 dialog::backdrop { background: rgba(0,0,0,.6); }
 
+/* rechterpaneel: altijd alles zichtbaar (geen scrollen) -> alles schaalt mee met de schermhoogte */
+.right { display: flex; flex-direction: column; overflow: hidden; padding: clamp(8px, 1.6vh, 16px) 14px; }
+.right h3 { margin-top: clamp(6px, 1.6vh, 18px); margin-bottom: clamp(3px, .7vh, 8px); font-size: clamp(.8rem, 1.8vh, 1rem); }
+.right h3:first-child { margin-top: 0; }
+.right .buttons { gap: clamp(4px, .8vh, 8px); }
+.right .buttons button { padding: clamp(4px, 1vh, 10px) 12px; font-size: clamp(.78rem, 1.7vh, 1rem); }
+.right .status { min-height: 2.6em; margin: clamp(4px, 1vh, 14px) 0; font-size: clamp(.72rem, 1.5vh, .9rem); }
+.right .hint { margin-bottom: 0; font-size: clamp(.68rem, 1.45vh, .85rem); line-height: 1.3; }
+.right .legend { gap: clamp(1px, .45vh, 4px); font-size: clamp(.7rem, 1.55vh, .9rem); }
+.right .legend .obj.img { width: clamp(1.1em, 2.6vh, 1.6em); height: clamp(1.1em, 2.6vh, 1.6em); }
+
+/* linkerpaneel: ook de kop (titel, zaakmenu, feiten) schaalt mee, zodat de kaarten genoeg plaats houden */
+.left { padding-top: clamp(8px, 1.6vh, 16px); padding-bottom: clamp(8px, 1.6vh, 16px); }
+.left h1 { font-size: clamp(1.1rem, 3vh, 1.9rem); }
+.left .brand { margin-bottom: clamp(2px, .8vh, 8px); }
+.left .case-pick { margin-bottom: clamp(4px, 1.2vh, 12px); font-size: clamp(.75rem, 1.5vh, .9rem); }
+.left .case-pick select { padding: clamp(2px, .6vh, 6px) 8px; }
+.left h2 { font-size: clamp(.88rem, 2.1vh, 1.15rem); }
+.left .story-box { font-size: clamp(.72rem, 1.55vh, .9rem); }
+.left h3 { margin-top: clamp(4px, 1.1vh, 10px); margin-bottom: clamp(3px, .7vh, 8px); font-size: clamp(.8rem, 1.8vh, 1rem); }
+.left .facts-box { margin: clamp(4px, 1vh, 10px) 0 2px; padding: clamp(3px, .9vh, 8px) 12px; }
+.left .facts-box h3 { margin: 0 0 clamp(1px, .4vh, 4px); font-size: clamp(.75rem, 1.6vh, .95rem); }
+.left .facts-box .facts li { font-size: clamp(.7rem, 1.55vh, .95rem); padding-top: 1px; padding-bottom: 1px; }
+.person .token.portrait { width: clamp(26px, 4.2vh, 38px); }
+.person-clue { font-size: clamp(.66rem, 1.5vh, .86rem); }
+
 /* smal scherm: linkerpaneel mag gewoon meegroeien (staat na de .left-regels, zodat dit wint) */
 @media (max-width: 900px) {
-  .left { overflow: visible; }
+  .left, .right { overflow: visible; }
   .people { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 }
 

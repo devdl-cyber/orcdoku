@@ -22,6 +22,10 @@ for (const f of files) {
     continue;
   }
 
+  // alle voorwerpen moeten bestaan
+  const onbekend = [...new Set(puzzle.objects.map(o => o.type).filter(t => !OBJECTS[t]))];
+  if (onbekend.length) { bad++; console.log(`FOUT ${f}  -> onbekende voorwerpen: ${onbekend.join(", ")}`); continue; }
+
   // tapijten/paden: bestaande soort, binnen het bord, niet over elkaar
   const bezet = new Set(); let rugFout = "";
   for (const g of puzzle.rugs ?? []) {

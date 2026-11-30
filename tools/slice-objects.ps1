@@ -19,7 +19,10 @@ param(
   [int] $Near = 3,
   [int] $Pad = 4,
   [int] $BlackBg = 0,
-  [switch] $Opaque     # vloertegels: zoek met de zwarte achtergrond, maar snij uit het origineel (niets doorzichtig)
+  [switch] $Opaque,    # vloertegels: zoek met de zwarte achtergrond, maar snij uit het origineel (niets doorzichtig)
+  [int] $DarkMax = 0,  # >0: donkere omlijning negeren bij het zoeken (iconen die elkaar raken); gebruik dan -Pad 8
+  [int] $Erode = 0,    # >0: randen zoveel pixels afschaven bij het zoeken (dunne bruggetjes breken); -Pad = Erode + 6
+  [int] $Fragment = 1000000  # stukken kleiner dan dit (pixels) mogen bij een buur; grotere alleen bij sterke overlap
 )
 
 if ($Names.Count -eq 1) { $Names = $Names[0].Split(",") }   # "a,b,c" als één tekst mag ook
@@ -47,12 +50,28 @@ public static class Slicer3 {
   // 2. voeg eilanden samen die elkaar (bijna) raken
   // 3. gooi kleine of dunne stukjes weg (losse streepjes)
   // 4. sorteer in rijen (op hoogte) en daarbinnen van links naar rechts
-  public static List<int[]> Find(byte[] px, int w, int h, int alphaMin, int minArea, int near) {
+  public static List<int[]> Find(byte[] px, int w, int h, int alphaMin, int minArea, int near, int darkMax, int erode, int fragment) {
     var seen = new bool[w * h];
     var boxes = new List<int[]>(); // x0,y0,x1,y1,area
     var stack = new Stack<int>();
+    // masker van "zichtbare" pixels.
+    // darkMax > 0: heel donkere pixels (omlijning, schaduw) tellen niet mee;
+    // erode > 0: daarna 'erode' keer de randen afschaven, zodat dunne bruggetjes tussen twee iconen verdwijnen
+    var mask = new bool[w * h];
+    for (int q = 0; q < w * h; q++)
+      mask[q] = px[q * 4 + 3] >= alphaMin &&
+        !(darkMax > 0 && Math.Max(px[q*4], Math.Max(px[q*4+1], px[q*4+2])) <= darkMax);
+    for (int k = 0; k < erode; k++) {
+      var next = new bool[w * h];
+      for (int y = 1; y < h - 1; y++) for (int x = 1; x < w - 1; x++) {
+        int q = y * w + x;
+        next[q] = mask[q] && mask[q - 1] && mask[q + 1] && mask[q - w] && mask[q + w];
+      }
+      mask = next;
+    }
+    Func<int,bool> off = q => !mask[q];
     for (int i = 0; i < w * h; i++) {
-      if (seen[i] || px[i * 4 + 3] < alphaMin) continue;
+      if (seen[i] || off(i)) continue;
       int x0 = w, y0 = h, x1 = 0, y1 = 0, area = 0;
       stack.Push(i); seen[i] = true;
       while (stack.Count > 0) {
@@ -60,7 +79,7 @@ public static class Slicer3 {
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
           int nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-          int q = ny * w + nx; if (seen[q] || px[q * 4 + 3] < alphaMin) continue;
+          int q = ny * w + nx; if (seen[q] || off(q)) continue;
           seen[q] = true; stack.Push(q);
         }
       }
@@ -73,7 +92,14 @@ public static class Slicer3 {
       merged = false;
       for (int a = 0; a < boxes.Count && !merged; a++) for (int b = a + 1; b < boxes.Count && !merged; b++) {
         var A = boxes[a]; var B = boxes[b];
-        if (A[0] - near <= B[2] && B[0] - near <= A[2] && A[1] - near <= B[3] && B[1] - near <= A[3]) {
+        bool close = A[0] - near <= B[2] && B[0] - near <= A[2] && A[1] - near <= B[3] && B[1] - near <= A[3];
+        // twee grote stukken (= twee hele iconen) alleen samenvoegen als ze grotendeels overlappen;
+        // kleine stukjes (een losse paal, een vlammetje) mogen altijd bij een buur
+        int ix = Math.Min(A[2], B[2]) - Math.Max(A[0], B[0]), iy = Math.Min(A[3], B[3]) - Math.Max(A[1], B[1]);
+        double inter = ix > 0 && iy > 0 ? (double)ix * iy : 0;
+        double smallBox = Math.Min((double)(A[2]-A[0]) * (A[3]-A[1]), (double)(B[2]-B[0]) * (B[3]-B[1]));
+        bool small = Math.Min(A[4], B[4]) < fragment;
+        if (close && (small || inter > 0.5 * smallBox)) {
           boxes[a] = new[]{ Math.Min(A[0],B[0]), Math.Min(A[1],B[1]), Math.Max(A[2],B[2]), Math.Max(A[3],B[3]), A[4] + B[4] };
           boxes.RemoveAt(b); merged = true;
         }
@@ -109,7 +135,7 @@ if ($BlackBg -gt 0) {
   $src = [System.Windows.Media.Imaging.BitmapSource]::Create($w, $h, 96, 96, [System.Windows.Media.PixelFormats]::Bgra32, $null, $px, $w * 4)
 }
 
-$boxes = [Slicer3]::Find($px, $w, $h, $AlphaMin, $MinArea, $Near)
+$boxes = [Slicer3]::Find($px, $w, $h, $AlphaMin, $MinArea, $Near, $DarkMax, $Erode, $Fragment)
 if ($boxes.Count -ne $Names.Count) {
   Write-Warning "Gevonden: $($boxes.Count) iconen, maar $($Names.Count) namen opgegeven."
   $boxes | ForEach-Object { "  x=$($_[0]) y=$($_[1]) w=$($_[2]) h=$($_[3])" }

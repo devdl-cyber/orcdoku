@@ -6,7 +6,8 @@ const KIND = { orc: "orc", human: "human" };
 
 // voorwerpen zonder "een" ervoor (meervoud of stofnaam)
 const ZONDER_EEN = new Set(["mosrotsen", "riet", "paddenstoelen", "sledehonden",
-  "boeien", "sleutels", "borstels", "teugels", "slalompalen"]);
+  "boeien", "sleutels", "borstels", "teugels", "slalompalen",
+  "waterlelie", "zandkeien", "perkament", "ijspunten", "ijspegels", "klimgerei", "brandhout", "moerasgras"]);
 const metLidwoord = (t) => (ZONDER_EEN.has(t) ? "" : "een ") + (OBJECTS[t]?.name ?? t);
 
 // "in de Smidse", "in het Orckamp", "op het Drilplein":

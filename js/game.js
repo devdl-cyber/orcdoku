@@ -387,15 +387,27 @@ function selectPerson(id) {
 // ---------- tekenen ----------
 // Portret uit assets/avatars.webp: 6 kolommen x 4 rijen, index 0-23 (links orcs, rechts humans).
 const SHEET_COLS = 6, SHEET_ROWS = 4;
+
+// Elke verdachte een eigen kleur (in volgorde van de zaak), het slachtoffer altijd paars.
+// Kleuren zijn duidelijk verschillend en donker genoeg voor een witte letter.
+const PERSON_COLORS = ["#d63b3b", "#e07b18", "#b8900a", "#2e8b3e", "#138a8a", "#2f63c9", "#d63c8f", "#8a5a2c", "#4b5d6b", "#6f8f1f"];
+const VICTIM_COLOR = "#8a4fa3";
+function colorOf(p) {
+  if (p.kind === "victim") return VICTIM_COLOR;
+  const i = puzzle.people.filter(x => x.kind !== "victim").indexOf(p);
+  return PERSON_COLORS[i % PERSON_COLORS.length];
+}
+
 function token(p, cls = "") {
   const title = `${p.name} (${KIND_LABEL[p.kind]})`;
+  const pc = `--pc:${colorOf(p)}`;
   // kandidaten (mini) en personen zonder portret: enkel de letter
   if (p.avatar == null || cls.includes("mini"))
-    return `<span class="token kind-${p.kind} ${cls}" title="${title}">${p.name[0]}</span>`;
+    return `<span class="token kind-${p.kind} ${cls}" title="${title}" style="${pc}">${p.name[0]}</span>`;
   const x = (p.avatar % SHEET_COLS) / (SHEET_COLS - 1) * 100;
   const y = Math.floor(p.avatar / SHEET_COLS) / (SHEET_ROWS - 1) * 100;
   return `<span class="token avatar kind-${p.kind} ${cls}" title="${title}" role="img" aria-label="${p.name}"
-    style="background-position:${x}% ${y}%"><span class="badge kind-${p.kind}">${p.name[0]}</span></span>`;
+    style="background-position:${x}% ${y}%;${pc}"><span class="badge">${p.name[0]}</span></span>`;
 }
 
 function render() {
@@ -422,6 +434,7 @@ function render() {
   for (const p of alfabetisch) {
     const li = document.createElement("li");
     li.className = `person kind-${p.kind}${selected === p.id ? " selected" : ""}${state.pos[p.id] ? " placed" : ""}`;
+    li.style.setProperty("--kind-color", colorOf(p));   // eigen kleur bovenaan de kaart
     li.innerHTML = `${token(p, "portrait")}
       <span class="person-name">${p.name}</span>
       <span class="person-kind">${KIND_LABEL[p.kind]}</span>
