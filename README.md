@@ -19,12 +19,25 @@ Open daarna http://localhost:8080
 ```
 node tools/check.mjs
 ```
-Elke puzzel moet precies één oplossing hebben.
+Elke puzzel moet precies één oplossing hebben, en voldoen aan de ontwerpregels
+(verschillende beginletters, max 8 soorten voorwerpen, geldige tapijten).
+
+Overzicht van één zaak (aanwijzingen, oplossing, moeilijkheid):
+```
+node tools/stats.mjs puzzles/zaak-002.json
+```
+
+## Een nieuwe zaak maken
+Met Claude Code in deze map: vraag bv. *"maak zaak 3, woestijnthema, 7×7"*.
+De werkwijze staat in `.claude/skills/orcdoku-zaak/SKILL.md`.
 
 ## Mappen
 | Map | Inhoud |
 |---|---|
 | `index.html`, `css/`, `js/game.js` | de website |
-| `js/solver.js` | regels + oplosser (browser én Node) |
+| `js/solver.js` | regels, voorwerpen, tapijten + oplosser (browser én Node) |
+| `js/clues.js` | maakt de aanwijzingen als gewone tekst uit de regels |
 | `puzzles/` | de zaken als JSON, `index.json` = lijst |
-| `tools/` | hulpscripts: controle en lokale webserver |
+| `assets/` | portretten, voorwerpen, vloeren, tapijten (+ de originele bladen) |
+| `tools/` | controle, overzicht, lokale webserver, icoonblad-snijder |
+| `.claude/skills/` | werkwijze voor Claude Code om zaken te maken |

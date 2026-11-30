@@ -2,6 +2,10 @@
 # Het zoekt elk los 'eiland' van zichtbare pixels, dus de icoontjes hoeven niet op een raster te staan.
 # Losse streepjes (kleiner dan MinArea pixels) worden genegeerd.
 #
+# Blad met zwarte i.p.v. doorzichtige achtergrond? Geef -BlackBg 18 mee: alle bijna-zwarte pixels
+# die met de rand van het blad verbonden zijn, worden doorzichtig (donkere stukken binnenin een icoon blijven).
+# Vloertegels: -BlackBg 30 -Opaque -Near 12 -Pad -2  (tegel blijft volledig, randje eraf).
+#
 # Gebruik:
 #   pwsh tools/slice-objects.ps1 -Sheet assets/objects.webp -OutDir assets/objects -Names catapult,strobaal,...
 # De namen gaan rij per rij, van links naar rechts.
@@ -13,7 +17,9 @@ param(
   [int] $AlphaMin = 160,
   [int] $MinArea = 1500,
   [int] $Near = 3,
-  [int] $Pad = 4
+  [int] $Pad = 4,
+  [int] $BlackBg = 0,
+  [switch] $Opaque     # vloertegels: zoek met de zwarte achtergrond, maar snij uit het origineel (niets doorzichtig)
 )
 
 if ($Names.Count -eq 1) { $Names = $Names[0].Split(",") }   # "a,b,c" als één tekst mag ook
@@ -22,6 +28,21 @@ Add-Type -AssemblyName PresentationCore
 Add-Type -TypeDefinition @"
 using System; using System.Collections.Generic; using System.Linq;
 public static class Slicer3 {
+  // maakt de zwarte achtergrond doorzichtig: flood fill vanaf de rand over pixels met max(R,G,B) <= dark
+  public static int KeyOut(byte[] px, int w, int h, int dark) {
+    var seen = new bool[w * h]; var stack = new Stack<int>(); int n = 0;
+    Func<int,bool> bg = i => Math.Max(px[i*4], Math.Max(px[i*4+1], px[i*4+2])) <= dark;
+    for (int x = 0; x < w; x++) { stack.Push(x); stack.Push((h - 1) * w + x); }
+    for (int y = 0; y < h; y++) { stack.Push(y * w); stack.Push(y * w + w - 1); }
+    while (stack.Count > 0) {
+      int p = stack.Pop(); if (seen[p] || !bg(p)) continue;
+      seen[p] = true; px[p*4+3] = 0; n++;
+      int x = p % w, y = p / w;
+      if (x > 0) stack.Push(p - 1); if (x < w - 1) stack.Push(p + 1);
+      if (y > 0) stack.Push(p - w); if (y < h - 1) stack.Push(p + w);
+    }
+    return n;
+  }
   // 1. zoek alle 'eilanden' van zichtbare pixels (flood fill)
   // 2. voeg eilanden samen die elkaar (bijna) raken
   // 3. gooi kleine of dunne stukjes weg (losse streepjes)
@@ -81,6 +102,12 @@ $src = New-Object System.Windows.Media.Imaging.FormatConvertedBitmap($frame, [Sy
 $w = $src.PixelWidth; $h = $src.PixelHeight
 $px = New-Object byte[] ($w * $h * 4)
 $src.CopyPixels($px, $w * 4, 0)
+$orig = $src
+if ($BlackBg -gt 0) {
+  $n = [Slicer3]::KeyOut($px, $w, $h, $BlackBg)
+  "Achtergrond doorzichtig gemaakt: {0:P0} van het blad" -f ($n / ($w * $h))
+  $src = [System.Windows.Media.Imaging.BitmapSource]::Create($w, $h, 96, 96, [System.Windows.Media.PixelFormats]::Bgra32, $null, $px, $w * 4)
+}
 
 $boxes = [Slicer3]::Find($px, $w, $h, $AlphaMin, $MinArea, $Near)
 if ($boxes.Count -ne $Names.Count) {
@@ -94,7 +121,7 @@ for ($i = 0; $i -lt $boxes.Count; $i++) {
   $b = $boxes[$i]
   $x = [Math]::Max(0, $b[0] - $Pad); $y = [Math]::Max(0, $b[1] - $Pad)
   $cw = [Math]::Min($w - $x, $b[2] + 2 * $Pad); $ch = [Math]::Min($h - $y, $b[3] + 2 * $Pad)
-  $crop = New-Object System.Windows.Media.Imaging.CroppedBitmap($src, (New-Object System.Windows.Int32Rect($x, $y, $cw, $ch)))
+  $crop = New-Object System.Windows.Media.Imaging.CroppedBitmap($(if ($Opaque) { $orig } else { $src }), (New-Object System.Windows.Int32Rect($x, $y, $cw, $ch)))
   $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
   $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($crop))
   $file = Join-Path $OutDir "$($Names[$i]).png"

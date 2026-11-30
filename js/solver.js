@@ -45,7 +45,123 @@ export const OBJECTS = {
   haard:        { name: "haard",          icon: "🔥", walkable: false },
   deur:         { name: "deur",           icon: "🚪", walkable: false },
   hek:          { name: "hek",            icon: "🚧", walkable: false },
+  // -- blad 2 (assets/atlas2.png): moeras --
+  paalhut:      { name: "paalhut",        icon: "🛖", walkable: false },
+  moerashut:    { name: "moerashut",      icon: "🛖", walkable: false },
+  poortbanier:  { name: "poortbanier",    icon: "🚩", walkable: false },
+  riet:         { name: "riet",           icon: "🌾", walkable: false },
+  schedeltotem: { name: "schedeltotem",   icon: "💀", walkable: false },
+  moeraspot:    { name: "moeraspot",      icon: "🏺", walkable: false },
+  waterlelie:   { name: "waterlelie",     icon: "🪷", walkable: false },
+  mosstronk:    { name: "mosstronk",      icon: "🪵", walkable: false },
+  gifkolf:      { name: "gifkolf",        icon: "🧪", walkable: false },
+  lantaarnpaal: { name: "lantaarnpaal",   icon: "🏮", walkable: false },
+  mosrotsen:    { name: "mosrotsen",      icon: "🪨", walkable: false },
+  heksenketel:  { name: "heksenketel",    icon: "🍲", walkable: false },
+  giffles:      { name: "giffles",        icon: "🧪", walkable: false },
+  flesmand:     { name: "flesmand",       icon: "🧺", walkable: false },
+  schedelstaf:  { name: "schedelstaf",    icon: "💀", walkable: false },
+  stekelhut:    { name: "stekelhut",      icon: "🛖", walkable: false },
+  speer:        { name: "speer",          icon: "🔱", walkable: false },
+  // -- blad 2: woestijn --
+  ruine:        { name: "ruïne",          icon: "🏛️", walkable: false },
+  marktent:     { name: "marktent",       icon: "⛺", walkable: false },
+  palmboom:     { name: "palmboom",       icon: "🌴", walkable: false },
+  kruik:        { name: "kruik",          icon: "🏺", walkable: false },
+  veldfles:     { name: "veldfles",       icon: "🫗", walkable: false },
+  houtkist:     { name: "houten kist",    icon: "🧰", walkable: false },
+  schorpioen:   { name: "schorpioen",     icon: "🦂", walkable: false },
+  cactus:       { name: "cactus",         icon: "🌵", walkable: false },
+  woestijnoven: { name: "woestijnoven",   icon: "🔥", walkable: false },
+  kromzwaard:   { name: "kromzwaard",     icon: "🗡️", walkable: false },
+  marktkraam:   { name: "marktkraam",     icon: "🏪", walkable: false },
+  kameel:       { name: "kameel",         icon: "🐫", walkable: false },
+  woestijnput:  { name: "woestijnput",    icon: "🪣", walkable: false },
+  tapijtrol:    { name: "tapijtrol",      icon: "🧶", walkable: false },
+  koopman:      { name: "koopmansbeeld",  icon: "🗿", walkable: false },
+  // -- blad 2: sneeuw --
+  sneeuwden:    { name: "sneeuwden",      icon: "🌲", walkable: false },
+  sneeuwrots:   { name: "sneeuwrots",     icon: "🏔️", walkable: false },
+  sneeuwtent:   { name: "sneeuwtent",     icon: "⛺", walkable: false },
+  lantaarn:     { name: "lantaarn",       icon: "🏮", walkable: false },
+  ijskist:      { name: "ijskist",        icon: "🧰", walkable: false },
+  slee:         { name: "slee",           icon: "🛷", walkable: false },
+  ijstotem:     { name: "ijstotem",       icon: "🗿", walkable: false },
+  ijskristal:   { name: "ijskristal",     icon: "💎", walkable: false },
+  ijsput:       { name: "ijsput",         icon: "🪣", walkable: false },
+  schild:       { name: "schild",         icon: "🛡️", walkable: false },
+  kelk:         { name: "kelk",           icon: "🏆", walkable: false },
+  boog:         { name: "boog",           icon: "🏹", walkable: false },
+  pijlkoker:    { name: "pijlkoker",      icon: "🏹", walkable: false },
+  runensteen:   { name: "runensteen",     icon: "🪦", walkable: false },
+  ijsboom:      { name: "ijsboom",        icon: "🌳", walkable: false },
+  ijsbanier:    { name: "ijsbanier",      icon: "🏳️", walkable: false },
+  ijsamulet:    { name: "ijsamulet",      icon: "💠", walkable: false },
+  // -- blad 3 (assets/atlas3.png): moeras --
+  steltenhut:     { name: "steltenhut",      icon: "🛖", walkable: false },
+  moerasboom:     { name: "moerasboom",      icon: "🌳", walkable: false },
+  padbeeld:       { name: "paddenbeeld",     icon: "🐸", walkable: false },
+  kruidenpot:     { name: "kruidenpot",      icon: "🫙", walkable: false },
+  moeraslantaarn: { name: "moeraslantaarn",  icon: "🏮", walkable: false },
+  paddenstoelen:  { name: "paddenstoelen",   icon: "🍄", walkable: false },
+  krokodilschedel:{ name: "krokodilschedel", icon: "💀", walkable: false },
+  visfuik:        { name: "visfuik",         icon: "🧺", walkable: false },
+  heksenput:      { name: "heksenput",       icon: "🕯️", walkable: false },
+  beenderval:     { name: "beenderval",      icon: "🦴", walkable: false },
+  // -- blad 3: woestijn --
+  stenenpoort:    { name: "stenen poort",    icon: "🏛️", walkable: false },
+  oase:           { name: "oase",            icon: "🌴", walkable: false },
+  sultanstent:    { name: "sultanstent",     icon: "⛺", walkable: false },
+  zonnewijzer:    { name: "zonnewijzer",     icon: "🕰️", walkable: false },
+  bijenkorfoven:  { name: "bijenkorfoven",   icon: "🔥", walkable: false },
+  woestijntempel: { name: "woestijntempel",  icon: "🛕", walkable: false },
+  lastkameel:     { name: "lastkameel",      icon: "🐫", walkable: false },
+  slangenbeeld:   { name: "slangenbeeld",    icon: "🐍", walkable: false },
+  stenenhoofd:    { name: "stenen hoofd",    icon: "🗿", walkable: false },
+  weegschaal:     { name: "weegschaal",      icon: "⚖️", walkable: false },
+  obelisk:        { name: "obelisk",         icon: "🗼", walkable: false },
+  // -- blad 3: sneeuw --
+  ijsgrot:        { name: "ijsgrot",         icon: "🧊", walkable: false },
+  waterton:       { name: "waterton",        icon: "🪣", walkable: false },
+  sledehonden:    { name: "sledehonden",     icon: "🐕", walkable: false },
+  ijsfontein:     { name: "ijsfontein",      icon: "⛲", walkable: false },
+  vleesrek:       { name: "vleesrek",        icon: "🍖", walkable: false },
+  ijslantaarn:    { name: "ijslantaarn",     icon: "🏮", walkable: false },
+  blokhut:        { name: "blokhut",         icon: "🏠", walkable: false },
+  ijsbron:        { name: "ijsbron",         icon: "⛲", walkable: false },
+  ritueelring:    { name: "rituele ring",    icon: "⭕", walkable: false },
+  hoorntotem:     { name: "hoorntotem",      icon: "🗿", walkable: false },
+  gloeirune:      { name: "gloeiende rune",  icon: "🪦", walkable: false },
+  // -- blad 3: elfen --
+  elfenbron:      { name: "elfenbron",       icon: "⛲", walkable: false },
+  elfenschild:    { name: "elfenschild",     icon: "🛡️", walkable: false },
+  elfenkristal:   { name: "elfenkristal",    icon: "💎", walkable: false },
+  bloemenboog:    { name: "bloemenboog",     icon: "🌸", walkable: false },
+  elfenkelk:      { name: "elfenkelk",       icon: "🏆", walkable: false },
+  elfendoek:      { name: "elfendoek",       icon: "🏳️", walkable: false },
+  // -- blad 3: humans --
+  uitkijktoren:   { name: "uitkijktoren",    icon: "🗼", walkable: false },
+  kruiwagen:      { name: "kruiwagen",       icon: "🛒", walkable: false },
+  stronkaambeeld: { name: "aambeeld op stronk", icon: "⚒️", walkable: false },
+  humanvaandel:   { name: "humanvaandel",    icon: "🏳️", walkable: false },
+  stenenput:      { name: "stenen put",      icon: "🪣", walkable: false },
+  handkar:        { name: "handkar",         icon: "🛒", walkable: false },
+  rijdier:        { name: "rijdier",         icon: "🐎", walkable: false },
+  klok:           { name: "klok",            icon: "🔔", walkable: false },
+  // -- blad 3: orcs --
+  stekelpalissade:{ name: "stekelpalissade", icon: "🪵", walkable: false },
+  oorlogstrom:    { name: "oorlogstrom",     icon: "🥁", walkable: false },
+  beenderhek:     { name: "beenderhek",      icon: "🦴", walkable: false },
+  orcvaandel:     { name: "orcvaandel",      icon: "🚩", walkable: false },
+  vuurkorf:       { name: "vuurkorf",        icon: "🔥", walkable: false },
+  kooi:           { name: "kooi",            icon: "⛓️", walkable: false },
+  orcidool:       { name: "orcidool",        icon: "🗿", walkable: false },
   // ---- wel betreedbaar ----
+  steiger:        { name: "steiger",         icon: "🪵", walkable: true },
+  touwbrug:       { name: "touwbrug",        icon: "🌉", walkable: true },
+  ijsbrug:        { name: "ijsbrug",         icon: "🌉", walkable: true },
+  elfentroon:     { name: "elfentroon",      icon: "🪑", walkable: true },
+  beenderbank:    { name: "beenderbank",     icon: "🛏️", walkable: true },
   strobaal:     { name: "strobaal",       icon: "🌾", walkable: true },
   tapijt:       { name: "tapijt",         icon: "🟥", walkable: true },
   bank:         { name: "tafel met bank", icon: "🪑", walkable: true },
@@ -54,16 +170,54 @@ export const OBJECTS = {
   ladder:       { name: "ladder",         icon: "🪜", walkable: true },
 };
 
+// Tapijten en paden: liggen op de vloer, over een rechthoek van vakjes, je mag erop staan.
+// Afbeelding: assets/rugs/<naam>.png (paden ook <naam>-h.png: gedraaid voor horizontale paden).
+// In een zaak: "rugs": [{ "type": "koningsrood", "r": 1, "c": 3, "w": 2, "h": 1 }]
+export const RUGS = {
+  rood:         { name: "rood tapijt" },
+  paars:        { name: "paars tapijt" },
+  koningsrood:  { name: "koninklijk tapijt" },
+  vacht:        { name: "vachtkleed" },
+  blauw:        { name: "blauw tapijt" },
+  runenpaars:   { name: "runentapijt" },
+  vlechtwerk:   { name: "gevlochten mat" },
+  schaakrood:   { name: "geblokt tapijt" },
+  groen:        { name: "groen tapijt" },
+  zandgoud:     { name: "goudkleurig tapijt" },
+  houtsnijwerk: { name: "bruin tapijt" },
+  schaakzwart:  { name: "zwart-wit tapijt" },
+  grijssteen:   { name: "stenen vloer" },
+  mossteen:     { name: "bemoste vloer" },
+  baksteen:     { name: "bakstenen vloer" },
+  kassei:       { name: "kasseivloer" },
+  marmer:       { name: "marmeren vloer" },
+  mostegel:     { name: "bemoste tegelvloer" },
+  donkersteen:  { name: "donkere stenen vloer" },
+  zandsteen:    { name: "zandstenen vloer" },
+  mozaiek:      { name: "mozaïekvloer" },
+  plankier:     { name: "plankier",   path: true },
+  aardepad:     { name: "aarden pad", path: true },
+  grindpad:     { name: "grindpad",   path: true },
+  graspad:      { name: "graspad",    path: true },
+  sneeuwpad:    { name: "sneeuwpad",  path: true },
+  tuinpad:      { name: "tuinpad",    path: true },
+};
+
 const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]]; // "naast" = boven, onder, links, rechts
 
 export function makeBoard(puzzle) {
   const n = puzzle.size;
   const obj = {};
   for (const o of puzzle.objects) obj[`${o.r},${o.c}`] = o.type;
+  const rug = {};
+  for (const g of puzzle.rugs ?? [])
+    for (let r = g.r; r < g.r + g.h; r++)
+      for (let c = g.c; c < g.c + g.w; c++) rug[`${r},${c}`] = g.type;
   return {
     n,
     room: (r, c) => puzzle.layout[r][c],
     obj: (r, c) => obj[`${r},${c}`] ?? null,
+    rug: (r, c) => rug[`${r},${c}`] ?? null,
     walkable: (r, c) => {
       const t = obj[`${r},${c}`];
       return !t || OBJECTS[t].walkable;
@@ -81,6 +235,9 @@ function unaryOk(rule, r, c, B) {
     case "inRoom":     return B.room(r, c) === rule.room;
     case "notInRoom":  return B.room(r, c) !== rule.room;
     case "on":         return B.obj(r, c) === rule.object;
+    // op een tapijt/pad: rule.rug = bepaalde soort, zonder rug = eender welk
+    case "onRug":      return rule.rug ? B.rug(r, c) === rule.rug : B.rug(r, c) !== null;
+    case "notOnRug":   return rule.rug ? B.rug(r, c) !== rule.rug : B.rug(r, c) === null;
     case "notOn":      return B.obj(r, c) !== rule.object;
     case "nextTo":     return B.neighbours(r, c).some(([a, b]) => B.obj(a, b) === rule.object);
     case "notNextTo":  return !B.neighbours(r, c).some(([a, b]) => B.obj(a, b) === rule.object);

@@ -28,17 +28,53 @@ body {
   font: 17px/1.45 "Alegreya Sans", system-ui, sans-serif;
 }
 
-header { text-align: center; padding: 24px 16px 8px; }
 h1, h2, h3 { font-family: "Cinzel", Georgia, serif; margin: 0 0 8px; }
-h1 { font-size: 2.4rem; color: var(--accent); letter-spacing: 2px; }
-.tagline { margin: 0; color: var(--muted); }
+h1 { font-size: 1.9rem; color: var(--accent); letter-spacing: 2px; margin: 0; }
+h2 { font-size: 1.15rem; }
+.tagline { margin: 0; color: var(--muted); font-size: .9rem; }
+.story { color: var(--muted); font-size: .95rem; margin-top: 0; }
 
-main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
-.case { text-align: center; margin: 16px auto 20px; max-width: 680px; }
-.story { color: var(--muted); }
+/* ---------- schermindeling: links personen | midden bord | rechts gereedschap ---------- */
+body {
+  display: grid;
+  grid-template-columns: minmax(300px, 440px) minmax(0, 1fr) minmax(180px, 230px);
+  grid-template-areas: "left center right";
+  height: 100vh; height: 100dvh;
+  overflow: hidden;
+}
+.panel { background: var(--panel); padding: 16px; overflow-y: auto; }
+.left { grid-area: left; border-right: 2px solid var(--wall); }
+.right { grid-area: right; border-left: 2px solid var(--wall); }
+.panel h3 { margin-top: 18px; font-size: 1rem; color: var(--accent); }
+.brand { margin-bottom: 14px; }
+.case-pick { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: .9rem; color: var(--muted); }
+.case-pick select {
+  flex: 1; min-width: 0;
+  background: #3a2e22; color: var(--text);
+  border: 2px solid #4a3a2a; border-radius: 6px;
+  padding: 6px 8px; font: inherit;
+}
 
-.play { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
-.board-wrap { flex: 1 1 360px; max-width: 600px; }
+.center {
+  grid-area: center;
+  container-type: size;          /* het bord rekent met de grootte van dit vlak */
+  display: grid; place-items: center;
+  padding: 16px 16px 26px;       /* onderaan iets meer: kamerbordjes steken uit */
+  min-width: 0; min-height: 0;
+}
+.center .board { width: min(100cqw, 100cqh); }
+
+/* smal scherm (gsm, tablet staand): alles onder elkaar, bord bovenaan */
+@media (max-width: 900px) {
+  body {
+    grid-template-columns: 1fr;
+    grid-template-areas: "center" "right" "left";
+    height: auto; overflow: visible;
+  }
+  .center { container-type: inline-size; padding: 12px 12px 24px; }
+  .center .board { width: 100cqw; }
+  .left, .right { border: 0; }
+}
 
 /* ---------- bord ---------- */
 .board {
@@ -50,7 +86,9 @@ main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
   border: 4px solid var(--wall);
   background: var(--wall);
   border-radius: 6px;
-  overflow: hidden;
+  position: relative;   /* kamernaam-bordjes en tapijten worden hiertegenover geplaatst */
+  z-index: 0;           /* eigen laag: tapijten (z-index -1) liggen onder de vakjes, maar boven de bordachtergrond */
+  overflow: visible;    /* bordjes op de onderrand mogen over de rand steken */
 }
 
 .cell {
@@ -58,7 +96,7 @@ main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
   container-type: size;   /* inhoud schaalt mee met het vakje (cqmin) */
   overflow: hidden;
   min-width: 0; min-height: 0;
-  border: 1px solid rgba(0,0,0,.18);
+  border: 1px solid rgba(0,0,0,.5);   /* rasterlijnen: goed zichtbaar, ook op een vloer */
   padding: 0;
   font: inherit;
   cursor: pointer;
@@ -66,11 +104,13 @@ main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
   place-items: center;
   color: var(--ink);
 }
+/* muis over een vakje: lichte gloed + rand */
+.cell::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  transition: background .12s;
+}
+.cell:hover::after { background: rgba(255, 244, 214, .28); box-shadow: inset 0 0 0 2px rgba(255, 244, 214, .9); }
 .cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 2; }
-.wall-t { border-top: 3px solid var(--wall); }
-.wall-l { border-left: 3px solid var(--wall); }
-.wall-b { border-bottom: 3px solid var(--wall); }
-.wall-r { border-right: 3px solid var(--wall); }
 
 .room-O { background: var(--room-O); }
 .room-T { background: var(--room-T); }
@@ -78,24 +118,45 @@ main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
 .room-F { background: var(--room-F); }
 .room-K { background: var(--room-K); }
 
-.cell.block { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.10) 0 6px, transparent 6px 12px); cursor: not-allowed; }
+/* niet-betreedbaar vakje: egaal grijs waas (vroeger arcering) */
+:root { --block-shade: rgba(0, 0, 0, .22); }
+.cell.block { cursor: not-allowed; }
+
+/* vloertegels: elke kamer kan een eigen vloer hebben (zaak-JSON: rooms.X.floor) */
+/* --floor-wash: lichte laag over de vloer. .25 = vloer op ±75%; hoger = rustiger, lager = feller */
+:root { --floor-wash: rgba(239, 226, 196, .25); }
+/* leesbaarheid op een vloer met motief */
+.cell .mark { text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
 
 .obj { font-size: clamp(18px, 5vw, 32px); grid-area: 1 / 1; }
 .cell .obj { font-size: 45cqmin; }
 
 /* voorwerpen: losse afbeeldingen, passend in het vakje met behoud van verhouding */
 .obj.img { display: block; object-fit: contain; pointer-events: none; }
-.cell .obj.img { width: 84cqmin; height: 84cqmin; }
+.cell .obj.img {
+  width: 84cqmin; height: 84cqmin;
+  /* donkere schaduw schuin onder het voorwerp: het lijkt boven de vloer te zweven */
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .9)) drop-shadow(5px 8px 4px rgba(0, 0, 0, .85));
+  transform: translate(-2px, -3px);   /* voorwerp een tikje omhoog: versterkt het zweef-effect */
+}
 .legend .obj.img { display: inline-block; width: 1.6em; height: 1.6em; vertical-align: middle; }
-.walk .obj.img { opacity: .8; }
+.walk .obj.img { opacity: .9; }
 .walk .obj { opacity: .75; }
 .slot { grid-area: 1 / 1; z-index: 1; }
 
+/* kamernaam: bordje midden op de onderste muur van de kamer (positie gezet door game.js) */
 .room-name {
-  position: absolute; top: 2px; left: 4px;
-  font: 700 10px/1 "Alegreya Sans", sans-serif;
-  text-transform: uppercase; letter-spacing: .5px;
-  color: rgba(43, 29, 16, .7);
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  padding: 2px 7px;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--wall);
+  border-radius: 4px;
+  font: 700 clamp(9px, 1.7vw, 12px)/1.1 "Cinzel", Georgia, serif;
+  letter-spacing: .5px;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -108,13 +169,18 @@ main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
   place-content: center;
 }
 .token.mini {
-  width: 28cqmin;
-  font-size: 17cqmin;
-  border-width: 1px;
+  width: 31cqmin;
+  font-size: 21cqmin;
+  border-width: 2px;
+  border-color: rgba(255, 244, 214, .9);
+  /* zelfde gloed als de voorwerpen + schaduw, zodat ze niet in de vloer verdwijnen */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 4px rgba(255, 244, 214, .8), 0 2px 3px rgba(0, 0, 0, .5);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .7);
 }
 
 /* bezig met ingedrukt houden */
-.cell { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+/* touch-action: none -> op het bord sleep je kandidaten i.p.v. de pagina te scrollen */
+.cell { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .cell.holding { animation: hold 450ms linear forwards; }
 @keyframes hold {
   from { box-shadow: inset 0 0 0 0 rgba(201, 130, 43, .0); }
@@ -128,7 +194,6 @@ main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
   .touch-only-text { display: inline; }
 }
 .buttons button.on { background: var(--danger); color: #fff; }
-.cell.target:not(.block) { box-shadow: inset 0 0 0 3px rgba(201, 130, 43, .7); }
 .cell.conflict .token { box-shadow: 0 0 0 3px var(--danger); }
 
 /* ---------- personen ---------- */
@@ -166,34 +231,82 @@ main { max-width: 1050px; margin: 0 auto; padding: 0 16px 40px; }
 .kind-human { background: var(--human); }
 .kind-victim { background: var(--victim); }
 
-.side { flex: 1 1 300px; max-width: 420px; background: var(--panel); padding: 16px; border-radius: 8px; }
-.side h3 { margin-top: 16px; font-size: 1rem; color: var(--accent); }
-.side h3:first-child { margin-top: 0; }
-.hint { font-size: .9rem; color: var(--muted); margin-top: 0; }
+.hint { font-size: .85rem; color: var(--muted); margin-top: 0; }
 
 .people, .facts, .legend { list-style: none; margin: 0; padding: 0; }
-.person {
-  display: flex; gap: 10px; align-items: flex-start;
-  padding: 8px; margin-bottom: 6px;
-  border-radius: 6px; cursor: pointer;
-  border: 2px solid transparent;
+
+/* linkerpaneel: alle personen altijd zichtbaar -> kaarten schalen mee met de schermhoogte */
+.left { display: flex; flex-direction: column; overflow: hidden; }
+.left .brand { margin-bottom: 8px; }
+.left h1 { font-size: clamp(1.3rem, 3vh, 1.9rem); }
+.left .tagline { display: none; }
+.left h2 { margin-bottom: 4px; }
+.story-box { margin-bottom: 4px; font-size: .9rem; }
+.story-box summary { cursor: pointer; color: var(--accent); }
+.story-box .story { margin: 6px 0 0; }
+.left h3 { margin-top: 10px; }
+
+/* personenkaarten */
+.people {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(4px, .9vh, 10px);
+  flex: 1; min-height: 0;
 }
-.person:hover { background: rgba(255,255,255,.05); }
-.person.selected { border-color: var(--accent); background: rgba(201,130,43,.12); }
-.person.placed { opacity: .6; }
-.person small, .legend small { color: var(--muted); }
-.facts li { padding: 4px 0; }
-.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.person {
+  display: flex; flex-direction: column; align-items: center; gap: clamp(1px, .4vh, 6px);
+  padding: clamp(4px, .8vh, 10px) 6px;
+  min-height: 0; overflow: hidden;
+  background: #3a2e22;
+  border: 2px solid #4a3a2a;
+  border-top: 5px solid var(--kind-color, var(--muted));
+  border-radius: 8px;
+  cursor: pointer; text-align: center;
+}
+.person.kind-orc, .person.kind-human, .person.kind-victim { background: #3a2e22; }
+.person.kind-orc { --kind-color: var(--orc); }
+.person.kind-human { --kind-color: var(--human); }
+.person.kind-victim { --kind-color: var(--victim); }
+.person:hover { border-color: #6b5640; border-top-color: var(--kind-color); }
+.person.selected { border-color: var(--accent); border-top-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: #4a3825; }
+.person.placed { opacity: .55; }
+.person .token.portrait { width: clamp(34px, 6vh, 64px); }
+.person .token.portrait .badge { font-size: clamp(9px, 1.3vh, 13px); }
+.person-name { font: 800 clamp(.8rem, 1.7vh, 1rem)/1.1 "Cinzel", Georgia, serif; color: var(--parchment); }
+.person-kind { font-size: clamp(.65rem, 1.2vh, .75rem); color: var(--muted); line-height: 1; }
+.person-clue { font-size: clamp(.72rem, 1.55vh, .88rem); line-height: 1.25; }
+
+/* feiten: opvallend vak boven de personen, het zijn hints voor iedereen */
+.facts-box {
+  margin: 10px 0 2px;
+  padding: 8px 12px;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--wall);
+  border-left: 6px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+.facts-box[hidden] { display: none; }
+.panel .facts-box h3 { margin: 0 0 4px; color: #8a4f12; font-size: .95rem; }
+.facts-box .facts li {
+  padding: 2px 0 2px 22px; position: relative;
+  font-weight: 700; font-size: clamp(.8rem, 1.7vh, .95rem); line-height: 1.3;
+}
+.facts-box .facts li::before { content: "★"; position: absolute; left: 2px; color: var(--accent); }
+.legend { display: grid; grid-template-columns: 1fr; gap: 4px; font-size: .9rem; }
+.legend small { color: var(--muted); }
 .legend .obj { font-size: 1.1rem; }
 
 /* ---------- knoppen & dialogen ---------- */
-.buttons { display: flex; gap: 8px; margin-top: 12px; }
+.buttons { display: flex; flex-direction: column; gap: 8px; }
 button { font: inherit; }
 .buttons button, dialog button {
   background: var(--accent); color: #1d1206; border: 0;
-  padding: 8px 16px; border-radius: 6px; font-weight: 700; cursor: pointer;
+  padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer;
 }
-.status { min-height: 1.5em; color: var(--muted); }
+.buttons button:disabled { opacity: .4; cursor: default; }
+.status { min-height: 3em; color: var(--muted); font-size: .9rem; }
 
 dialog {
   background: var(--parchment); color: var(--ink);
@@ -201,3 +314,45 @@ dialog {
   max-width: min(520px, calc(100vw - 32px));
 }
 dialog::backdrop { background: rgba(0,0,0,.6); }
+
+/* smal scherm: linkerpaneel mag gewoon meegroeien (staat na de .left-regels, zodat dit wint) */
+@media (max-width: 900px) {
+  .left { overflow: visible; }
+  .people { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+}
+
+/* tapijten en paden: één stuk onder de vakjes (vakjes zijn daar doorzichtig).
+   .rug = de vloer van de kamer, .rug-inner = het tapijt of pad erop, iets kleiner */
+.rug {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.rug-inner {
+  position: absolute;
+  inset: calc(100cqmin / var(--n) * .12);   /* rand vloer rondom het tapijt: ± 1/8 van een vakje */
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  /* rand ± 1/6 van een vakje dik (bronafbeelding is klein: zo blijft hij scherp); het bord is 100cqmin breed */
+  border-width: calc(100cqmin / var(--n) * .16);
+  border-image-slice: 24% fill;      /* 24% van de afbeelding is rand; "fill" = midden ook tekenen */
+  border-image-repeat: round;        /* rand en midden herhalen, niet uitrekken */
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45));   /* tapijt ligt óp de vloer */
+}
+
+/* kamermuren: één laag lijnen over het bord (SVG, getekend door game.js);
+   vierkante lijnuiteinden zodat hoeken mooi sluiten */
+.walls {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 1;                 /* boven de vakjes, onder de kamerbordjes (z-index 3) */
+  pointer-events: none;
+  overflow: visible;
+}
+.walls line {
+  stroke: var(--wall);
+  stroke-width: 7px;          /* dikte van een kamermuur */
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}

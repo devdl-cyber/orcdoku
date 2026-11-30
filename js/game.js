@@ -5,7 +5,8 @@
 //   linkermuis ingedrukt   -> gekozen persoon definitief plaatsen
 //   rechtsklik             -> ✗ aan/uit, of definitieve persoon weghalen
 //   touch: tik = kandidaat, lang drukken = definitief, ✗-modus: tik = ✗
-import { OBJECTS, makeBoard, solve, findKiller } from "./solver.js";
+import { OBJECTS, RUGS, makeBoard, solve, findKiller } from "./solver.js";
+import { clueText, factText } from "./clues.js";
 
 const $ = (id) => document.getElementById(id);
 const KIND_LABEL = { orc: "Orc", human: "Human", victim: "Slachtoffer" };
@@ -31,8 +32,10 @@ function load() {
 // ---------- opstarten ----------
 async function start() {
   const list = await fetch("puzzles/index.json").then(r => r.json());
-  const wanted = new URLSearchParams(location.search).get("zaak") ?? list[0];
+  let wanted = new URLSearchParams(location.search).get("zaak");
+  if (!list.includes(wanted)) wanted = list[0];
   puzzle = await fetch(`puzzles/${wanted}.json`).then(r => r.json());
+  buildCaseMenu(list, wanted);
   B = makeBoard(puzzle);
 
   const sols = solve(puzzle, 2);
@@ -46,10 +49,13 @@ async function start() {
 
   buildBoard();
   buildLegend();
-  $("facts").innerHTML = (puzzle.facts ?? []).map(f => `<li>${f.text}</li>`).join("") || "<li>Geen.</li>";
+  const facts = puzzle.facts ?? [];
+  $("facts").innerHTML = facts.map(f => `<li>${factText(f, puzzle)}</li>`).join("");
+  document.querySelector(".facts-box").hidden = facts.length === 0;   // geen feiten? geen vak
   render();
 
-  $("btn-reset").onclick = () => { state = emptyState(); selected = null; save(); render(); };
+  $("btn-reset").onclick = () => { snapshot(); state = emptyState(); selected = null; save(); render(); };
+  $("btn-undo").onclick = undo;
   $("btn-rules").onclick = () => $("dlg-rules").showModal();
   $("btn-xmode").onclick = () => { xMode = !xMode; render(); };
   document.addEventListener("keydown", onKey);
@@ -57,7 +63,9 @@ async function start() {
 
 // Toetsenbord: eerste letter van een naam kiest die persoon, Escape = niemand gekozen.
 function onKey(e) {
-  if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector("dialog[open]")) return;
+  if (document.querySelector("dialog[open]")) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }   // Ctrl+Z = ongedaan maken
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.key === "Escape") { selected = null; render(); return; }
   if (e.key.length !== 1) return;
   const p = puzzle.people.find(x => x.name[0].toLowerCase() === e.key.toLowerCase());
@@ -66,60 +74,202 @@ function onKey(e) {
   selectPerson(p.id);
 }
 
+// ---------- ongedaan maken ----------
+// Voor elke wijziging bewaren we een kopie van de toestand; "Ongedaan maken" zet de vorige terug.
+const history = [];
+function snapshot() {
+  history.push(structuredClone(state));
+  if (history.length > 300) history.shift();
+}
+function undo() {
+  if (!history.length) return flash("Niets meer om ongedaan te maken.");
+  state = history.pop();
+  save(); render();
+}
+
+// ---------- zaak kiezen ----------
+async function buildCaseMenu(list, current) {
+  const sel = $("case-select");
+  const cases = await Promise.all(list.map(id =>
+    fetch(`puzzles/${id}.json`).then(r => r.json()).catch(() => ({ id, title: id }))));
+  sel.innerHTML = cases.map((c, i) =>
+    `<option value="${list[i]}"${list[i] === current ? " selected" : ""}>${i + 1}. ${c.title}${c.difficulty ? ` (${c.difficulty}, ${c.size}×${c.size})` : ""}</option>`).join("");
+  sel.onchange = () => { location.search = `?zaak=${encodeURIComponent(sel.value)}`; };
+}
+
 // ---------- bord opbouwen ----------
 function buildBoard() {
   const board = $("board");
   board.style.setProperty("--n", B.n);
   board.addEventListener("contextmenu", (e) => e.preventDefault());
-  const labelled = new Set();
   for (let r = 0; r < B.n; r++) {
     for (let c = 0; c < B.n; c++) {
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = `cell room-${B.room(r, c)}`;
       cell.dataset.r = r; cell.dataset.c = c;
-      // dikke muur waar een andere kamer begint
-      if (r === 0 || B.room(r - 1, c) !== B.room(r, c)) cell.classList.add("wall-t");
-      if (c === 0 || B.room(r, c - 1) !== B.room(r, c)) cell.classList.add("wall-l");
-      if (r === B.n - 1 || B.room(r + 1, c) !== B.room(r, c)) cell.classList.add("wall-b");
-      if (c === B.n - 1 || B.room(r, c + 1) !== B.room(r, c)) cell.classList.add("wall-r");
 
       const t = B.obj(r, c);
       if (t) {
         cell.classList.add(OBJECTS[t].walkable ? "walk" : "block", `obj-${t}`);
         cell.insertAdjacentHTML("beforeend", objIcon(t));
       }
-      if (!labelled.has(B.room(r, c))) {
-        labelled.add(B.room(r, c));
-        cell.insertAdjacentHTML("beforeend", `<span class="room-name">${puzzle.rooms[B.room(r, c)].name}</span>`);
-      }
+      paintCell(cell, r, c);
       cell.insertAdjacentHTML("beforeend", `<span class="slot"></span>`);
       attachPointer(cell, r, c);
       board.appendChild(cell);
     }
   }
+  addRugs(board);
+  addWalls(board);
+  addRoomLabels(board);
 }
 
-// Kort drukken vs. ingedrukt houden, voor muis (links) en touch.
-function attachPointer(cell, r, c) {
-  let timer = null;
-  const cancel = () => { clearTimeout(timer); timer = null; cell.classList.remove("holding"); };
+// Achtergrond van een vakje, in lagen (bovenste eerst):
+//   grijs waas (niet betreedbaar) / licht waas / vloer van de kamer
+// Ligt er een tapijt? Dan is het vakje doorzichtig: het tapijt ligt als één stuk ONDER de vakjes
+// (zie addRugs), zodat voorwerpen, personen en rasterlijnen er bovenop blijven.
+const fullUrl = (path) => `url("${new URL(path, document.baseURI).href}")`;
 
+function rugAt(r, c) {
+  return (puzzle.rugs ?? []).find(g => r >= g.r && r < g.r + g.h && c >= g.c && c < g.c + g.w);
+}
+
+function paintCell(cell, r, c) {
+  const layers = [];
+  const floor = puzzle.rooms[B.room(r, c)].floor;
+  const rug = rugAt(r, c);
+  if (!B.walkable(r, c)) layers.push("linear-gradient(var(--block-shade), var(--block-shade))");
+  if (floor && !rug) layers.push("linear-gradient(var(--floor-wash), var(--floor-wash))");
+  if (floor && !rug) layers.push(fullUrl(`assets/floors/${floor}.png`));
+  if (rug) cell.style.backgroundColor = "transparent";
+  if (!layers.length) return;
+  cell.style.backgroundImage = layers.join(", ");
+  cell.style.backgroundSize = "cover";
+  cell.style.backgroundPosition = "center";
+  cell.style.backgroundRepeat = "no-repeat";
+  cell.style.backgroundOrigin = "border-box";   // vloer ook onder de rasterlijn, anders schemert de kamerkleur erdoor
+}
+
+// Tapijten/paden als één stuk over hun rechthoek: vloer eronder, tapijt erop ("9-slice" via border-image):
+// de rand blijft scherp en even dik, het midden wordt herhaald i.p.v. uitgerekt.
+function addRugs(board) {
+  for (const g of puzzle.rugs ?? []) {
+    const horizontalPath = RUGS[g.type]?.path && g.w > g.h;
+    const el = document.createElement("div");
+    el.className = "rug";
+    el.style.left = `${g.c / B.n * 100}%`;
+    el.style.top = `${g.r / B.n * 100}%`;
+    el.style.width = `${g.w / B.n * 100}%`;
+    el.style.height = `${g.h / B.n * 100}%`;
+    // onderlaag: de vloer van de kamer (per vakje één tegel), met hetzelfde lichte waas als de rest van de kamer
+    const floor = puzzle.rooms[B.room(g.r, g.c)].floor;
+    if (floor) {
+      el.style.backgroundImage = `linear-gradient(var(--floor-wash), var(--floor-wash)), ${fullUrl(`assets/floors/${floor}.png`)}`;
+      el.style.backgroundSize = `100% 100%, ${100 / g.w}% ${100 / g.h}%`;
+      el.style.backgroundRepeat = "no-repeat, repeat";
+    }
+    // bovenop: het tapijt zelf, iets kleiner (paden lopen door tot de rand)
+    const inner = document.createElement("div");
+    inner.className = `rug-inner${RUGS[g.type]?.path ? " path" : ""}`;
+    inner.style.borderImageSource = fullUrl(`assets/rugs/${g.type}${horizontalPath ? "-h" : ""}.png`);
+    el.appendChild(inner);
+    board.appendChild(el);
+  }
+}
+
+// Kamermuren: een lijn op elke grens tussen twee verschillende kamers.
+function addWalls(board) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "walls");
+  svg.setAttribute("viewBox", `0 0 ${B.n} ${B.n}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  const line = (x1, y1, x2, y2) => {
+    const l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+    svg.appendChild(l);
+  };
+  for (let r = 0; r < B.n; r++)
+    for (let c = 0; c < B.n; c++) {
+      if (c < B.n - 1 && B.room(r, c) !== B.room(r, c + 1)) line(c + 1, r, c + 1, r + 1);   // muur rechts
+      if (r < B.n - 1 && B.room(r, c) !== B.room(r + 1, c)) line(c, r + 1, c + 1, r + 1);   // muur onder
+    }
+  board.appendChild(svg);
+}
+
+// Kamernaam als bordje op de onderste muur van elke kamer, in het midden van die muur.
+function addRoomLabels(board) {
+  for (const [id, room] of Object.entries(puzzle.rooms)) {
+    let bottom = -1, minC = B.n, maxC = -1;
+    for (let r = 0; r < B.n; r++)
+      for (let c = 0; c < B.n; c++)
+        if (B.room(r, c) === id && r >= bottom) {
+          if (r > bottom) { bottom = r; minC = B.n; maxC = -1; }
+          minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+        }
+    if (bottom < 0) continue;
+    const label = document.createElement("span");
+    label.className = "room-name";
+    label.textContent = room.name;
+    label.style.left = `${(minC + maxC + 1) / 2 / B.n * 100}%`;
+    label.style.top = `${(bottom + 1) / B.n * 100}%`;
+    board.appendChild(label);
+  }
+}
+
+// Muis (links) en touch:
+//   kort klikken            -> kandidaat aan/uit
+//   stil ingedrukt houden   -> definitief plaatsen
+//   ingedrukt over vakjes slepen -> kandidaten "verven" (of wissen, als het startvakje er al een had)
+let press = null;   // { r, c, cell, timer, mode: null | "add" | "remove" }
+
+function endPress() {
+  if (!press) return;
+  clearTimeout(press.timer);
+  press.cell.classList.remove("holding");
+  press = null;
+}
+
+function attachPointer(cell, r, c) {
   cell.addEventListener("pointerdown", (e) => {
     const touch = e.pointerType !== "mouse";
     if (!touch && e.button === 2) { xAction(r, c); return; }          // rechtsklik = ✗
     if (!touch && e.button !== 0) return;
     if (touch && xMode) { xAction(r, c); return; }                 // ✗-modus op gsm
     e.preventDefault();
+    // touch "vangt" de vinger standaard in het eerste vakje; loslaten zodat slepen naar andere vakjes werkt
+    if (cell.hasPointerCapture?.(e.pointerId)) cell.releasePointerCapture(e.pointerId);
+    endPress();
     cell.classList.add("holding");
-    timer = setTimeout(() => { timer = null; cell.classList.remove("holding"); placeFinal(r, c); }, HOLD_MS);
+    press = { r, c, cell, mode: null,
+      timer: setTimeout(() => { const p = press; endPress(); if (p) placeFinal(p.r, p.c); }, HOLD_MS) };
   });
+
+  // met ingedrukte knop een ander vakje binnenkomen = slepen
+  cell.addEventListener("pointerenter", () => {
+    if (!press || (press.r === r && press.c === c)) return;
+    if (!press.mode) {
+      clearTimeout(press.timer); press.timer = null;
+      press.cell.classList.remove("holding");
+      if (state.solved || !needSelection()) { endPress(); return; }
+      const start = state.cands[key(press.r, press.c)] ?? [];
+      snapshot();                                   // hele sleepbeweging = één stap om ongedaan te maken
+      press.mode = start.includes(selected) ? "remove" : "add";
+      setCandidate(press.r, press.c, press.mode === "add");
+    }
+    setCandidate(r, c, press.mode === "add");
+  });
+
   cell.addEventListener("pointerup", () => {
-    if (timer) { cancel(); toggleCandidate(r, c); }                    // kort = kandidaat
+    if (press && !press.mode && press.r === r && press.c === c && press.timer) {
+      endPress(); toggleCandidate(r, c);                              // kort = kandidaat
+    }
   });
-  cell.addEventListener("pointerleave", cancel);
-  cell.addEventListener("pointercancel", cancel);
 }
+// loslaten (ook buiten het bord) of afgebroken: slepen stopt
+document.addEventListener("pointerup", () => setTimeout(endPress));
+document.addEventListener("pointercancel", endPress);
 
 // Voorwerp als losse afbeelding: assets/objects/<naam>.png
 function objIcon(t) {
@@ -158,6 +308,7 @@ function toggleCandidate(r, c) {
   if (whoAt(r, c)) return flash("Daar staat al iemand definitief.");
   if (isMarked(r, c)) return flash("Dit vakje is weggestreept (✗).");
   if (state.pos[selected]) return flash(`${nameOf(selected)} staat al definitief.`);
+  snapshot();
   const k = key(r, c);
   const list = state.cands[k] ?? [];
   state.cands[k] = list.includes(selected) ? list.filter(id => id !== selected) : [...list, selected];
@@ -165,9 +316,22 @@ function toggleCandidate(r, c) {
   save(); render();
 }
 
+// Kandidaat zetten (on = true) of weghalen (on = false), stil: ongeldige vakjes worden overgeslagen.
+function setCandidate(r, c, on) {
+  if (state.solved || !selected || state.pos[selected]) return;
+  if (!B.walkable(r, c) || whoAt(r, c) || isMarked(r, c)) return;
+  const k = key(r, c);
+  const list = state.cands[k] ?? [];
+  if (on === list.includes(selected)) return;          // al zoals gewenst
+  state.cands[k] = on ? [...list, selected] : list.filter(id => id !== selected);
+  if (!state.cands[k].length) delete state.cands[k];
+  save(); render();
+}
+
 function placeFinal(r, c) {
   if (state.solved || !needSelection()) return;
   if (!B.walkable(r, c)) return flash("Daar kan niemand staan.");
+  snapshot();
   const here = whoAt(r, c);
   if (here && here !== selected) delete state.pos[here];
   state.pos[selected] = [r, c];
@@ -190,6 +354,7 @@ function xAction(r, c) {
   if (state.solved) return;
   const here = whoAt(r, c);
   if (here) {                         // definitieve persoon terug weghalen
+    snapshot();
     delete state.pos[here];
     selected = here;
     save(); render();
@@ -197,6 +362,7 @@ function xAction(r, c) {
   }
   if (!B.walkable(r, c)) return;     // geblokkeerd voorwerp: ✗ is overbodig
   if (autoMarked(r, c)) return flash("Dit ✗ komt van een geplaatste persoon in dezelfde rij of kolom.");
+  snapshot();
   const k = key(r, c);
   if (state.marks.includes(k)) state.marks = state.marks.filter(x => x !== k);
   else { state.marks.push(k); delete state.cands[k]; }
@@ -228,7 +394,7 @@ function render() {
   const rows = {}, cols = {};
   for (const [r, c] of Object.values(state.pos)) { rows[r] = (rows[r] ?? 0) + 1; cols[c] = (cols[c] ?? 0) + 1; }
 
-  for (const cell of $("board").children) {
+  for (const cell of $("board").querySelectorAll(".cell")) {
     const r = +cell.dataset.r, c = +cell.dataset.c;
     const id = whoAt(r, c);
     const p = id && puzzle.people.find(x => x.id === id);
@@ -239,21 +405,25 @@ function render() {
     else if (cands.length) html = `<span class="cands">${puzzle.people.filter(x => cands.includes(x.id)).map(x => token(x, "mini")).join("")}</span>`;
     cell.querySelector(".slot").innerHTML = html;
     cell.classList.toggle("conflict", !!p && (rows[r] > 1 || cols[c] > 1));
-    cell.classList.toggle("target", !!selected && B.walkable(r, c) && !p && !isMarked(r, c));
   }
 
   $("people").innerHTML = "";
-  for (const p of puzzle.people) {
+  // personenkaarten alfabetisch op naam
+  const alfabetisch = [...puzzle.people].sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  for (const p of alfabetisch) {
     const li = document.createElement("li");
-    li.className = `person${selected === p.id ? " selected" : ""}${state.pos[p.id] ? " placed" : ""}`;
-    li.innerHTML = `${token(p)}<div><b>${p.name}</b> <small>${KIND_LABEL[p.kind]}</small><br>${p.clue}</div>`;
+    li.className = `person kind-${p.kind}${selected === p.id ? " selected" : ""}${state.pos[p.id] ? " placed" : ""}`;
+    li.innerHTML = `${token(p, "portrait")}
+      <span class="person-name">${p.name}</span>
+      <span class="person-kind">${KIND_LABEL[p.kind]}</span>
+      <span class="person-clue">${clueText(p, puzzle)}</span>`;
     li.tabIndex = 0;
     li.onclick = () => selectPerson(p.id);
     li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPerson(p.id); } };
     $("people").appendChild(li);
   }
 
-  $("btn-xmode").classList.toggle("on", xMode);
+  $("btn-undo").disabled = history.length === 0;
   $("btn-xmode").setAttribute("aria-pressed", xMode);
 
   const placed = Object.keys(state.pos).length;

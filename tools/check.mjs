@@ -3,7 +3,7 @@
 //           node tools/check.mjs puzzles/zaak-001.json
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { solve, findKiller } from "../js/solver.js";
+import { solve, findKiller, RUGS } from "../js/solver.js";
 
 const files = process.argv.length > 2
   ? process.argv.slice(2)
@@ -19,6 +19,27 @@ for (const f of files) {
   if (dubbel.length) {
     bad++;
     console.log(`FOUT ${f}  -> zelfde beginletter: ${[...new Set(dubbel)].join(", ")}`);
+    continue;
+  }
+
+  // tapijten/paden: bestaande soort, binnen het bord, niet over elkaar
+  const bezet = new Set(); let rugFout = "";
+  for (const g of puzzle.rugs ?? []) {
+    if (!RUGS[g.type]) rugFout ||= `onbekend tapijt "${g.type}"`;
+    if (g.r < 0 || g.c < 0 || g.r + g.h > puzzle.size || g.c + g.w > puzzle.size) rugFout ||= `tapijt "${g.type}" valt buiten het bord`;
+    for (let r = g.r; r < g.r + g.h; r++) for (let c = g.c; c < g.c + g.w; c++) {
+      if (bezet.has(`${r},${c}`)) rugFout ||= `tapijten overlappen op ${r},${c}`;
+      bezet.add(`${r},${c}`);
+    }
+  }
+  if (rugFout) { bad++; console.log(`FOUT ${f}  -> ${rugFout}`); continue; }
+
+  // maximaal 8 soorten voorwerpen  per zaak (een soort mag wel meerdere keren voorkomen)
+  const MAX_SOORTEN = 8;
+  const soorten = [...new Set(puzzle.objects.map(o => o.type))];
+  if (soorten.length > MAX_SOORTEN) {
+    bad++;
+    console.log(`FOUT ${f}  -> ${soorten.length} soorten voorwerpen (max ${MAX_SOORTEN}): ${soorten.join(", ")}`);
     continue;
   }
 

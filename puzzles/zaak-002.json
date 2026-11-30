@@ -1,0 +1,87 @@
+{
+  "id": "zaak-002",
+  "title": "Het Lijk in het Zwartveen",
+  "difficulty": "gemiddeld",
+  "story": "Diep in het Zwartveen woonde Wendela, een kruidenheks die zowel orcs als humans genas. Na een mistige nacht drijft ze levenloos bij de steigers van de moerasplas. Acht gasten van haar kamp zijn verdacht. Wie wilde de heks het zwijgen opleggen?",
+  "size": 9,
+  "rooms": {
+    "R": { "name": "Ruïne",       "floor": "moskassei" },
+    "V": { "name": "Rietveld",    "floor": "hooggras" },
+    "P": { "name": "Paalhutten",  "floor": "mosplanken" },
+    "K": { "name": "Kruidentuin", "floor": "mosgrond" },
+    "W": { "name": "Moerasplas",  "floor": "moeraswater" },
+    "D": { "name": "Kampplaats",  "floor": "bosgrond" }
+  },
+  "layout": [
+    "RRRRVVVPP",
+    "RRRRVVVPP",
+    "RRRVVVPPP",
+    "KKWWWVPPP",
+    "KKWWWWDDD",
+    "KKWWWWDDD",
+    "KKKWWDDDD",
+    "KKKKWDDDD",
+    "KKKKWWDDD"
+  ],
+  "objects": [
+    { "type": "ruine",       "r": 0, "c": 0 },
+    { "type": "ruine",       "r": 1, "c": 0 },
+    { "type": "mosrotsen",   "r": 1, "c": 3 },
+    { "type": "mosrotsen",   "r": 2, "c": 2 },
+
+    { "type": "riet",        "r": 0, "c": 5 },
+    { "type": "riet",        "r": 1, "c": 4 },
+    { "type": "riet",        "r": 1, "c": 6 },
+    { "type": "riet",        "r": 2, "c": 3 },
+
+    { "type": "steltenhut",  "r": 0, "c": 8 },
+    { "type": "steltenhut",  "r": 2, "c": 8 },
+    { "type": "riet",        "r": 3, "c": 6 },
+    { "type": "steltenhut",  "r": 3, "c": 8 },
+
+    { "type": "heksenketel", "r": 3, "c": 1 },
+    { "type": "mosrotsen",   "r": 5, "c": 0 },
+    { "type": "heksenketel", "r": 6, "c": 1 },
+    { "type": "mosrotsen",   "r": 8, "c": 3 },
+
+    { "type": "waterlelie",  "r": 3, "c": 3 },
+    { "type": "steiger",     "r": 4, "c": 4 },
+    { "type": "steiger",     "r": 4, "c": 5 },
+    { "type": "waterlelie",  "r": 5, "c": 5 },
+    { "type": "waterlelie",  "r": 6, "c": 4 },
+    { "type": "waterlelie",  "r": 8, "c": 4 },
+
+    { "type": "steltenhut",  "r": 4, "c": 8 },
+    { "type": "heksenketel", "r": 5, "c": 7 },
+    { "type": "mosrotsen",   "r": 6, "c": 6 },
+    { "type": "mosrotsen",   "r": 7, "c": 5 },
+    { "type": "beenderbank", "r": 7, "c": 7 },
+    { "type": "beenderbank", "r": 8, "c": 6 }
+  ],
+  "rugs": [
+    { "type": "kassei", "r": 6, "c": 2, "w": 1, "h": 3 }
+  ],
+  "people": [
+    { "id": "wendela", "name": "Wendela", "kind": "victim", "avatar": 23,
+      "rules": [{ "type": "on", "object": "steiger" }, { "type": "nextTo", "object": "waterlelie" }] },
+    { "id": "krulgar", "name": "Krulgar", "kind": "orc", "avatar": 12,
+      "rules": [{ "type": "on", "object": "beenderbank" }] },
+    { "id": "dragha",  "name": "Dragha",  "kind": "orc", "avatar": 19,
+      "rules": [{ "type": "notNextTo", "object": "waterlelie" }] },
+    { "id": "snorrik", "name": "Snorrik", "kind": "orc", "avatar": 13,
+      "rules": [{ "type": "inRoom", "room": "R" }, { "type": "nextTo", "object": "mosrotsen" }] },
+    { "id": "throk",   "name": "Throk",   "kind": "orc", "avatar": 8,
+      "rules": [{ "type": "inRoom", "room": "K" }, { "type": "nextTo", "object": "heksenketel" }] },
+    { "id": "lisbet",  "name": "Lisbet",  "kind": "human", "avatar": 16,
+      "rules": [{ "type": "inRoom", "room": "P" }, { "type": "nextTo", "object": "steltenhut" }] },
+    { "id": "corwin",  "name": "Corwin",  "kind": "human", "avatar": 9,
+      "rules": [{ "type": "nextTo", "object": "riet" }, { "type": "below", "other": "snorrik" }] },
+    { "id": "fenna",   "name": "Fenna",   "kind": "human", "avatar": 15,
+      "rules": [{ "type": "inRoom", "room": "K" }, { "type": "row", "row": 3 }] },
+    { "id": "hendrik", "name": "Hendrik", "kind": "human", "avatar": 3,
+      "rules": [{ "type": "col", "col": 8 }] }
+  ],
+  "facts": [
+    { "type": "roomCount", "room": "D", "count": 2 }
+  ]
+}

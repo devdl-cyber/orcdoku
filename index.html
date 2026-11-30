@@ -9,61 +9,76 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>Orcdoku</h1>
-    <p class="tagline">Orcs, humans en één dode gezant</p>
-  </header>
-
-  <main>
-    <section class="case">
-      <h2 id="title">…</h2>
+  <!-- links: zaak + personen -->
+  <aside class="panel left">
+    <div class="brand">
+      <h1>Orcdoku</h1>
+      <p class="tagline">Orcs, humans en één dode gezant</p>
+    </div>
+    <label class="case-pick">Zaak
+      <select id="case-select" aria-label="Kies een zaak"></select>
+    </label>
+    <h2 id="title">…</h2>
+    <details class="story-box">
+      <summary>Het verhaal</summary>
       <p id="story" class="story"></p>
+    </details>
+
+    <section class="facts-box" aria-label="Feiten">
+      <h3>Feiten</h3>
+      <ul id="facts" class="facts"></ul>
     </section>
 
-    <div class="play">
-      <div class="board-wrap">
-        <div id="board" class="board" role="grid" aria-label="Plaats delict"></div>
-        <div class="buttons">
-          <button id="btn-reset" type="button">Opnieuw</button>
-          <button id="btn-rules" type="button">Regels</button>
-          <button id="btn-xmode" type="button" class="touch-only" aria-pressed="false">✗-modus</button>
-        </div>
-        <p id="status" class="status" aria-live="polite"></p>
-      </div>
+    <h3>Personen</h3>
+    <ul id="people" class="people"></ul>
+  </aside>
 
-      <aside class="side">
-        <h3>Personen</h3>
-        <p class="hint">
-          Kies een persoon, dan:<br>
-          <b>klik</b> = mogelijke plek (nog eens = weg)<br>
-          <b>ingedrukt houden</b> = definitief<br>
-          <b>rechtsklik</b> = ✗ wegstrepen<br>
-          <b>toets</b> met beginletter = persoon kiezen, <b>Esc</b> = niemand<br>
-          <span class="touch-only-text">Gsm: tik = mogelijke plek, lang drukken = definitief.</span>
-        </p>
-        <ul id="people" class="people"></ul>
-        <h3>Feiten</h3>
-        <ul id="facts" class="facts"></ul>
-        <h3>Legende</h3>
-        <ul id="legend" class="legend"></ul>
-      </aside>
-    </div>
+  <!-- midden: het bord, zo groot als het scherm toelaat -->
+  <main class="center">
+    <div id="board" class="board" role="grid" aria-label="Plaats delict"></div>
   </main>
+
+  <!-- rechts: gereedschap -->
+  <aside class="panel right">
+    <h3>Gereedschap</h3>
+    <div class="buttons">
+      <button id="btn-undo" type="button" title="Ctrl+Z">↶ Ongedaan maken</button>
+      <button id="btn-rules" type="button">Regels</button>
+      <button id="btn-reset" type="button">Opnieuw</button>
+      <button id="btn-xmode" type="button" class="touch-only" aria-pressed="false">✗-modus</button>
+    </div>
+    <p id="status" class="status" aria-live="polite"></p>
+
+
+    <h3>Bediening</h3>
+    <p class="hint">Persoon kiezen: klik of <b>beginletter</b><br>
+      <b>klik</b> = mogelijke plek<br>
+      <b>slepen</b> = meerdere plekken<br>
+      <b>stil ingedrukt</b> = definitief<br>
+      <b>rechtsklik</b> = ✗<br>
+      <b>Ctrl+Z</b> = ongedaan maken
+      <span class="touch-only-text"><br>Gsm: tik = mogelijke plek, lang drukken = definitief.</span></p>
+
+    <h3>Legende</h3>
+    <ul id="legend" class="legend"></ul>
+  </aside>
 
   <dialog id="dlg-rules">
     <h2>Regels</h2>
     <ol>
       <li>In elke <b>rij</b> en elke <b>kolom</b> staat precies één persoon.</li>
       <li>Niemand staat op een voorwerp dat <b>niet betreedbaar</b> is. Op een tapijt, strobaal of bank mag je wel staan.</li>
-      <li>Alle aanwijzingen en feiten kloppen. <i>"Naast"</i> betekent: direct erboven, eronder, links of rechts.</li>
+      <li>Alle aanwijzingen en feiten kloppen. <i>"Naast"</i> betekent: direct erboven, eronder, links of rechts. <i>"In een rij lager dan"</i> betekent: verder naar onder op het bord (hoger = verder naar boven).</li>
       <li>De <b>moordenaar</b> is de enige verdachte die alleen met het slachtoffer in een kamer was.</li>
     </ol>
     <h3>Bediening</h3>
     <ul>
       <li>Kies eerst een persoon in de lijst, of druk op de <b>beginletter</b> van zijn naam (bv. <kbd>G</kbd> voor Grishak). <kbd>Esc</kbd> = niemand gekozen.</li>
       <li><b>Klik</b> op een vakje: mogelijke plek voor die persoon. Nog eens klikken haalt hem weg.</li>
-      <li><b>Muisknop ingedrukt houden</b>: definitief plaatsen. Zijn andere mogelijke plekken verdwijnen en zijn rij en kolom worden weggestreept.</li>
+      <li><b>Ingedrukt over vakjes slepen</b>: de gekozen persoon wordt in elk vakje als mogelijke plek gezet. Begin je te slepen op een vakje waar hij al staat, dan wis je hem juist overal waar je overheen sleept.</li>
+      <li><b>Muisknop stil ingedrukt houden</b>: definitief plaatsen. Zijn andere mogelijke plekken verdwijnen en zijn rij en kolom worden weggestreept.</li>
       <li><b>Rechtsklik</b>: ✗ zetten of weghalen. Rechtsklik op een definitieve persoon haalt hem terug van het bord.</li>
+      <li><b>Ongedaan maken</b> (of <kbd>Ctrl</kbd>+<kbd>Z</kbd>): zet de vorige stap terug. Dat kan meerdere keren na elkaar, ook na <i>Opnieuw</i>.</li>
       <li><b>Gsm/tablet</b>: tik = mogelijke plek, lang drukken = definitief. Met de knop <i>✗-modus</i> zet tikken een ✗.</li>
     </ul>
     <form method="dialog"><button>Begrepen</button></form>
