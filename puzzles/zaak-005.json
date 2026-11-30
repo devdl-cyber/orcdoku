@@ -1,0 +1,78 @@
+{
+  "id": "zaak-005",
+  "title": "Een Dagje Hondenpark",
+  "difficulty": "moeilijk",
+  "story": "Voor één keer geen oorlog: orcs en humans gaan samen een dagje met hun honden naar het grote hondenpark. Er wordt gespeeld, gepicknickt en over de hindernissen gesprongen. Tot hondentrainster Ottilie bij het vallen van de avond levenloos wordt gevonden. Wie van de parkbezoekers heeft het gedaan?",
+  "size": 9,
+  "generated": { "seed": 3923237888, "spec": "puzzles/specs/zaak-005.json" },
+  "rooms": {
+    "S": {"name": "Speelweide", "floor": "gras"},
+    "A": {"name": "Parcours", "floor": "zandpad", "article": "het", "prep": "op"},
+    "V": {"name": "Vijverweide", "floor": "grasveld"},
+    "P": {"name": "Picknickplaats", "floor": "stro", "prep": "op"},
+    "H": {"name": "Hondenhokken", "floor": "donkereaarde", "prep": "bij"},
+    "W": {"name": "Wandelpad", "floor": "steenaarde", "article": "het", "prep": "op"}
+  },
+  "layout": [
+    "WWPPPSSSS",
+    "WWPPSSSSS",
+    "WPPPSSSSS",
+    "WPPPSSSSS",
+    "WPPPPPPAS",
+    "WWWPPPHAA",
+    "WWWVVHHAA",
+    "WWWVVHHAA",
+    "WVVVVHHAA"
+  ],
+  "objects": [
+    {"type": "frisbee", "r": 6, "c": 2},
+    {"type": "frisbee", "r": 1, "c": 7},
+    {"type": "frisbee", "r": 5, "c": 7},
+    {"type": "slalompalen", "r": 2, "c": 4},
+    {"type": "slalompalen", "r": 6, "c": 5},
+    {"type": "slalompalen", "r": 6, "c": 0},
+    {"type": "hondentunnel", "r": 7, "c": 6},
+    {"type": "hondentunnel", "r": 4, "c": 3},
+    {"type": "hondentunnel", "r": 0, "c": 6},
+    {"type": "hondenhok", "r": 6, "c": 7},
+    {"type": "hondenhok", "r": 7, "c": 4},
+    {"type": "hondenhok", "r": 1, "c": 1},
+    {"type": "vijver", "r": 5, "c": 1},
+    {"type": "vijver", "r": 6, "c": 6},
+    {"type": "vijver", "r": 3, "c": 2},
+    {"type": "picknicktafel", "r": 4, "c": 2},
+    {"type": "picknicktafel", "r": 3, "c": 8},
+    {"type": "picknicktafel", "r": 6, "c": 4},
+    {"type": "herdershond", "r": 0, "c": 4},
+    {"type": "herdershond", "r": 6, "c": 3},
+    {"type": "herdershond", "r": 7, "c": 5},
+    {"type": "hondenbrug", "r": 0, "c": 3},
+    {"type": "hondenbrug", "r": 0, "c": 0}
+  ],
+  "rugs": [
+    {"type": "kassei", "r": 3, "c": 0, "w": 1, "h": 3}
+  ],
+  "people": [
+    { "id": "ottilie", "name": "Ottilie", "kind": "victim", "avatar": 11,
+      "rules": [{"type": "inRoom", "room": "S"}] },
+    { "id": "elric", "name": "Elric", "kind": "human", "avatar": 3,
+      "rules": [{"type": "inRoom", "room": "P"},{"type": "row", "row": 5}] },
+    { "id": "mirela", "name": "Mirela", "kind": "human", "avatar": 16,
+      "rules": [{"type": "inRoom", "room": "A"}] },
+    { "id": "tobias", "name": "Tobias", "kind": "human", "avatar": 10,
+      "rules": [{"type": "nextTo", "object": "frisbee"},{"type": "rightOf", "other": "ottilie"}] },
+    { "id": "ysa", "name": "Ysa", "kind": "human", "avatar": 21,
+      "rules": [{"type": "onRug", "rug": "kassei"}] },
+    { "id": "grimbold", "name": "Grimbold", "kind": "orc", "avatar": 6,
+      "rules": [{"type": "inRoom", "room": "W"}] },
+    { "id": "krasha", "name": "Krasha", "kind": "orc", "avatar": 1,
+      "rules": [{"type": "on", "object": "hondenbrug"}] },
+    { "id": "urnak", "name": "Urnak", "kind": "orc", "avatar": 18,
+      "rules": [{"type": "row", "row": 3}] },
+    { "id": "zogg", "name": "Zogg", "kind": "orc", "avatar": 13,
+      "rules": [{"type": "nextTo", "object": "herdershond"}] }
+  ],
+  "facts": [
+
+  ]
+}

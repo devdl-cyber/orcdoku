@@ -5,8 +5,17 @@ import { OBJECTS, RUGS } from "./solver.js";
 const KIND = { orc: "orc", human: "human" };
 
 // voorwerpen zonder "een" ervoor (meervoud of stofnaam)
-const ZONDER_EEN = new Set(["mosrotsen", "riet", "paddenstoelen", "sledehonden"]);
+const ZONDER_EEN = new Set(["mosrotsen", "riet", "paddenstoelen", "sledehonden",
+  "boeien", "sleutels", "borstels", "teugels", "slalompalen"]);
 const metLidwoord = (t) => (ZONDER_EEN.has(t) ? "" : "een ") + (OBJECTS[t]?.name ?? t);
+
+// "in de Smidse", "in het Orckamp", "op het Drilplein":
+// een kamer mag in de zaak "article" (standaard "de") en "prep" (standaard "in") hebben.
+function kamerZin(puzzle, id) {
+  const room = puzzle.rooms[id] ?? {};
+  return `${room.prep ?? "in"} ${room.article ?? "de"} ${room.name ?? id}`;
+}
+const hoofdletter = (s) => s[0].toUpperCase() + s.slice(1);
 
 function lijst(delen) {
   if (delen.length <= 1) return delen.join("");
@@ -28,11 +37,11 @@ function kolomTekst(c, n) {
 function regelTekst(rule, person, puzzle) {
   const stond = person.kind === "victim" ? "lag" : "stond";
   const obj = metLidwoord;
-  const kamer = (id) => puzzle.rooms[id]?.name ?? id;
+  const kamer = (id) => kamerZin(puzzle, id);
   const naam = (id) => puzzle.people.find(p => p.id === id)?.name ?? id;
   switch (rule.type) {
-    case "inRoom":      return ["was", `in de ${kamer(rule.room)}`];
-    case "notInRoom":   return ["was", `niet in de ${kamer(rule.room)}`];
+    case "inRoom":      return ["was", kamer(rule.room)];
+    case "notInRoom":   return ["was", `niet ${kamer(rule.room)}`];
     case "on":          return [stond, `op ${obj(rule.object)}`];
     case "notOn":       return [stond, `niet op ${obj(rule.object)}`];
     case "onRug":       return [stond, rule.rug ? `op een ${RUGS[rule.rug]?.name ?? rule.rug}` : `op een tapijt of pad`];
@@ -45,10 +54,11 @@ function regelTekst(rule, person, puzzle) {
     case "notSameRoom": return ["was", `niet in dezelfde kamer als ${naam(rule.other)}`];
     case "alone":       return ["was", `alleen in een kamer`];
     case "notAlone":    return ["was", `niet alleen in een kamer`];
-    case "above":       return [stond, `in een rij hoger dan ${naam(rule.other)}`];
-    case "below":       return [stond, `in een rij lager dan ${naam(rule.other)}`];
-    case "leftOf":      return [stond, `in een kolom links van ${naam(rule.other)}`];
-    case "rightOf":     return [stond, `in een kolom rechts van ${naam(rule.other)}`];
+    // "ergens hoger/lager": niet per se de rij/kolom er direct naast
+    case "above":       return [stond, `ergens hoger dan ${naam(rule.other)}`];
+    case "below":       return [stond, `ergens lager dan ${naam(rule.other)}`];
+    case "leftOf":      return [stond, `ergens links van ${naam(rule.other)}`];
+    case "rightOf":     return [stond, `ergens rechts van ${naam(rule.other)}`];
     default:            return ["", `(onbekende regel: ${rule.type})`];
   }
 }
@@ -63,11 +73,11 @@ export function clueText(person, puzzle) {
 }
 
 export function factText(fact, puzzle) {
-  const kamer = puzzle.rooms[fact.room]?.name ?? fact.room;
+  const kamer = kamerZin(puzzle, fact.room);
   switch (fact.type) {
-    case "roomEmpty":    return `Er was niemand in de ${kamer}.`;
-    case "noKindInRoom": return `Er was geen enkele ${KIND[fact.kind] ?? fact.kind} in de ${kamer}.`;
-    case "roomCount":    return `In de ${kamer} ${fact.count === 1 ? "was precies 1 persoon" : `waren precies ${fact.count} personen`}.`;
+    case "roomEmpty":    return `Er was niemand ${kamer}.`;
+    case "noKindInRoom": return `Er was geen enkele ${KIND[fact.kind] ?? fact.kind} ${kamer}.`;
+    case "roomCount":    return `${hoofdletter(kamer)} ${fact.count === 1 ? "was precies 1 persoon" : `waren precies ${fact.count} personen`}.`;
     default:             return `(onbekend feit: ${fact.type})`;
   }
 }

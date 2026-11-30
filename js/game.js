@@ -200,20 +200,29 @@ function addWalls(board) {
 
 // Kamernaam als bordje op de onderste muur van elke kamer, in het midden van die muur.
 function addRoomLabels(board) {
+  // Zoek per kamer het langste stuk onderste muur: aaneengesloten vakjes van de kamer waaronder een
+  // andere kamer (of de rand) begint. Bij gelijke lengte wint het laagste stuk.
   for (const [id, room] of Object.entries(puzzle.rooms)) {
-    let bottom = -1, minC = B.n, maxC = -1;
-    for (let r = 0; r < B.n; r++)
-      for (let c = 0; c < B.n; c++)
-        if (B.room(r, c) === id && r >= bottom) {
-          if (r > bottom) { bottom = r; minC = B.n; maxC = -1; }
-          minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+    let best = null;   // { r, from, to }
+    for (let r = 0; r < B.n; r++) {
+      let start = -1;
+      for (let c = 0; c <= B.n; c++) {
+        const wallBelow = c < B.n && B.room(r, c) === id && (r === B.n - 1 || B.room(r + 1, c) !== id);
+        if (wallBelow && start < 0) start = c;
+        if (!wallBelow && start >= 0) {
+          const len = c - start;
+          if (!best || len > best.to - best.from + 1 || (len === best.to - best.from + 1 && r >= best.r))
+            best = { r, from: start, to: c - 1 };
+          start = -1;
         }
-    if (bottom < 0) continue;
+      }
+    }
+    if (!best) continue;
     const label = document.createElement("span");
     label.className = "room-name";
     label.textContent = room.name;
-    label.style.left = `${(minC + maxC + 1) / 2 / B.n * 100}%`;
-    label.style.top = `${(bottom + 1) / B.n * 100}%`;
+    label.style.left = `${(best.from + best.to + 1) / 2 / B.n * 100}%`;
+    label.style.top = `${(best.r + 1) / B.n * 100}%`;
     board.appendChild(label);
   }
 }

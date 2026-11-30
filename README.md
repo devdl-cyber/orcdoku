@@ -6,7 +6,7 @@ maar de gezant is dood. Plaats alle personen op de plattegrond en ontmasker de m
 ## Regels
 1. In elke rij en elke kolom staat precies één persoon.
 2. Niemand staat op een niet-betreedbaar voorwerp (catapult, koe, barrel...). Een tapijt, strobaal of bank mag wel.
-3. Alle aanwijzingen en feiten kloppen. "Naast" = direct erboven, eronder, links of rechts.
+3. Alle aanwijzingen en feiten kloppen. "Naast" = direct erboven, eronder, links of rechts, in dezelfde kamer (nooit door een muur).
 4. De moordenaar is de enige verdachte die alleen met het slachtoffer in een kamer was.
 
 ## Lokaal spelen
@@ -28,8 +28,16 @@ node tools/stats.mjs puzzles/zaak-002.json
 ```
 
 ## Een nieuwe zaak maken
-Met Claude Code in deze map: vraag bv. *"maak zaak 3, woestijnthema, 7×7"*.
+Met Claude Code in deze map: vraag bv. *"maak zaak 5, sneeuwthema, 7×7"*.
 De werkwijze staat in `.claude/skills/orcdoku-zaak/SKILL.md`.
+
+Of met de generator: schrijf een recept in `puzzles/specs/` (zie `zaak-004.json`) en draai
+```
+node tools/generate.mjs puzzles/specs/zaak-004.json --seed 3 --dry   # bekijken
+node tools/generate.mjs puzzles/specs/zaak-004.json --seed 3         # wegschrijven
+```
+De generator ontwerpt de plattegrond, de oplossing, verspreidt de voorwerpen en zoekt aanwijzingen
+tot er precies één oplossing is. Zelfde seed = zelfde puzzel.
 
 ## Mappen
 | Map | Inhoud |

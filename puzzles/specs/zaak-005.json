@@ -1,0 +1,40 @@
+{
+  "id": "zaak-005",
+  "title": "Een Dagje Hondenpark",
+  "difficulty": "moeilijk",
+  "story": "Voor één keer geen oorlog: orcs en humans gaan samen een dagje met hun honden naar het grote hondenpark. Er wordt gespeeld, gepicknickt en over de hindernissen gesprongen. Tot hondentrainster Ottilie bij het vallen van de avond levenloos wordt gevonden. Wie van de parkbezoekers heeft het gedaan?",
+  "size": 9,
+  "victimLate": true,
+  "rooms": {
+    "S": { "name": "Speelweide",     "floor": "gras" },
+    "A": { "name": "Parcours",       "floor": "zandpad", "article": "het", "prep": "op" },
+    "V": { "name": "Vijverweide",    "floor": "grasveld" },
+    "P": { "name": "Picknickplaats", "floor": "stro", "prep": "op" },
+    "H": { "name": "Hondenhokken",   "floor": "donkereaarde", "prep": "bij" },
+    "W": { "name": "Wandelpad",      "floor": "steenaarde", "article": "het", "prep": "op" }
+  },
+  "objects": {
+    "frisbee": 3,
+    "slalompalen": 3,
+    "hondentunnel": 3,
+    "hondenhok": 3,
+    "vijver": 3,
+    "picknicktafel": 3,
+    "herdershond": 3,
+    "hondenbrug": 2
+  },
+  "rugs": [
+    { "type": "kassei", "room": "W", "w": 1, "h": 3 }
+  ],
+  "people": [
+    { "id": "ottilie",  "name": "Ottilie",  "kind": "victim", "avatar": 11 },
+    { "id": "elric",    "name": "Elric",    "kind": "human",  "avatar": 3 },
+    { "id": "mirela",   "name": "Mirela",   "kind": "human",  "avatar": 16 },
+    { "id": "tobias",   "name": "Tobias",   "kind": "human",  "avatar": 10 },
+    { "id": "ysa",      "name": "Ysa",      "kind": "human",  "avatar": 21 },
+    { "id": "grimbold", "name": "Grimbold", "kind": "orc",    "avatar": 6 },
+    { "id": "krasha",   "name": "Krasha",   "kind": "orc",    "avatar": 1 },
+    { "id": "urnak",    "name": "Urnak",    "kind": "orc",    "avatar": 18 },
+    { "id": "zogg",     "name": "Zogg",     "kind": "orc",    "avatar": 13 }
+  ]
+}

@@ -11,7 +11,8 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
 ## Spelregels (wat de oplosser afdwingt)
 1. In elke rij en elke kolom staat precies één persoon (dus: aantal personen = grootte van het bord).
 2. Niemand staat op een niet-betreedbaar voorwerp.
-3. Alle regels (aanwijzingen) en feiten kloppen. "Naast" = boven/onder/links/rechts (niet diagonaal).
+3. Alle regels (aanwijzingen) en feiten kloppen. "Naast" = boven/onder/links/rechts (niet diagonaal),
+   en **alleen binnen dezelfde kamer: nooit door een muur** (`neighbours()` in solver.js filtert op kamer).
 4. De moordenaar is de **enige verdachte** die in dezelfde kamer als het slachtoffer staat.
    Twee personen staan nooit pal naast elkaar (andere rij én kolom), alleen diagonaal.
 
@@ -25,7 +26,37 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
 - **Eén stijl per zaak**: cartoon-voorwerpen (blad 1) niet mengen met pixel-art (blad 2/3) - zie hieronder.
 - Paden: gebruik stenen vloeren als pad (`kassei`, `grijssteen`, `donkersteen`), niet `aardepad`.
 
-## Werkwijze
+## Snelle weg: de generator (aanbevolen)
+`tools/generate.mjs` doet het puzzelwerk automatisch. Jij (Claude) schrijft alleen het **recept** in
+`puzzles/specs/zaak-XXX.json` - het creatieve deel: thema, titel, verhaal, kamers + vloeren, welke voorwerpen
+hoeveel keer, tapijten en de personen (namen, soort, portret). Zie `puzzles/specs/zaak-004.json` als voorbeeld.
+```
+node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1 --dry    # bekijken, niets schrijven
+node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft puzzles/zaak-XXX.json
+```
+- Recept zonder `layout` = generator ontwerpt zelf compacte kamers; mét `layout` (N strings) = vaste plattegrond.
+- `objects`: `{ "cactus": 4, ... }` (max 8 soorten; ±2-4 per soort, totaal ± 2,5 x size). Ze worden verspreid.
+- `rugs`: `{ "type": "rood", "room": "T", "w": 1, "h": 3 }` (generator zoekt een plek in die kamer) of vaste `r`/`c`.
+- `difficulty`: makkelijk / gemiddeld / moeilijk (bepaalt startpunten, feiten en kruisregels).
+- `victimLate` (standaard true): de **leukste puzzels plaatsen het slachtoffer als laatste of bijna laatste**
+  (wens van de gebruiker). De generator simuleert een speler (`deductionOrder`) en aanvaardt alleen puzzels
+  waarin het slachtoffer bij de laatste 2 zit of pas via "het slachtoffer ligt nooit alleen" te vinden is.
+  Diezelfde simulatie eist dat bijna iedereen met gewone redeneringen te plaatsen is (makkelijk: alle op 1
+  na, gemiddeld: op 2 na, moeilijk: op 3 na) - zo hoeft niemand te gokken. De uitvoer toont "Slachtoffer:
+  als nr X van N" - kies seeds waar dat N of N-1 is.
+- Vloeren hebben geen invloed op de puzzel: je kan ze achteraf aanpassen en met dezelfde seed opnieuw
+  genereren. Kies vloeren die duidelijk verschillen (niet vier soorten groen gras naast elkaar).
+- Kamers waar "in de" raar klinkt: `"prep": "op"` (op de Picknickplaats, op het Parcours) of `"bij"`.
+- Probeer **meerdere seeds** (`--dry`) en kies de mooiste: liefst vooral positieve aanwijzingen, 1-2 feiten,
+  geen persoon die alleen "niet naast ..." heeft. De generator begrenst "niet ..."-regels al
+  (makkelijk 1, gemiddeld 2, moeilijk 3) en geeft iedereen behalve de moordenaar een positieve aanwijzing -
+  de gebruiker vindt veel "niet naast"-hints onprettig. `--spoil` toont de oplossing (niet aan de gebruiker tonen).
+- Faalt hij ("geen geschikte puzzel")? Meer of andere voorwerpen, andere seed, of andere moeilijkheid.
+- Daarna: id in `puzzles/index.json`, `node tools/check.mjs`, screenshot (stap 9 hieronder).
+- Wil de gebruiker iets bijsturen ("die aanwijzing is te makkelijk"), pas dan het gegenereerde zaakbestand met
+  de hand aan volgens de werkwijze hieronder, of genereer opnieuw met een andere seed.
+
+## Werkwijze (met de hand, of om een gegenereerde zaak bij te sturen)
 1. **Thema en grootte** afspreken (bv. woestijn, 7x7, 7 personen = 1 slachtoffer + 6 verdachten).
    Volgende vrije nummer: kijk in `puzzles/index.json`.
 2. **Plattegrond**: `layout` = N strings van N letters, elke letter = één kamer. 4-6 kamers, elke kamer
@@ -35,6 +66,11 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
    meerdere verdachten hebben, maar niemand anders in de kamer van het slachtoffer.
 4. **Voorwerpen plaatsen** (max 8 soorten): niet op oplossingsvakjes, behalve betreedbare (bank, steiger, ...).
    Genoeg blokkerende voorwerpen zodat aanwijzingen als "naast een X" iets uitsluiten.
+   **Verspreid elke soort over meerdere kamers** (bv. vuurpotten in troonzaal, kerker én kamp). Staat een soort
+   maar in één kamer, dan verraadt "naast een X" meteen de kamer en is de puzzel te makkelijk.
+   Let op: "naast" telt NIET door een muur; een voorwerp net over de muur telt dus niet mee.
+   **Tapijten en paden blijven leeg**: geen blokkerende voorwerpen erop (check.mjs keurt het af, de generator
+   doet het al vanzelf). Betreedbare voorwerpen (bv. een troon aan het eind van een loper) mogen wel.
 5. **Regels per persoon** schrijven (zie formaat). De moordenaar krijgt een vage regel (bv. `notNextTo`).
 6. **Controleren en bijsturen** tot het uniek is:
    ```
@@ -49,6 +85,9 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
    - gemiddeld: ~2 startpunten, rest 2-9 kandidaten, 1 kruisregel (`below`/`sameRoom`...) of een feit
    - moeilijk: 0-1 startpunt, meer kruisregels en feiten
    Is het te makkelijk: maak directe regels vager (`on` -> `inRoom` + `nextTo`). Daarna opnieuw stap 6.
+   Vermijd aanwijzingen die iemand op 1 vakje vastpinnen (kamer + voorwerp + kolom samen). Om een puzzel
+   uniek te maken: liever een **feit** (`roomCount`, `noKindInRoom`) of een **kruisregel** tussen twee
+   personen (`below`, `rightOf`, ...) dan nog een extra directe regel.
 8. **Registreren**: id toevoegen aan `puzzles/index.json`. Alle afbeeldingen moeten bestaan
    (`assets/objects/<type>.png`, `assets/floors/<floor>.png`, `assets/rugs/<type>.png`).
 9. **Visueel controleren** (de gebruiker draait `node tools/serve.mjs` op poort 8080):
@@ -57,8 +96,9 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
      --user-data-dir=<scratchpad>\edge-profile --window-size=1600,900 --virtual-time-budget=4000 `
      --screenshot=<scratchpad>\zaak.png "http://localhost:8080/?zaak=zaak-XXX"
    ```
-   Bekijk de screenshot (Read). Let op: passen alle personenkaarten zonder scrollen, zijn kamernamen
-   leesbaar, botsen voorwerpen niet visueel met elkaar.
+   Bekijk de screenshot (Read). Let op: passen alle personenkaarten zonder scrollen **en is elke aanwijzing
+   volledig leesbaar** (niet afgeknipt) - test ook op `--window-size=1366,768`, zeker als er 3+ feiten zijn.
+   Zijn kamernamen leesbaar, botsen voorwerpen niet visueel met elkaar?
 10. Niet committen tot de gebruiker "commit en push" zegt. Verklap de moordenaar niet in je antwoord
     (de gebruiker wil zelf testen) tenzij gevraagd.
 
@@ -81,8 +121,13 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
   "facts": [ { "type": "roomCount", "room": "A", "count": 2 } ]
 }
 ```
-r = rij (0 = boven), c = kolom (0 = links). Kamernamen worden gebruikt als "in de <naam>": kies namen die
-daarin passen (Smidse, Troonzaal, Moerasplas).
+r = rij (0 = boven), c = kolom (0 = links). Kamernamen verschijnen als "in de <naam>". Past dat niet, geef de
+kamer `"article": "het"` en/of `"prep": "op"` (bv. "in het Orckamp", "op het Drilplein"). Vermijd namen die
+rare zinnen geven ("in het Kampvuur" -> noem het "Vuurplaats"). Lees de teksten altijd na in stats.mjs.
+Meervoudige voorwerpen ("naast boeien", "naast riet") staan in `ZONDER_EEN` in `js/clues.js`; vul aan als nodig.
+
+Rivier-truc: een kamer van 1 kolom breed (bv. een rivier) bevat precies 1 persoon - die staat dan op een
+betreedbaar voorwerp (brug). Zet het slachtoffer daar niet: er kan dan geen moordenaar bij staan.
 
 ### Regels (people[].rules)
 | type | velden | tekst (automatisch) |
@@ -93,7 +138,7 @@ daarin passen (Smidse, Troonzaal, Moerasplas).
 | onRug / notOnRug | rug (optioneel) | stond op een rood tapijt / op een tapijt of pad |
 | row / col | row / col | in de bovenste rij, in de 3e kolom van links, ... |
 | sameRoom / notSameRoom | other (id) | was in dezelfde kamer als X |
-| above / below / leftOf / rightOf | other (id) | stond in een rij hoger/lager, kolom links/rechts van X |
+| above / below / leftOf / rightOf | other (id) | stond ergens hoger/lager/links/rechts dan X (in een hogere rij ...) - betekent niet "direct ernaast" |
 | alone / notAlone | - | was (niet) alleen in een kamer |
 
 Het slachtoffer "lag" i.p.v. "stond". Nieuwe regelsoort nodig? Dan in `js/solver.js` (unaryOk of fullOk),
@@ -110,7 +155,21 @@ in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
     ketel, bakoven, hakblok, ladder*, kookvuur, haard, deur, hek.
   - Blad 2 en 3, **pixel-art** (zaak 2), per thema: moeras, woestijn, sneeuw, elfen, humans, orcs
     (zie de commentaarkoppen in OBJECTS). Betreedbaar o.a.: steiger, touwbrug, ijsbrug, elfentroon, beenderbank.
+  - Blad 4, **kasteel** (`assets/castle.png`, pixel-art, donkerder en gedetailleerder): troon*, kasteeltoren,
+    valpoort, celdeur, poortboog, fakkel, vuurschaal, kroon, kasteelkist, harnas, ridderhelm, spiesenrek,
+    lessenaar, glasraam, kasteelvaandel, waterspuwer, ballista, stormram, kasteelklok, boeien, wijnvat,
+    feesttafel, kandelaar, schouw, trap*, kaartentafel; stal/smidse: paardenstal, hooibaal*, ruif, drinkbak,
+    zadel, hoefijzer, smidsaambeeld, smidsvuur, hooivork, kar, oefenpaal; orc: orctent, vachtbed*,
+    schedelpaal, strijdbijl, vuurpot, trom, orckooi, beendertroon*, orcketel, schedelhoop, orcstandaard.
+    Past qua stijl het best bij blad 2/3 (pixel-art) - niet mengen met blad 1 (cartoon).
+  - Blad 5, **hondenpark** (`assets/dogpark.png`, pixel-art): frisbee, stok, hondenbot, touwring, waterkom,
+    stenentrog, voerkom, regenton, brokkenzak, hondenhok, orchondenhok, kennel, omheining, tuinpoort,
+    wegwijzer, vuilnisvat, schep, hark, modderplas, grasheuvel, paddenstronk (boomstronk), lijnpaal,
+    slalompalen, horde, springschans, hondentunnel, loopplank*, hondenbrug*, steenplateau*, vijver, fontein,
+    schaduwdoek, picknicktafel, parklantaarn, vuurkuil, bolderkar, hondenmand, strobedje, hondenkooi,
+    honden: strijdhond, jachthond, herdershond, kettinghond, vechthond, schoothondje (+ kleine spulletjes).
   - `*` = betreedbaar. Alles zonder afbeelding bestaat niet; controleer met `Test-Path`.
+  - **Niet gebruiken** (rare icoontjes volgens de gebruiker): lastkameel, aardepad (als pad).
 - **Vloeren** (`assets/floors/`): gras, hooggras, grasveld, grasrand, zandpad, aarde, donkereaarde,
   steenaarde, wortelgrond, zand, rodeaarde, duinen, droogtebodem, gloeirots, zwarterots, sneeuw, vuilesneeuw,
   ijs, ijsvlak, bevrorenijs, ondiepwater, diepwater, moeraswater, lelievijver, mosgrond, strand, kustlijn,

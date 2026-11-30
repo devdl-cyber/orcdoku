@@ -5,7 +5,7 @@
   "story": "Orcs en humans zouden vrede sluiten in het grensfort. De elfse gezant Elowen zou bemiddelen. Bij zonsopgang ligt ze dood in de troonzaal. Wie heeft het gedaan?",
   "size": 6,
   "rooms": {
-    "O": { "name": "Orckamp",   "floor": "steenaarde" },
+    "O": { "name": "Orckamp",   "floor": "steenaarde", "article": "het" },
     "T": { "name": "Troonzaal", "floor": "siertegel" },
     "S": { "name": "Stal",      "floor": "stro" },
     "F": { "name": "Smidse",    "floor": "kassei" },

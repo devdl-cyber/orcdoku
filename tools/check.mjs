@@ -3,7 +3,7 @@
 //           node tools/check.mjs puzzles/zaak-001.json
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { solve, findKiller, RUGS } from "../js/solver.js";
+import { solve, findKiller, RUGS, OBJECTS } from "../js/solver.js";
 
 const files = process.argv.length > 2
   ? process.argv.slice(2)
@@ -32,6 +32,9 @@ for (const f of files) {
       bezet.add(`${r},${c}`);
     }
   }
+  // geen blokkerende voorwerpen op een tapijt of pad (betreedbare zoals een troon mogen wel)
+  for (const o of puzzle.objects)
+    if (bezet.has(`${o.r},${o.c}`) && !OBJECTS[o.type]?.walkable) rugFout ||= `${o.type} staat op een tapijt/pad (${o.r},${o.c})`;
   if (rugFout) { bad++; console.log(`FOUT ${f}  -> ${rugFout}`); continue; }
 
   // maximaal 8 soorten voorwerpen  per zaak (een soort mag wel meerdere keren voorkomen)

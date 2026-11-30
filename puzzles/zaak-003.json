@@ -1,0 +1,86 @@
+{
+  "id": "zaak-003",
+  "title": "Bloed aan de Grensrivier",
+  "difficulty": "moeilijk",
+  "story": "Aan de ene oever van de Grensrivier ligt de burcht van heer Valdemar, aan de andere oever een orckamp. Om de vrede te vieren nodigde Valdemar orcs en humans uit voor een feestmaal. Bij het dessert zakt hij dood in elkaar. Drie touwbruggen verbinden de oevers. Wie heeft het gedaan?",
+  "size": 9,
+  "rooms": {
+    "T": { "name": "Troonzaal",  "floor": "siertegel" },
+    "F": { "name": "Feestzaal",  "floor": "donkereplanken" },
+    "K": { "name": "Kerker",     "floor": "gebarstensteen" },
+    "R": { "name": "Rivier",     "floor": "diepwater" },
+    "O": { "name": "Orckamp",    "floor": "donkereaarde", "article": "het" },
+    "C": { "name": "Vuurplaats", "floor": "steengrond" },
+    "D": { "name": "Drilplein",  "floor": "zandpad", "article": "het", "prep": "op" }
+  },
+  "layout": [
+    "TTTTROOOO",
+    "TTTTROOOO",
+    "TTTFROOOC",
+    "FFFFROCCC",
+    "FFFFRCCCC",
+    "FFFKRCCDD",
+    "KKKKRCDDD",
+    "KKKKRDDDD",
+    "KKKKRDDDD"
+  ],
+  "objects": [
+    { "type": "kandelaar",  "r": 0, "c": 0 },
+    { "type": "troon",      "r": 0, "c": 1 },
+    { "type": "vuurpot",    "r": 0, "c": 3 },
+    { "type": "kandelaar",  "r": 2, "c": 0 },
+
+    { "type": "kandelaar",  "r": 2, "c": 3 },
+    { "type": "feesttafel", "r": 4, "c": 1 },
+    { "type": "feesttafel", "r": 4, "c": 2 },
+
+    { "type": "boeien",     "r": 6, "c": 0 },
+    { "type": "kandelaar",  "r": 6, "c": 3 },
+    { "type": "boeien",     "r": 8, "c": 1 },
+    { "type": "vuurpot",    "r": 8, "c": 3 },
+
+    { "type": "touwbrug",   "r": 1, "c": 4 },
+    { "type": "touwbrug",   "r": 4, "c": 4 },
+    { "type": "touwbrug",   "r": 7, "c": 4 },
+
+    { "type": "orctent",    "r": 0, "c": 5 },
+    { "type": "orctent",    "r": 0, "c": 8 },
+    { "type": "boeien",     "r": 1, "c": 7 },
+    { "type": "feesttafel", "r": 2, "c": 6 },
+
+    { "type": "vuurpot",    "r": 3, "c": 8 },
+    { "type": "feesttafel", "r": 4, "c": 6 },
+
+    { "type": "oefenpaal",  "r": 6, "c": 6 },
+    { "type": "orctent",    "r": 7, "c": 8 },
+    { "type": "oefenpaal",  "r": 8, "c": 6 }
+  ],
+  "rugs": [
+    { "type": "rood", "r": 0, "c": 1, "w": 1, "h": 3 }
+  ],
+  "people": [
+    { "id": "valdemar", "name": "Valdemar", "kind": "victim", "avatar": 21,
+      "rules": [{ "type": "inRoom", "room": "F" }, { "type": "nextTo", "object": "feesttafel" }] },
+    { "id": "isolde",   "name": "Isolde",   "kind": "human",  "avatar": 4,
+      "rules": [{ "type": "inRoom", "room": "F" }, { "type": "notNextTo", "object": "feesttafel" }, { "type": "below", "other": "valdemar" }] },
+    { "id": "jorunn",   "name": "Jorunn",   "kind": "human",  "avatar": 17,
+      "rules": [{ "type": "onRug", "rug": "rood" }, { "type": "notOn", "object": "troon" }] },
+    { "id": "roderik",  "name": "Roderik",  "kind": "human",  "avatar": 10,
+      "rules": [{ "type": "nextTo", "object": "kandelaar" }, { "type": "rightOf", "other": "isolde" }] },
+    { "id": "narz",     "name": "Narz",     "kind": "orc",    "avatar": 2,
+      "rules": [{ "type": "on", "object": "touwbrug" }, { "type": "below", "other": "jorunn" }] },
+    { "id": "bragga",   "name": "Bragga",   "kind": "orc",    "avatar": 0,
+      "rules": [{ "type": "nextTo", "object": "orctent" }] },
+    { "id": "gortak",   "name": "Gortak",   "kind": "orc",    "avatar": 14,
+      "rules": [{ "type": "nextTo", "object": "vuurpot" }] },
+    { "id": "ozgra",    "name": "Ozgra",    "kind": "orc",    "avatar": 7,
+      "rules": [{ "type": "nextTo", "object": "oefenpaal" }, { "type": "above", "other": "zulmok" }] },
+    { "id": "zulmok",   "name": "Zulmok",   "kind": "orc",    "avatar": 20,
+      "rules": [{ "type": "inRoom", "room": "D" }] }
+  ],
+  "facts": [
+    { "type": "noKindInRoom", "room": "F", "kind": "orc" },
+    { "type": "roomCount", "room": "C", "count": 1 },
+    { "type": "roomCount", "room": "T", "count": 1 }
+  ]
+}
