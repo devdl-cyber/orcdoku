@@ -281,6 +281,24 @@ body {
 .person-kind { grid-area: kind; align-self: start; font-size: clamp(.62rem, 1.15vh, .72rem); color: var(--muted); line-height: 1.1; }
 .person-clue { grid-area: clue; margin-top: 3px; font-size: clamp(.72rem, 1.5vh, .86rem); line-height: 1.25; }
 
+/* 10-12 personen (3 x 4 kaarten): kleiner portret, naam + soort op één regel, kleinere letters */
+.people.many { gap: clamp(3px, .6vh, 8px); }
+.people.many .person {
+  grid-template-columns: auto max-content minmax(0, 1fr);   /* naam nooit afgeknipt, soort krijgt de rest */
+  grid-template-areas: "pic name kind" "clue clue clue";
+  grid-template-rows: auto 1fr;
+  padding: clamp(3px, .5vh, 6px) 5px;
+  border-top-width: 4px;
+}
+.people.many .person .token.portrait { width: clamp(20px, 3vh, 30px); }
+.people.many .person-kind {
+  align-self: center; justify-self: end; max-width: 100%;
+  font-size: clamp(.56rem, 1.05vh, .68rem);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.people.many .person-name { align-self: center; font-size: clamp(.66rem, 1.3vh, .78rem); }
+.people.many .person-clue { margin-top: 2px; font-size: clamp(.6rem, 1.3vh, .8rem); line-height: 1.2; }
+
 /* feiten: opvallend vak boven de personen, het zijn hints voor iedereen */
 .facts-box {
   margin: 10px 0 2px;
@@ -387,3 +405,16 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
   stroke-linecap: square;
   vector-effect: non-scaling-stroke;
 }
+
+/* controle als iedereen geplaatst is: groen vinkje of rood kruis bij elke persoon */
+.verdict {
+  position: absolute; top: 4%; right: 4%; z-index: 2;
+  width: 34cqmin; aspect-ratio: 1;
+  display: grid; place-items: center;
+  border-radius: 50%; border: 2px solid #fff;
+  color: #fff; font: 900 22cqmin/1 system-ui, sans-serif;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+  pointer-events: none;
+}
+.verdict.ok  { background: #2e9e44; }
+.verdict.bad { background: #d23a3a; }

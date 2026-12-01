@@ -415,13 +415,21 @@ function render() {
   const rows = {}, cols = {};
   for (const [r, c] of Object.values(state.pos)) { rows[r] = (rows[r] ?? 0) + 1; cols[c] = (cols[c] ?? 0) + 1; }
 
+  const allPlaced = Object.keys(state.pos).length === puzzle.people.length;
   for (const cell of $("board").querySelectorAll(".cell")) {
     const r = +cell.dataset.r, c = +cell.dataset.c;
     const id = whoAt(r, c);
     const p = id && puzzle.people.find(x => x.id === id);
     const cands = state.cands[key(r, c)] ?? [];
     let html = "";
-    if (p) html = token(p, "big");
+    if (p) {
+      html = token(p, "big");
+      // iedereen geplaatst maar niet opgelost: per persoon tonen of hij juist staat
+      if (allPlaced && !state.solved) {
+        const ok = solution[p.id][0] === r && solution[p.id][1] === c;
+        html += `<span class="verdict ${ok ? "ok" : "bad"}" title="${ok ? "Staat juist" : "Staat fout"}">${ok ? "✓" : "✗"}</span>`;
+      }
+    }
     else if (isMarked(r, c)) html = `<span class="mark${autoMarked(r, c) ? " auto" : ""}">✗</span>`;
     else if (cands.length) html = `<span class="cands">${puzzle.people.filter(x => cands.includes(x.id)).map(x => token(x, "mini")).join("")}</span>`;
     cell.querySelector(".slot").innerHTML = html;
@@ -429,8 +437,11 @@ function render() {
   }
 
   $("people").innerHTML = "";
-  // personenkaarten alfabetisch op naam
-  const alfabetisch = [...puzzle.people].sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  // meer dan 9 personen (grote borden): compactere kaarten, zodat iedereen zonder scrollen past
+  $("people").classList.toggle("many", puzzle.people.length > 9);
+  // personenkaarten alfabetisch op naam, het slachtoffer altijd als laatste
+  const alfabetisch = [...puzzle.people].sort((a, b) =>
+    (a.kind === "victim") - (b.kind === "victim") || a.name.localeCompare(b.name, "nl"));
   for (const p of alfabetisch) {
     const li = document.createElement("li");
     li.className = `person kind-${p.kind}${selected === p.id ? " selected" : ""}${state.pos[p.id] ? " placed" : ""}`;
@@ -463,7 +474,10 @@ function checkWin() {
   if (Object.keys(state.pos).length !== puzzle.people.length) return;
   const correct = puzzle.people.every(p =>
     state.pos[p.id][0] === solution[p.id][0] && state.pos[p.id][1] === solution[p.id][1]);
-  if (!correct) return flash("Iedereen staat, maar iets klopt nog niet…");
+  if (!correct) {
+    const wrong = puzzle.people.filter(p => state.pos[p.id][0] !== solution[p.id][0] || state.pos[p.id][1] !== solution[p.id][1]).length;
+    return flash(`Iedereen staat, maar ${wrong} ${wrong === 1 ? "persoon staat" : "personen staan"} fout (rood kruis). Rechtsklik om iemand weg te halen.`);
+  }
   state.solved = true; save(); render();
   const killer = findKiller(puzzle, solution);
   const victim = puzzle.people.find(p => p.kind === "victim");

@@ -20,9 +20,16 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
 - **Originele namen**, niets uit Warcraft of andere games. **Elke persoon een andere beginletter**
   (je kiest iemand met die toets).
 - **Maximaal 8 soorten voorwerpen** per zaak (een soort mag vaak voorkomen). Tapijten tellen niet mee.
+- **Voorwerpen moeten in één oogopslag te onderscheiden zijn**: geen twee soorten met dezelfde vorm of kleur
+  in één zaak. In zaak 3 verwarden spelers `vuurpot` en `kandelaar` (allebei een staander met vlammetjes).
+  Andere risicoparen: barrel/moerasvat/sneeuwvat, krat/kist/zandkist, visnet/fuik, de vele stoelen/banken/bedden,
+  palissade/hek, de verschillende tenten. Kies per zaak liefst voorwerpen met een andere vorm (dier, gebouw,
+  plant, meubel, vuur, water...). Bekijk de legende op de screenshot en vraag je af: herken ik elk icoon op het bord?
 - **Aanwijzingen zijn eenvoudig en letterlijk.** Je schrijft geen aanwijzingstekst: `js/clues.js` maakt
   die automatisch uit de regels. Sfeer hoort alleen in `story`. Geen `clue`/`text`-velden in de JSON.
-- **Alle verdachten moeten altijd zichtbaar zijn** (linkerpaneel zonder scrollen): houd het bij max 9 personen.
+- **Alle verdachten moeten altijd zichtbaar zijn** (linkerpaneel zonder scrollen). Tot 9 personen: gewone kaarten
+  (3x3). 10-12 personen (borden 10x10 t/m 12x12): game.js zet `.people.many` -> compacte kaarten (3x4, naam en
+  soort op één regel). Getest tot 12 personen op 1280x650; meer dan 12 wordt te krap.
 - **Eén stijl per zaak**: cartoon-voorwerpen (blad 1) niet mengen met pixel-art (blad 2/3) - zie hieronder.
 - Paden: gebruik stenen vloeren als pad (`kassei`, `grijssteen`, `donkersteen`), niet `aardepad`.
 
@@ -52,8 +59,13 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
   (makkelijk 1, gemiddeld 2, moeilijk 3) en geeft iedereen behalve de moordenaar een positieve aanwijzing -
   de gebruiker vindt veel "niet naast"-hints onprettig. `--spoil` toont de oplossing (niet aan de gebruiker tonen).
 - Faalt hij ("geen geschikte puzzel")? Meer of andere voorwerpen, andere seed, of andere moeilijkheid.
-  `--why` toont waarom pogingen afgewezen worden (r3 = geen opties meer, r5 = startpunten, r8 = te veel gokwerk).
-  10x10 lukt, maar ongeveer 1 op 3 seeds; een mislukte seed duurt ±1,5 minuut. Probeer er 6 en kies.
+  `--why` toont waarom pogingen afgewezen worden (r3 = geen opties meer, r5 = startpunten, r8 = te veel gokwerk,
+  traag = de oplosser had meer dan `--steps` stappen nodig (standaard 100000, ±1 s) -> poging overgeslagen).
+- Grote borden: de oplosser (MRV-backtracking, js/solver.js) is snel, het knelpunt is nu r8 (de kwaliteitseis).
+  12x12 moeilijk: ±1 op 4 seeds lukt met `--tries 1500` (±5-15 min per seed). Draai 8-12 seeds **parallel**
+  op de achtergrond (elk `--dry` naar een eigen bestand) en kies. Zet de seed-runs niet in de voorgrond.
+- Let op: sinds de nieuwe oplosser (dec 2026) geeft een oude seed een andere puzzel dan vroeger.
+  Opgeslagen zaken veranderen niet; alleen opnieuw genereren met dezelfde seed wel.
 - Daarna: id in `puzzles/index.json`, `node tools/check.mjs`, screenshot (stap 9 hieronder).
 - Wil de gebruiker iets bijsturen ("die aanwijzing is te makkelijk"), pas dan het gegenereerde zaakbestand met
   de hand aan volgens de werkwijze hieronder, of genereer opnieuw met een andere seed.

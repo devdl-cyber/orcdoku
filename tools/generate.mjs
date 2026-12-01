@@ -312,6 +312,17 @@ function deductionOrder(puzzle, B) {
   return order;
 }
 
+// Oplosser met stappenlimiet: duurt één controle te lang (grote borden, vage aanwijzingen),
+// dan wordt de hele poging overgeslagen in plaats van minutenlang vast te hangen.
+// --steps N past de limiet aan (standaard 100000, ongeveer 1 seconde).
+const STEP_LIMIT = Number(opt("steps", 100000));
+class TeTraag extends Error {}
+function solveLimited(puzzle, max) {
+  const sols = solve(puzzle, max, { maxSteps: STEP_LIMIT });
+  if (sols.aborted) throw new TeTraag();
+  return sols;
+}
+
 const WHY = {};
 function why(k) { WHY[k] = (WHY[k] ?? 0) + 1; return null; }
 function attempt(seed) {
@@ -357,7 +368,7 @@ function attempt(seed) {
 
   // bijsturen tot uniek
   for (let step = 0; step < 80; step++) {
-    const sols = solve(puzzle, 2);
+    const sols = solveLimited(puzzle, 2);
     if (sols.length === 0) return why("r2");                       // mag niet gebeuren: alles is waar in pos
     if (sols.length === 1) break;
     // per persoon vergelijken (de volgorde van de sleutels verschilt tussen oplossingen)
@@ -403,7 +414,7 @@ function attempt(seed) {
     const chosen = options.find(o => (x -= o.w) <= 0) ?? options[options.length - 1];
     if (chosen.kind === "fact") puzzle.facts.push(chosen.item); else chosen.person.rules.push(chosen.item);
   }
-  if (solve(puzzle, 2).length !== 1) return why("r4");
+  if (solveLimited(puzzle, 2).length !== 1) return why("r4");
 
   // 4b. te weinig startpunten (personen met maar 1 mogelijke plek)? dan iemand een extra positieve regel
   //     geven die hem vastpint - zo heeft de speler een begin.
@@ -439,7 +450,7 @@ function attempt(seed) {
     const list = it.kind === "fact" ? puzzle.facts : it.person.rules;
     const i = list.indexOf(it.item);
     list.splice(i, 1);
-    if (solve(puzzle, 2).length === 1 && starts() >= level.minStarts) continue;   // niet nodig: weg
+    if (solveLimited(puzzle, 2).length === 1 && starts() >= level.minStarts) continue;   // niet nodig: weg
     list.splice(i, 0, it.item);                                                  // wel nodig: terug
   }
 
@@ -463,7 +474,13 @@ function attempt(seed) {
 
 // ---------- uitvoeren ----------
 let result = null, seed = startSeed;
-for (let t = 0; t < TRIES && !result; t++, seed = (seed * 1103515245 + 12345) >>> 0) result = attempt(seed);
+const showProgress = process.stderr.isTTY && !flag("quiet");
+for (let t = 0; t < TRIES && !result; t++, seed = (seed * 1103515245 + 12345) >>> 0) {
+  if (showProgress) process.stderr.write(`\rpoging ${t + 1}/${TRIES}  `);
+  try { result = attempt(seed); }
+  catch (e) { if (e instanceof TeTraag) why("traag"); else throw e; }
+}
+if (showProgress) process.stderr.write("\r" + " ".repeat(24) + "\r");
 if (!result && flag("why")) console.error("afgewezen:", JSON.stringify(WHY));
 if (!result) fail(`geen geschikte puzzel gevonden na ${TRIES} pogingen. Probeer een andere --seed, meer voorwerpen, of een andere moeilijkheid.`);
 const { puzzle, pos, killer, starts, order, vIndex } = result;

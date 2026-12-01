@@ -1,0 +1,42 @@
+{
+  "id": "zaak-008",
+  "title": "Mist over Zoutwaard",
+  "difficulty": "moeilijk",
+  "story": "In het vissersdorp Zoutwaard handelen orcs en humans al jaren in vis en zout. Havenmeester Quirijn zou vanavond bekendmaken wie de nieuwe visrechten kreeg. Maar toen de mist optrok, lag hij levenloos tussen de netten. Wie heeft hem vermoord?",
+  "size": 12,
+  "rooms": {
+    "H": { "name": "Haven",      "floor": "mosplanken" },
+    "S": { "name": "Strand",     "floor": "strand", "prep": "op", "article": "het" },
+    "V": { "name": "Vismarkt",   "floor": "kassei" },
+    "D": { "name": "Duinen",     "floor": "duinen" },
+    "N": { "name": "Nettenloods","floor": "donkereplanken" },
+    "P": { "name": "Dorpsplein", "floor": "siertegel", "prep": "op", "article": "het" }
+  },
+  "objects": {
+    "roeiboot": 4,
+    "steiger": 4,
+    "visnet": 4,
+    "visrek": 4,
+    "barrel": 4,
+    "krat": 4,
+    "lantaarnpaal": 4,
+    "fuik": 3
+  },
+  "rugs": [
+    { "type": "plankier", "room": "H", "w": 1, "h": 3 }
+  ],
+  "people": [
+    { "id": "quirijn", "name": "Quirijn", "kind": "victim", "avatar": 10 },
+    { "id": "anneke",  "name": "Anneke",  "kind": "human",  "avatar": 4 },
+    { "id": "jelle",   "name": "Jelle",   "kind": "human",  "avatar": 9 },
+    { "id": "saskia",  "name": "Saskia",  "kind": "human",  "avatar": 15 },
+    { "id": "wiebe",   "name": "Wiebe",   "kind": "human",  "avatar": 5 },
+    { "id": "dieuwke", "name": "Dieuwke", "kind": "human",  "avatar": 16 },
+    { "id": "grotmuk", "name": "Grotmuk", "kind": "orc",    "avatar": 0 },
+    { "id": "kargash", "name": "Kargash", "kind": "orc",    "avatar": 6 },
+    { "id": "rakza",   "name": "Rakza",   "kind": "orc",    "avatar": 19 },
+    { "id": "ulgrom",  "name": "Ulgrom",   "kind": "orc",   "avatar": 8 },
+    { "id": "nogrik",  "name": "Nogrik",  "kind": "orc",    "avatar": 20 },
+    { "id": "mazga",   "name": "Mazga",   "kind": "orc",    "avatar": 1 }
+  ]
+}

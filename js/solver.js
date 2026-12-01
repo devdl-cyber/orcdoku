@@ -410,73 +410,143 @@ export function findKiller(puzzle, pos, B = makeBoard(puzzle)) {
 }
 
 // Geeft alle oplossingen (tot max) terug als { personId: [r, c] }.
-export function solve(puzzle, max = 2) {
+// opts.maxSteps: stop na zoveel zoekstappen; het resultaat krijgt dan `aborted = true`
+// (de generator gebruikt dat om hopeloos trage pogingen over te slaan).
+//
+// Werkwijze: terugzoeken (backtracking) met
+//  - telkens de persoon met de MINSTE overgebleven plekken eerst (opnieuw gekozen na elke plaatsing),
+//  - regels tussen twee personen en "slachtoffer alleen met de moordenaar" meteen toepassen,
+//  - elke vrije rij en kolom moet nog door iemand gevuld kunnen worden,
+//  - rijen/kolommen als bits (bord tot 30x30).
+export function solve(puzzle, max = 2, opts = {}) {
   const B = makeBoard(puzzle);
+  const n = B.n;
   const people = puzzle.people;
+  const P = people.length;
   const facts = puzzle.facts ?? [];
+  const maxSteps = opts.maxSteps ?? Infinity;
+  const idx = Object.fromEntries(people.map((p, i) => [p.id, i]));
+  const victim = people.findIndex(p => p.kind === "victim");
+  const ALL = (1 << n) - 1;
 
-  // kandidaten per persoon
+  // vakjes als getal: r * n + c
+  const R = (x) => (x / n) | 0, C = (x) => x % n;
+  const roomOfCell = [];
+  for (let x = 0; x < n * n; x++) roomOfCell.push(B.room(R(x), C(x)));
+
+  // kandidaten per persoon op basis van de eigen (unaire) regels
   const cand = people.map(p => {
     const list = [];
-    for (let r = 0; r < B.n; r++)
-      for (let c = 0; c < B.n; c++) {
-        if (!B.walkable(r, c)) continue;
-        if ((p.rules ?? []).every(rule => unaryOk(rule, r, c, B) !== false)) list.push([r, c]);
-      }
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++)
+        if (B.walkable(r, c) && (p.rules ?? []).every(rule => unaryOk(rule, r, c, B) !== false)) list.push(r * n + c);
     return list;
   });
 
-  // personen met de minste kandidaten eerst = sneller
-  const order = people.map((p, i) => i).sort((a, b) => cand[a].length - cand[b].length);
-  const usedR = new Set(), usedC = new Set();
-  const pos = {};
-  const out = [];
-
-  // Vroeg snoeien: regels tussen twee personen controleren zodra beide staan (i.p.v. pas op het einde).
-  const PAIR = new Set(["sameRoom", "notSameRoom", "above", "below", "leftOf", "rightOf", "colOffset", "rowOffset"]);
-  const pairChecks = people.map(() => []);   // per positie in `order`: regels die dan voor het eerst controleerbaar zijn
-  const rank = {}; order.forEach((i, k) => { rank[people[i].id] = k; });
-  people.forEach(p => (p.rules ?? []).forEach(rule => {
-    if (!PAIR.has(rule.type) || !(rule.other in rank)) return;
-    pairChecks[Math.max(rank[p.id], rank[rule.other])].push([rule, p.id]);
-  }));
-  // feiten die al kunnen falen zodra één persoon in een kamer staat
-  const earlyFacts = facts.filter(f => f.type === "roomEmpty" || f.type === "noKindInRoom" || f.type === "roomCount");
-  const placedIn = {};                       // kamer -> aantal geplaatst
-  const earlyOk = (p, room) => earlyFacts.every(f => {
-    if (f.room !== room) return true;
-    if (f.type === "roomEmpty") return false;
-    if (f.type === "noKindInRoom") return p.kind !== f.kind;
-    return (placedIn[room] ?? 0) <= f.count;  // roomCount: niet méér dan toegelaten
-  });
-  // iedereen die nog moet komen, heeft nog minstens één vrij vakje?
-  const stillPossible = (k) => {
-    for (let j = k; j < order.length; j++)
-      if (!cand[order[j]].some(([r, c]) => !usedR.has(r) && !usedC.has(c))) return false;
-    return true;
-  };
-
-  (function bt(k) {
-    if (out.length >= max) return;
-    if (k === order.length) {
-      const ok =
-        people.every(p => (p.rules ?? []).every(rule =>
-          unaryOk(rule, ...pos[p.id], B) !== null || fullOk(rule, p.id, pos, puzzle, B))) &&
-        facts.every(f => factOk(f, pos, puzzle, B)) &&
-        findKiller(puzzle, pos, B) !== null;
-      if (ok) out.push(structuredClone(pos));
-      return;
+  // regels tussen twee personen, per persoon beide richtingen: [anderIndex, (mijnVak, anderVak) => ok]
+  const pairTest = (type, d) => {
+    switch (type) {
+      case "sameRoom":    return (a, b) => roomOfCell[a] === roomOfCell[b];
+      case "notSameRoom": return (a, b) => roomOfCell[a] !== roomOfCell[b];
+      case "above":       return (a, b) => R(a) < R(b);
+      case "below":       return (a, b) => R(a) > R(b);
+      case "leftOf":      return (a, b) => C(a) < C(b);
+      case "rightOf":     return (a, b) => C(a) > C(b);
+      case "colOffset":   return (a, b) => C(a) - C(b) === d;
+      case "rowOffset":   return (a, b) => R(a) - R(b) === d;
+      default:            return null;
     }
-    const i = order[k], p = people[i];
-    for (const [r, c] of cand[i]) {
-      if (usedR.has(r) || usedC.has(c)) continue;
-      const room = B.room(r, c);
-      placedIn[room] = (placedIn[room] ?? 0) + 1;
-      usedR.add(r); usedC.add(c); pos[p.id] = [r, c];
-      if (earlyOk(p, room) && pairChecks[k].every(([rule, who]) => fullOk(rule, who, pos, puzzle, B)) && stillPossible(k + 1))
-        bt(k + 1);
-      usedR.delete(r); usedC.delete(c); delete pos[p.id];
-      placedIn[room]--;
+  };
+  const pairs = people.map(() => []);
+  people.forEach((p, i) => (p.rules ?? []).forEach(rule => {
+    const t = pairTest(rule.type, rule.d);
+    const j = idx[rule.other];
+    if (!t || j === undefined) return;
+    pairs[i].push([j, (mine, other) => t(mine, other)]);
+    pairs[j].push([i, (mine, other) => t(other, mine)]);
+  }));
+  const aloneP = people.map(p => (p.rules ?? []).some(r => r.type === "alone"));
+  const earlyFacts = facts.filter(f => f.type === "roomEmpty" || f.type === "noKindInRoom" || f.type === "roomCount");
+
+  // toestand
+  const pos = new Array(P).fill(-1);
+  let usedR = 0, usedC = 0;
+  const inRoom = {};          // kamer -> aantal geplaatst
+  const suspectsIn = {};      // kamer -> aantal verdachten geplaatst
+  const aloneIn = {};         // kamer -> er staat iemand met "alleen" geplaatst
+  const out = [];
+  let steps = 0;
+
+  // mag persoon i op vak x, gegeven wie er al staat?
+  function fits(i, x) {
+    const r = R(x), c = C(x);
+    if ((usedR >> r) & 1 || (usedC >> c) & 1) return false;
+    const room = roomOfCell[x];
+    for (const [j, ok] of pairs[i]) if (pos[j] >= 0 && !ok(x, pos[j])) return false;
+    if (aloneIn[room]) return false;
+    if (aloneP[i] && inRoom[room]) return false;
+    const kind = people[i].kind;
+    for (const f of earlyFacts) {
+      if (f.room !== room) continue;
+      if (f.type === "roomEmpty") return false;
+      if (f.type === "noKindInRoom" && kind === f.kind) return false;
+      if (f.type === "roomCount" && (inRoom[room] ?? 0) >= f.count) return false;
+    }
+    if (victim >= 0) {
+      if (i === victim) { if ((suspectsIn[room] ?? 0) > 1) return false; }
+      else if (pos[victim] >= 0 && roomOfCell[pos[victim]] === room && (suspectsIn[room] ?? 0) >= 1) return false;
+    }
+    return true;
+  }
+
+  function place(i, x, sign) {
+    const room = roomOfCell[x];
+    if (sign > 0) { pos[i] = x; usedR |= 1 << R(x); usedC |= 1 << C(x); }
+    else { pos[i] = -1; usedR &= ~(1 << R(x)); usedC &= ~(1 << C(x)); }
+    inRoom[room] = (inRoom[room] ?? 0) + sign;
+    if (i !== victim) suspectsIn[room] = (suspectsIn[room] ?? 0) + sign;
+    if (aloneP[i]) aloneIn[room] = sign > 0;
+  }
+
+  function leafOk() {
+    const obj = {};
+    people.forEach((p, i) => { obj[p.id] = [R(pos[i]), C(pos[i])]; });
+    const ok =
+      people.every(p => (p.rules ?? []).every(rule =>
+        unaryOk(rule, ...obj[p.id], B) !== null || fullOk(rule, p.id, obj, puzzle, B))) &&
+      facts.every(f => factOk(f, obj, puzzle, B)) &&
+      findKiller(puzzle, obj, B) !== null;
+    return ok ? obj : null;
+  }
+
+  (function bt(placed) {
+    if (out.length >= max || out.aborted) return;
+    if (++steps > maxSteps) { out.aborted = true; return; }
+    if (placed === P) { const s = leafOk(); if (s) out.push(s); return; }
+
+    // per vrije persoon de plekken die nu nog kunnen; kies de kleinste lijst
+    let best = -1, bestList = null, rowsCov = 0, colsCov = 0;
+    for (let i = 0; i < P; i++) {
+      if (pos[i] >= 0) continue;
+      const list = [];
+      for (const x of cand[i]) if (fits(i, x)) { list.push(x); rowsCov |= 1 << R(x); colsCov |= 1 << C(x); }
+      if (!list.length) return;
+      if (!bestList || list.length < bestList.length) { best = i; bestList = list; }
+    }
+    // elke vrije rij en kolom moet nog iemand kunnen krijgen
+    if ((rowsCov | usedR) !== ALL || (colsCov | usedC) !== ALL) return;
+    // slachtoffer staat al: er moet nog een verdachte bij kunnen (of er al staan)
+    if (victim >= 0 && pos[victim] >= 0) {
+      const vRoom = roomOfCell[pos[victim]];
+      if (!suspectsIn[vRoom] && !people.some((p, i) => i !== victim && pos[i] < 0 &&
+          cand[i].some(x => roomOfCell[x] === vRoom && fits(i, x)))) return;
+    }
+
+    for (const x of bestList) {
+      place(best, x, 1);
+      bt(placed + 1);
+      place(best, x, -1);
+      if (out.length >= max || out.aborted) return;
     }
   })(0);
 
