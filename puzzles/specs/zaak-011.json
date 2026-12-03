@@ -1,0 +1,39 @@
+{
+  "id": "zaak-011",
+  "title": "Bloed op de Kamelenmarkt",
+  "difficulty": "gemiddeld",
+  "story": "Eens per jaar komen orcs en humans samen op de grote dierenmarkt van Qasrah, waar kamelen, geiten en zelfs giftige slangen van eigenaar wisselen. Dierenhandelaar Idris had de mooiste kameel van de woestijn beloofd aan de hoogste bieder. Toen de zon onderging, lag hij levenloos tussen zijn dieren. Wie heeft hem vermoord?",
+  "size": 9,
+  "rooms": {
+    "K": { "name": "Kamelenstal",  "floor": "stro" },
+    "G": { "name": "Geitenkraal",  "floor": "donkereaarde" },
+    "W": { "name": "Drinkplaats",  "floor": "grasveld" },
+    "S": { "name": "Slangenkuil",  "floor": "rodeaarde" },
+    "M": { "name": "Marktplein",   "floor": "kassei", "prep": "op", "article": "het" },
+    "D": { "name": "Duinen",       "floor": "duinen" }
+  },
+  "objects": {
+    "kameel":         { "count": 8, "rooms": ["K", "K", "K", "M", "W", "D"] },
+    "berggeit":       { "count": 4, "rooms": ["G", "G", "W"] },
+    "schorpioen":     { "count": 3, "rooms": ["S", "D"] },
+    "slang":          { "count": 3, "rooms": ["S", "S", "D"] },
+    "stierenschedel": { "count": 2, "rooms": ["D", "S"] },
+    "palmboom":       { "count": 3, "rooms": ["W", "M"] },
+    "waterbak":       { "count": 3, "rooms": ["W", "G", "K"] },
+    "zitkussen":      { "count": 3, "rooms": ["M", "M", "W"] }
+  },
+  "rugs": [
+    { "type": "zandgoud", "room": "M", "w": 1, "h": 2 }
+  ],
+  "people": [
+    { "id": "idris",  "name": "Idris",  "kind": "victim", "race": "human", "avatar": 3 },
+    { "id": "aziza",  "name": "Aziza",  "kind": "human",  "avatar": 21 },
+    { "id": "brugtha","name": "Brugtha","kind": "orc",    "avatar": 7 },
+    { "id": "cyrus",  "name": "Cyrus",  "kind": "human",  "avatar": 23 },
+    { "id": "dhorak", "name": "Dhorak", "kind": "orc",    "avatar": 13 },
+    { "id": "elif",   "name": "Elif",   "kind": "human",  "avatar": 16 },
+    { "id": "fagrum", "name": "Fagrum", "kind": "orc",    "avatar": 6 },
+    { "id": "gizra",  "name": "Gizra",  "kind": "orc",    "avatar": 19 },
+    { "id": "hamid",  "name": "Hamid",  "kind": "human",  "avatar": 5 }
+  ]
+}

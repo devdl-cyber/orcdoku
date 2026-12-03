@@ -91,7 +91,7 @@ export const OBJECTS = {
   schedelvaandel:   { name: "schedelvaandel",     icon: "🌿", walkable: false },
   // -- blad 3 (assets/cartoon/woestijn.webp): woestijn --
   streeptent:       { name: "streeptent",         icon: "🏜️", walkable: false },
-  kameel:           { name: "kameel",             icon: "🏜️", walkable: false },
+  kameel:           { name: "kameel",             icon: "🐪", walkable: true },   // je kan op een kameel zitten
   zandboog:         { name: "zandboog",           icon: "🏜️", walkable: false },
   palmboom:         { name: "palmboom",           icon: "🏜️", walkable: false },
   zandtoren:        { name: "zandtoren",          icon: "🏜️", walkable: false },
