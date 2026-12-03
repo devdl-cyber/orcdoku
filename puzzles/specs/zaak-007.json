@@ -2,7 +2,7 @@
   "id": "zaak-007",
   "title": "Laatste Ronde in De Scheve Kruik",
   "difficulty": "gemiddeld",
-  "story": "Het stormt, en in herberg De Scheve Kruik zitten orcs en humans samen opgesloten tot de ochtend. Waard Cornelis schonk zijn laatste ronde en ging de lampen doven. Bij het eerste licht vinden de gasten hem dood terug. Wie heeft hem vermoord?",
+  "story": "Het stormt, en in herberg De Scheve Kruik zitten orcs en humans samen opgesloten tot de ochtend. Waard Frederik schonk zijn laatste ronde en ging de lampen doven. Bij het eerste licht vinden de gasten hem dood terug. Wie heeft hem vermoord?",
   "size": 6,
   "rooms": {
     "G": { "name": "Gelagkamer", "floor": "planken" },
@@ -12,7 +12,7 @@
   },
   "objects": {
     "rondetafel": 3,
-    "kruk": 2,
+    "houtstoel": 3,
     "barrel": 3,
     "haard": 2,
     "groenbed": 2,
@@ -23,11 +23,11 @@
     { "type": "rood", "room": "G", "w": 1, "h": 2 }
   ],
   "people": [
-    { "id": "cornelis", "name": "Cornelis", "kind": "victim", "race": "human", "avatar": 3 },
-    { "id": "petra",    "name": "Petra",    "kind": "human",  "avatar": 21 },
-    { "id": "ilse",     "name": "Ilse",     "kind": "human",  "avatar": 11 },
-    { "id": "hargul",   "name": "Hargul",   "kind": "orc",    "avatar": 13 },
+    { "id": "frederik", "name": "Frederik", "kind": "victim", "race": "human", "avatar": 3 },
+    { "id": "clara",    "name": "Clara",    "kind": "human",  "avatar": 21 },
+    { "id": "anna",     "name": "Anna",     "kind": "human",  "avatar": 11 },
+    { "id": "dargul",   "name": "Dargul",   "kind": "orc",    "avatar": 13 },
     { "id": "brokka",   "name": "Brokka",   "kind": "orc",    "avatar": 2 },
-    { "id": "vorzak",   "name": "Vorzak",   "kind": "orc",    "avatar": 14 }
+    { "id": "ezrak",   "name": "Ezrak",   "kind": "orc",    "avatar": 14 }
   ]
 }

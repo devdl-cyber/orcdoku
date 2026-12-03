@@ -27,7 +27,12 @@ function save() {
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(saveKey()));
-    return s ? { ...emptyState(), ...s } : null;
+    if (!s) return null;
+    // personen die niet (meer) in de zaak zitten weglaten (bv. na het hernoemen van personen)
+    const ids = new Set(puzzle.people.map(p => p.id));
+    s.pos = Object.fromEntries(Object.entries(s.pos ?? {}).filter(([id]) => ids.has(id)));
+    s.cands = Object.fromEntries(Object.entries(s.cands ?? {}).map(([k, v]) => [k, v.filter(id => ids.has(id))]));
+    return { ...emptyState(), ...s };
   } catch { return null; }
 }
 

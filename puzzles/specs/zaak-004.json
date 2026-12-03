@@ -2,7 +2,7 @@
   "id": "zaak-004",
   "title": "Zand in de Wonde",
   "difficulty": "gemiddeld",
-  "story": "Een karavaan van orcs en humans rust bij de oase van Sarim. De koopman Theodric wilde er zijn zilver ruilen voor water. De volgende ochtend ligt hij dood in het zand, zijn beurs is verdwenen. Wie heeft hem vermoord?",
+  "story": "Een karavaan van orcs en humans rust bij de oase van Sarim. De koopman Godric wilde er zijn zilver ruilen voor water. De volgende ochtend ligt hij dood in het zand, zijn beurs is verdwenen. Wie heeft hem vermoord?",
   "size": 7,
   "rooms": {
     "M": { "name": "Markt",       "floor": "zandpad" },
@@ -24,12 +24,12 @@
     { "type": "zandgoud", "room": "T", "w": 1, "h": 2 }
   ],
   "people": [
-    { "id": "theodric", "name": "Theodric", "kind": "victim", "race": "human", "avatar": 5 },
+    { "id": "godric", "name": "Godric", "kind": "victim", "race": "human", "avatar": 5 },
     { "id": "amira",    "name": "Amira",    "kind": "human",  "avatar": 15 },
-    { "id": "lucan",    "name": "Lucan",    "kind": "human",  "avatar": 9 },
-    { "id": "selwyn",   "name": "Selwyn",   "kind": "human",  "avatar": 22 },
-    { "id": "grak",     "name": "Grak",     "kind": "orc",    "avatar": 12 },
-    { "id": "morza",    "name": "Morza",    "kind": "orc",    "avatar": 19 },
+    { "id": "cassian",    "name": "Cassian",    "kind": "human",  "avatar": 9 },
+    { "id": "edwyn",   "name": "Edwyn",   "kind": "human",  "avatar": 22 },
+    { "id": "bragak",     "name": "Bragak",     "kind": "orc",    "avatar": 12 },
+    { "id": "furza",    "name": "Furza",    "kind": "orc",    "avatar": 19 },
     { "id": "drubbek",  "name": "Drubbek",  "kind": "orc",    "avatar": 8 }
   ]
 }

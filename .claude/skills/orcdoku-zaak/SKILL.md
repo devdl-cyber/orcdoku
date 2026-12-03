@@ -17,8 +17,11 @@ Orcdoku is een eigen logische moordpuzzel (statische site, GitHub Pages). Een za
    Twee personen staan nooit pal naast elkaar (andere rij én kolom), alleen diagonaal.
 
 ## Vaste ontwerpregels van de gebruiker (niet onderhandelbaar)
-- **Originele namen**, niets uit Warcraft of andere games. **Elke persoon een andere beginletter**
-  (je kiest iemand met die toets).
+- **Originele namen**, niets uit Warcraft of andere games. **Beginletters A, B, C, ... zonder gaten**
+  (wens van de gebruiker: zo zie je meteen wie nog niet op het bord staat; je kiest iemand met die toets).
+  De verdachten krijgen A t/m de voorlaatste letter, het **slachtoffer de laatste** (9 personen: A-H + I).
+  Meng orcs en humans over de letters en laat de moordenaar niet altijd op dezelfde letter vallen. `id` =
+  naam in kleine letters. Namen in het verhaal (`story`) horen bij dezelfde personen.
 - **Maximaal 8 soorten voorwerpen** per zaak (een soort mag vaak voorkomen). Tapijten tellen niet mee.
 - **Voorwerpen moeten in één oogopslag te onderscheiden zijn**: geen twee soorten met dezelfde vorm of kleur
   in één zaak. In zaak 3 verwarden spelers `vuurpot` en `kandelaar` (allebei een staander met vlammetjes).
@@ -71,6 +74,8 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
   geen persoon die alleen "niet naast ..." heeft. De generator begrenst "niet ..."-regels al
   (makkelijk 1, gemiddeld 2, moeilijk 3) en geeft iedereen behalve de moordenaar een positieve aanwijzing -
   de gebruiker vindt veel "niet naast"-hints onprettig. `--spoil` toont de oplossing (niet aan de gebruiker tonen).
+  Kies **niet** gewoon de seed met de meeste orc/human-aanwijzingen: de gebruiker wil een **gezonde mix**
+  (voorwerpen, kamers, rijen/kolommen, posities t.o.v. anderen, wat thema, af en toe een feit).
 - Faalt hij ("geen geschikte puzzel")? Meer of andere voorwerpen, andere seed, of andere moeilijkheid.
   `--why` toont waarom pogingen afgewezen worden (r3 = geen opties meer, r5 = startpunten, r8 = te veel gokwerk,
   traag = de oplosser had meer dan `--steps` stappen nodig (standaard 100000, ±1 s) -> poging overgeslagen).
@@ -144,7 +149,7 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
   "objects": [ { "type": "cactus", "r": 0, "c": 3 } ],
   "rugs":    [ { "type": "rood", "r": 1, "c": 3, "w": 2, "h": 1 } ],
   "people": [
-    { "id": "naam", "name": "Naam", "kind": "victim | orc | human", "avatar": 12,
+    { "id": "naam", "name": "Naam", "kind": "victim | orc | human", "race": "orc | human (enkel victim)", "avatar": 12,
       "rules": [ { "type": "inRoom", "room": "A" }, { "type": "nextTo", "object": "cactus" } ] }
   ],
   "facts": [ { "type": "roomCount", "room": "A", "count": 2 } ]
@@ -235,7 +240,32 @@ in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
     slijmplas, runenplas, bloedplas, olieplas, moerasplas, lavaplas, ijsplas, sneeuwplas, gifplas, lichtbron,
     teerplas, bierplas, maanbron, schaduwplas. Lijken op elkaar (max 1 per groepje in een zaak):
     slijmplas/gifplas, waterplas/maanbron/ijsplas, runenplas/schaduwplas, teerplas/olieplas.
+  - **Zitplaatsen: gebruik liefst blad 8-12** (wens van de gebruiker, dec 2026), niet de stoelen/banken van
+    blad 6. Kies het blad dat bij het thema past. Alle zitplaatsen zijn betreedbaar - ideaal voor "stond op een
+    ..." en "de enige orc op een ...".
+  - Blad 8, **zitmoeras** (`zitmoeras.png`, bos/moeras): mosstoel, takkenstoel, boomstronk, rietbank, mosbankje,
+    mostroon, holestam, mospoef, rietzetel, mosbank, boogstoel, riettroon, plankstoel.
+  - Blad 9, **zitwoestijn** (`zitwoestijn.png`, woestijn/nomaden/markt): lederkruk, zitkussen, rietkruk, divan,
+    woestijntroon, kussenbank, nomadenstoel, poef, vouwstoel, sultansbank, vlechtkruk.
+  - Blad 10, **zitsteen** (`zitsteen.png`, orcs/bergen/burcht): steenzetel, beslagstoel, steenkruk, plankbank,
+    ijzerstoel, runentroon, zitsteen, hangmat, kortebank, vachtstoel, stamkruk, rotszetel.
+  - Blad 11, **zitsneeuw** (`zitsneeuw.png`): sneeuwstoel, ijskruk, geweistoel, vachtzetel, winterbank, ijstroon,
+    arrenslee, bontzetel, ijsstronk, bontpoef.
+  - Blad 12, **zitkasteel** (`zitkasteel.png`, kasteel/herberg/feestzaal): koningstroon, houtstoel, blauwstoel,
+    roodstoel, rondekruk, blauwtroon, roodzetel, blauwsofa, houtbank, roodpoef, roodbankje, hartstoel,
+    kinderstoel, blauweetstoel, spitsstoel, spijlstoel, roodeetstoel, blauwstoeltje, klaverstoel, keukenstoel.
+    Lijken op elkaar (max 1 per groepje): blauwstoel/blauweetstoel/blauwstoeltje, roodstoel/spitsstoel/
+    roodeetstoel, houtstoel/spijlstoel/keukenstoel, hartstoel/klaverstoel.
+  - Blad 13, **kasteel** (`kasteel.png`, interieur): schouw, troonzetel*, langetafel, blauwetroonzetel*, harnas,
+    wapenschild, boekenrek, schrijftafel, kroonluchter, fakkel, schilderij, wandtapijt, leeuwenvaandel,
+    wenteltrap, glasraam, kasteeldeur, rondkleed*, beslagkist, ton, kandelaber, wijntafel, vaas, sokkel,
+    boekenstapel. Lijken op elkaar: troonzetel/koningstroon, blauwetroonzetel/blauwtroon, boekenrek/boekenkast,
+    kandelaber/kandelaar, ton/barrel, beslagkist/kist.
   - `*` = betreedbaar (zitten/liggen/staan op). Alles zonder afbeelding bestaat niet; controleer met `Test-Path`.
+  - Nieuw blad met een **egale donkergrijze achtergrond** (niet doorzichtig, zoals blad 8-13)? Eerst
+    `pwsh tools/key-bg.ps1 -Sheet assets/<bron>.png -Out assets/cartoon/<naam>.png -Shadow 12 -Holes 150`
+    (achtergrond + schaduw weg, zwarte omlijning blijft, ingesloten achtergrond tussen takken/kettingen ook weg),
+    dan snijden zoals hieronder. Niet `-BlackBg`: dat eet de zwarte omlijning op.
   - Nieuw cartoonblad met elkaar rakende iconen? Snij met
     `-AlphaMin 200 -Near 8 -MinArea 500 -Fragment 3000 -Pad 5` en controleer het aantal; maak een
     contactblad met namen (zie hoe blad 2-6 gecontroleerd werden) voor je ze registreert.
@@ -287,5 +317,5 @@ hun puzzels, namen of teksten overnemen. Wat opviel:
 ## Valkuilen
 - Bewerk meerregelige code met de Edit-tool, niet met PowerShell `.Replace()`-paren: daar ging eerder
   stilletjes de helft van een vervanging verloren.
-- `check.mjs` faalt bij dubbele beginletters, >8 soorten voorwerpen, foute tapijten - lees de melding.
+- `check.mjs` faalt als de beginletters niet A, B, C, ... zijn (slachtoffer laatst), >8 soorten voorwerpen, foute tapijten - lees de melding.
 - Na het wijzigen van voorwerpen kan een zaak ineens meerdere oplossingen hebben: altijd opnieuw checken.

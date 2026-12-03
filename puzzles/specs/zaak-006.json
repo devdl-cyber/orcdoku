@@ -2,7 +2,7 @@
   "id": "zaak-006",
   "title": "Dood op de IJspas",
   "difficulty": "moeilijk",
-  "story": "Een sneeuwstorm sluit de enige pas door de Grijze Bergen af. Orcs en humans moeten samen schuilen in het winterkamp onder de bergtop. De volgende ochtend ligt gids Ingrith dood in de sneeuw, en de storm heeft alle sporen uitgewist. Wie van de schuilers heeft het gedaan?",
+  "story": "Een sneeuwstorm sluit de enige pas door de Grijze Bergen af. Orcs en humans moeten samen schuilen in het winterkamp onder de bergtop. De volgende ochtend ligt gids Jorunn dood in de sneeuw, en de storm heeft alle sporen uitgewist. Wie van de schuilers heeft het gedaan?",
   "size": 10,
   "victimLate": true,
   "victimNoClue": true,
@@ -28,15 +28,15 @@
     { "type": "vacht", "room": "W", "w": 2, "h": 1 }
   ],
   "people": [
-    { "id": "ingrith", "name": "Ingrith", "kind": "victim", "race": "human", "avatar": 22 },
+    { "id": "jorunn", "name": "Jorunn", "kind": "victim", "race": "human", "avatar": 22 },
     { "id": "arvid",   "name": "Arvid",   "kind": "human",  "avatar": 17 },
     { "id": "elske",   "name": "Elske",   "kind": "human",  "avatar": 4 },
-    { "id": "mattis",  "name": "Mattis",  "kind": "human",  "avatar": 3 },
-    { "id": "runa",    "name": "Runa",    "kind": "human",  "avatar": 16 },
+    { "id": "carsten",  "name": "Carsten",  "kind": "human",  "avatar": 3 },
+    { "id": "hilde",    "name": "Hilde",    "kind": "human",  "avatar": 16 },
     { "id": "dorgash", "name": "Dorgash", "kind": "orc",    "avatar": 1 },
-    { "id": "kragnor", "name": "Kragnor", "kind": "orc",    "avatar": 7 },
-    { "id": "skarn",   "name": "Skarn",   "kind": "orc",    "avatar": 12 },
-    { "id": "tharok",  "name": "Tharok",  "kind": "orc",    "avatar": 18 },
-    { "id": "vulgra",  "name": "Vulgra",  "kind": "orc",    "avatar": 20 }
+    { "id": "bragnor", "name": "Bragnor", "kind": "orc",    "avatar": 7 },
+    { "id": "fenrok",   "name": "Fenrok",   "kind": "orc",    "avatar": 12 },
+    { "id": "gharok",  "name": "Gharok",  "kind": "orc",    "avatar": 18 },
+    { "id": "izgra",  "name": "Izgra",  "kind": "orc",    "avatar": 20 }
   ]
 }

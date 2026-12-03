@@ -2,9 +2,9 @@
   "id": "zaak-007",
   "title": "Laatste Ronde in De Scheve Kruik",
   "difficulty": "gemiddeld",
-  "story": "Het stormt, en in herberg De Scheve Kruik zitten orcs en humans samen opgesloten tot de ochtend. Waard Cornelis schonk zijn laatste ronde en ging de lampen doven. Bij het eerste licht vinden de gasten hem dood terug. Wie heeft hem vermoord?",
+  "story": "Het stormt, en in herberg De Scheve Kruik zitten orcs en humans samen opgesloten tot de ochtend. Waard Frederik schonk zijn laatste ronde en ging de lampen doven. Bij het eerste licht vinden de gasten hem dood terug. Wie heeft hem vermoord?",
   "size": 6,
-  "generated": { "seed": 1103527590, "spec": "puzzles/specs/zaak-007.json" },
+  "generated": { "seed": 465823232, "spec": "puzzles/specs/zaak-007.json" },
   "rooms": {
     "G": {"name": "Gelagkamer", "floor": "planken"},
     "K": {"name": "Keuken", "floor": "siertegel"},
@@ -12,47 +12,48 @@
     "L": {"name": "Kelder", "floor": "kassei"}
   },
   "layout": [
-    "KKKSSS",
-    "KKKSSS",
-    "LLKKSS",
-    "LLKGGS",
-    "LGGGGG",
-    "LLLLGG"
+    "KKKKSS",
+    "GGKKSS",
+    "GGKSSS",
+    "GLLLLL",
+    "GGLLLL",
+    "GGGGLL"
   ],
   "objects": [
+    {"type": "rondetafel", "r": 5, "c": 4},
     {"type": "rondetafel", "r": 0, "c": 1},
-    {"type": "rondetafel", "r": 5, "c": 1},
-    {"type": "rondetafel", "r": 4, "c": 5},
-    {"type": "kruk", "r": 5, "c": 4},
-    {"type": "kruk", "r": 1, "c": 1},
-    {"type": "barrel", "r": 5, "c": 0},
-    {"type": "barrel", "r": 2, "c": 2},
-    {"type": "barrel", "r": 1, "c": 4},
-    {"type": "haard", "r": 0, "c": 0},
-    {"type": "haard", "r": 3, "c": 1},
-    {"type": "groenbed", "r": 3, "c": 0},
-    {"type": "groenbed", "r": 2, "c": 5},
-    {"type": "kast", "r": 4, "c": 0},
-    {"type": "kast", "r": 2, "c": 3},
-    {"type": "kandelaar", "r": 1, "c": 2},
-    {"type": "kandelaar", "r": 4, "c": 1}
+    {"type": "rondetafel", "r": 5, "c": 3},
+    {"type": "houtstoel", "r": 5, "c": 0},
+    {"type": "houtstoel", "r": 1, "c": 3},
+    {"type": "houtstoel", "r": 0, "c": 4},
+    {"type": "barrel", "r": 4, "c": 1},
+    {"type": "barrel", "r": 2, "c": 5},
+    {"type": "barrel", "r": 3, "c": 1},
+    {"type": "haard", "r": 1, "c": 2},
+    {"type": "haard", "r": 3, "c": 2},
+    {"type": "groenbed", "r": 2, "c": 1},
+    {"type": "groenbed", "r": 4, "c": 2},
+    {"type": "kast", "r": 2, "c": 0},
+    {"type": "kast", "r": 4, "c": 3},
+    {"type": "kandelaar", "r": 1, "c": 5},
+    {"type": "kandelaar", "r": 2, "c": 2}
   ],
   "rugs": [
-    {"type": "rood", "r": 3, "c": 4, "w": 1, "h": 2}
+    {"type": "rood", "r": 4, "c": 0, "w": 1, "h": 2}
   ],
   "people": [
-    { "id": "cornelis", "name": "Cornelis", "kind": "victim", "race": "human", "avatar": 3,
+    { "id": "frederik", "name": "Frederik", "kind": "victim", "race": "human", "avatar": 3,
       "rules": [] },
-    { "id": "petra", "name": "Petra", "kind": "human", "avatar": 21,
-      "rules": [{"type": "notInRoom", "room": "K"},{"type": "leftOf", "other": "cornelis"}] },
-    { "id": "ilse", "name": "Ilse", "kind": "human", "avatar": 11,
-      "rules": [{"type": "nextTo", "object": "rondetafel"}] },
-    { "id": "hargul", "name": "Hargul", "kind": "orc", "avatar": 13,
-      "rules": [{"type": "on", "object": "groenbed"},{"type": "rowIn", "rows": [0,2]}] },
+    { "id": "clara", "name": "Clara", "kind": "human", "avatar": 21,
+      "rules": [{"type": "onlyOn", "object": "houtstoel", "kind": "human"}] },
+    { "id": "anna", "name": "Anna", "kind": "human", "avatar": 11,
+      "rules": [{"type": "onlyOn", "object": "groenbed", "kind": "human"},{"type": "withKind", "kind": "orc"}] },
+    { "id": "dargul", "name": "Dargul", "kind": "orc", "avatar": 13,
+      "rules": [{"type": "onRug", "rug": "rood"},{"type": "corner"}] },
     { "id": "brokka", "name": "Brokka", "kind": "orc", "avatar": 2,
-      "rules": [{"type": "inRoom", "room": "K"},{"type": "rowOffset", "other": "ilse", "d": 1}] },
-    { "id": "vorzak", "name": "Vorzak", "kind": "orc", "avatar": 14,
-      "rules": [{"type": "nextTo", "object": "haard"}] }
+      "rules": [{"type": "notNextTo", "object": "barrel"}] },
+    { "id": "ezrak", "name": "Ezrak", "kind": "orc", "avatar": 14,
+      "rules": [{"type": "on", "object": "houtstoel"},{"type": "above", "other": "clara"}] }
   ],
   "facts": [
 

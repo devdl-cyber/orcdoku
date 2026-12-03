@@ -13,12 +13,14 @@ let bad = 0;
 for (const f of files) {
   const puzzle = JSON.parse(readFileSync(f, "utf8"));
 
-  // elke persoon moet met een andere letter beginnen (toetsenbord kiest op beginletter)
-  const letters = puzzle.people.map(p => p.name[0].toUpperCase());
-  const dubbel = letters.filter((l, i) => letters.indexOf(l) !== i);
-  if (dubbel.length) {
+  // beginletters A, B, C, ... zonder gaten (verdachten), het slachtoffer krijgt de laatste letter:
+  // zo zie je meteen wie nog niet op het bord staat (en het toetsenbord kiest op beginletter)
+  const letters = [...puzzle.people].sort((a, b) => (a.kind === "victim") - (b.kind === "victim")
+    || a.name.localeCompare(b.name, "nl")).map(p => p.name[0].toUpperCase()).join("");
+  const verwacht = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".slice(0, puzzle.people.length);
+  if (letters !== verwacht) {
     bad++;
-    console.log(`FOUT ${f}  -> zelfde beginletter: ${[...new Set(dubbel)].join(", ")}`);
+    console.log(`FOUT ${f}  -> beginletters ${letters}, verwacht ${verwacht} (slachtoffer de laatste)`);
     continue;
   }
 

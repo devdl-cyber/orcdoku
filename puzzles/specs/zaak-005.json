@@ -2,7 +2,7 @@
   "id": "zaak-005",
   "title": "Een Dagje Hondenpark",
   "difficulty": "moeilijk",
-  "story": "Voor één keer geen oorlog: orcs en humans gaan samen een dagje met hun honden naar het grote hondenpark. Er wordt gespeeld, gepicknickt en over de hindernissen gesprongen. Tot hondentrainster Ottilie bij het vallen van de avond levenloos wordt gevonden. Wie van de parkbezoekers heeft het gedaan?",
+  "story": "Voor één keer geen oorlog: orcs en humans gaan samen een dagje met hun honden naar het grote hondenpark. Er wordt gespeeld, gepicknickt en over de hindernissen gesprongen. Tot hondentrainster Imelda bij het vallen van de avond levenloos wordt gevonden. Wie van de parkbezoekers heeft het gedaan?",
   "_note": "Wacht op een cartoon-hondenparkblad: de voorwerpen hieronder bestonden alleen in pixel-art (verwijderd, nog in Git-commit 829af34).",
   "size": 9,
   "victimLate": true,
@@ -28,14 +28,14 @@
     { "type": "kassei", "room": "W", "w": 1, "h": 3 }
   ],
   "people": [
-    { "id": "ottilie",  "name": "Ottilie",  "kind": "victim", "race": "human", "avatar": 11 },
+    { "id": "imelda",  "name": "Imelda",  "kind": "victim", "race": "human", "avatar": 11 },
     { "id": "elric",    "name": "Elric",    "kind": "human",  "avatar": 3 },
-    { "id": "mirela",   "name": "Mirela",   "kind": "human",  "avatar": 16 },
-    { "id": "tobias",   "name": "Tobias",   "kind": "human",  "avatar": 10 },
-    { "id": "ysa",      "name": "Ysa",      "kind": "human",  "avatar": 21 },
-    { "id": "grimbold", "name": "Grimbold", "kind": "orc",    "avatar": 6 },
-    { "id": "krasha",   "name": "Krasha",   "kind": "orc",    "avatar": 1 },
-    { "id": "urnak",    "name": "Urnak",    "kind": "orc",    "avatar": 18 },
-    { "id": "zogg",     "name": "Zogg",     "kind": "orc",    "avatar": 13 }
+    { "id": "floor",   "name": "Floor",   "kind": "human",  "avatar": 16 },
+    { "id": "casimir",   "name": "Casimir",   "kind": "human",  "avatar": 10 },
+    { "id": "aya",      "name": "Aya",      "kind": "human",  "avatar": 21 },
+    { "id": "bolgrim", "name": "Bolgrim", "kind": "orc",    "avatar": 6 },
+    { "id": "drasha",   "name": "Drasha",   "kind": "orc",    "avatar": 1 },
+    { "id": "hurnak",    "name": "Hurnak",    "kind": "orc",    "avatar": 18 },
+    { "id": "gnogg",     "name": "Gnogg",     "kind": "orc",    "avatar": 13 }
   ]
 }

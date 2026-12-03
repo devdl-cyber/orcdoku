@@ -2,7 +2,7 @@
   "id": "zaak-004",
   "title": "Zand in de Wonde",
   "difficulty": "gemiddeld",
-  "story": "Een karavaan van orcs en humans rust bij de oase van Sarim. De koopman Theodric wilde er zijn zilver ruilen voor water. De volgende ochtend ligt hij dood in het zand, zijn beurs is verdwenen. Wie heeft hem vermoord?",
+  "story": "Een karavaan van orcs en humans rust bij de oase van Sarim. De koopman Godric wilde er zijn zilver ruilen voor water. De volgende ochtend ligt hij dood in het zand, zijn beurs is verdwenen. Wie heeft hem vermoord?",
   "size": 7,
   "generated": { "seed": 767896576, "spec": "puzzles/specs/zaak-004.json" },
   "rooms": {
@@ -45,17 +45,17 @@
     {"type": "zandgoud", "r": 0, "c": 1, "w": 1, "h": 2}
   ],
   "people": [
-    { "id": "theodric", "name": "Theodric", "kind": "victim", "race": "human", "avatar": 5,
+    { "id": "godric", "name": "Godric", "kind": "victim", "race": "human", "avatar": 5,
       "rules": [] },
     { "id": "amira", "name": "Amira", "kind": "human", "avatar": 15,
       "rules": [{"type": "corner"},{"type": "nextToAny", "objects": ["palmboom", "sfinx"]}] },
-    { "id": "lucan", "name": "Lucan", "kind": "human", "avatar": 9,
+    { "id": "cassian", "name": "Cassian", "kind": "human", "avatar": 9,
       "rules": [{"type": "inRoom", "room": "M"}] },
-    { "id": "selwyn", "name": "Selwyn", "kind": "human", "avatar": 22,
+    { "id": "edwyn", "name": "Edwyn", "kind": "human", "avatar": 22,
       "rules": [{"type": "inRoom", "room": "K"}] },
-    { "id": "grak", "name": "Grak", "kind": "orc", "avatar": 12,
-      "rules": [{"type": "inRoom", "room": "D"},{"type": "rightOf", "other": "morza"}] },
-    { "id": "morza", "name": "Morza", "kind": "orc", "avatar": 19,
+    { "id": "bragak", "name": "Bragak", "kind": "orc", "avatar": 12,
+      "rules": [{"type": "inRoom", "room": "D"},{"type": "rightOf", "other": "furza"}] },
+    { "id": "furza", "name": "Furza", "kind": "orc", "avatar": 19,
       "rules": [{"type": "inRoom", "room": "D"}] },
     { "id": "drubbek", "name": "Drubbek", "kind": "orc", "avatar": 8,
       "rules": [{"type": "colIn", "cols": [2,6]}] }

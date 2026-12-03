@@ -2,7 +2,7 @@
   "id": "zaak-008",
   "title": "Mist over Zoutwaard",
   "difficulty": "moeilijk",
-  "story": "In het vissersdorp Zoutwaard handelen orcs en humans al jaren in vis en zout. Havenmeester Quirijn zou vanavond bekendmaken wie de nieuwe visrechten kreeg. Maar toen de mist optrok, lag hij levenloos tussen de netten. Wie heeft hem vermoord?",
+  "story": "In het vissersdorp Zoutwaard handelen orcs en humans al jaren in vis en zout. Havenmeester Lambert zou vanavond bekendmaken wie de nieuwe visrechten kreeg. Maar toen de mist optrok, lag hij levenloos tussen de netten. Wie heeft hem vermoord?",
   "size": 12,
   "rooms": {
     "H": { "name": "Haven",      "floor": "mosplanken" },
@@ -26,17 +26,17 @@
     { "type": "plankier", "room": "H", "w": 1, "h": 3 }
   ],
   "people": [
-    { "id": "quirijn", "name": "Quirijn", "kind": "victim", "race": "human", "avatar": 10 },
+    { "id": "lambert", "name": "Lambert", "kind": "victim", "race": "human", "avatar": 10 },
     { "id": "anneke",  "name": "Anneke",  "kind": "human",  "avatar": 4 },
-    { "id": "jelle",   "name": "Jelle",   "kind": "human",  "avatar": 9 },
-    { "id": "saskia",  "name": "Saskia",  "kind": "human",  "avatar": 15 },
-    { "id": "wiebe",   "name": "Wiebe",   "kind": "human",  "avatar": 5 },
+    { "id": "hidde",   "name": "Hidde",   "kind": "human",  "avatar": 9 },
+    { "id": "cato",  "name": "Cato",  "kind": "human",  "avatar": 15 },
+    { "id": "feike",   "name": "Feike",   "kind": "human",  "avatar": 5 },
     { "id": "dieuwke", "name": "Dieuwke", "kind": "human",  "avatar": 16 },
-    { "id": "grotmuk", "name": "Grotmuk", "kind": "orc",    "avatar": 0 },
-    { "id": "kargash", "name": "Kargash", "kind": "orc",    "avatar": 6 },
-    { "id": "rakza",   "name": "Rakza",   "kind": "orc",    "avatar": 19 },
-    { "id": "ulgrom",  "name": "Ulgrom",   "kind": "orc",   "avatar": 8 },
-    { "id": "nogrik",  "name": "Nogrik",  "kind": "orc",    "avatar": 20 },
-    { "id": "mazga",   "name": "Mazga",   "kind": "orc",    "avatar": 1 }
+    { "id": "brotmuk", "name": "Brotmuk", "kind": "orc",    "avatar": 0 },
+    { "id": "gargash", "name": "Gargash", "kind": "orc",    "avatar": 6 },
+    { "id": "izra",   "name": "Izra",   "kind": "orc",    "avatar": 19 },
+    { "id": "ergrom",  "name": "Ergrom",   "kind": "orc",   "avatar": 8 },
+    { "id": "kogrik",  "name": "Kogrik",  "kind": "orc",    "avatar": 20 },
+    { "id": "jorga",   "name": "Jorga",   "kind": "orc",    "avatar": 1 }
   ]
 }
