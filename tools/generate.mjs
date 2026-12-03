@@ -130,9 +130,12 @@ function placeObjects(puzzle, pos) {
   const rugCells = new Set();
   for (const g of puzzle.rugs ?? []) for (let r = g.r; r < g.r + g.h; r++) for (let c = g.c; c < g.c + g.w; c++) rugCells.add(key(r, c));
   const objects = [];
-  for (const [type, count] of Object.entries(spec.objects)) {
+  // "roeiboot": 2  of  "roeiboot": { "count": 2, "rooms": ["M", "O"] }  (alleen in die kamers - liefst 2+)
+  for (const [type, v] of Object.entries(spec.objects)) {
+    const count = typeof v === "number" ? v : v.count;
     const walk = OBJECTS[type].walkable;
-    const rooms = shuffle(Object.keys(roomCells));   // rondgang langs de kamers = verspreiden
+    // rondgang langs de kamers = verspreiden; een kamer die vaker in "rooms" staat krijgt er meer ("O","O","O","K" = 3 op 4)
+    const rooms = typeof v === "number" || !v.rooms ? shuffle(Object.keys(roomCells)) : shuffle(v.rooms.filter(k => roomCells[k]));
     for (let i = 0; i < count; i++) {
       let placed = false;
       for (let k = 0; k < rooms.length && !placed; k++) {
@@ -184,9 +187,10 @@ function rulePool(puzzle, B, pos, p) {
   if (spec.allowRowCol !== false) {
     pool.push({ type: "row", row: r }, { type: "col", col: c });
     // of/of: eigen rij/kolom samen met een willekeurige andere (vaak: eerste of laatste)
-    const n = B.n, edge = (k) => k === 0 ? n - 1 : k === n - 1 ? 0 : (rand() < 0.5 ? 0 : n - 1);
-    pool.push({ type: "colIn", cols: [c, edge(c)].sort((a, b) => a - b) });
-    pool.push({ type: "rowIn", rows: [r, edge(r)].sort((a, b) => a - b) });
+    // (beide randen als partner: zo is er meer kans op een "of" waarvan beide takken kunnen - zie deadOr)
+    const n = B.n, edges = (k) => [0, n - 1].filter(e => e !== k);
+    for (const e of edges(c)) pool.push({ type: "colIn", cols: [c, e].sort((a, b) => a - b) });
+    for (const e of edges(r)) pool.push({ type: "rowIn", rows: [r, e].sort((a, b) => a - b) });
   }
   // naast A of B: een voorwerp waar hij naast staat + een ander soort
   const types2 = shuffle(types);
@@ -194,7 +198,15 @@ function rulePool(puzzle, B, pos, p) {
   if (unaryOk({ type: "corner" }, r, c, B)) pool.push({ type: "corner" });
   for (const kind of ["orc", "human"]) {
     const has = puzzle.people.some(q => q.id !== p.id && q.kind === kind && B.room(...pos[q.id]) === room);
-    pool.push({ type: has ? "withKind" : "notWithKind", kind });
+    if (kind === p.kind && !has) pool.push({ type: "onlyKind" });         // "de enige orc in de kamer"
+    else pool.push({ type: has ? "withKind" : "notWithKind", kind });
+  }
+  // "de enige orc op een stoel" / "de enige op een plas" (op het hele bord)
+  const op = B.obj(r, c);
+  if (op && p.kind !== "victim") {
+    const others = puzzle.people.filter(q => q.id !== p.id && B.obj(...pos[q.id]) === op);
+    if (!others.length) pool.push({ type: "onlyOn", object: op });
+    else if (!others.some(q => q.kind === p.kind)) pool.push({ type: "onlyOn", object: op, kind: p.kind });
   }
   for (const q of puzzle.people) {
     if (q.id === p.id) continue;
@@ -219,14 +231,29 @@ function factPool(puzzle, B, pos) {
   }
   const empty = Object.keys(puzzle.rooms).filter(room => !puzzle.people.some(p => B.room(...pos[p.id]) === room)).length;
   pool.push({ type: "emptyRooms", count: empty });
+  // orcs en humans op zitplaatsen/plassen: "precies 1 orc stond op een plas", "geen enkele human ..."
+  const walk = [...new Set(puzzle.objects.map(o => o.type))].filter(t => OBJECTS[t].walkable);
+  for (const t of walk) for (const kind of ["orc", "human"]) {
+    const count = puzzle.people.filter(p => p.kind === kind && B.obj(...pos[p.id]) === t).length;
+    pool.push({ type: "kindOn", kind, object: t, count });
+  }
+  const mixed = Object.keys(puzzle.rooms).some(room => {
+    const ks = puzzle.people.filter(p => B.room(...pos[p.id]) === room).map(p => p.kind);
+    return ks.includes("orc") && ks.includes("human");
+  });
+  if (!mixed) pool.push({ type: "kindsApart" });
   return pool;
 }
 
 // "kruisregel" = hangt af van andere personen (geen concrete plek-aanwijzing)
-const CROSS_TYPES = new Set(["withKind", "notWithKind"]);
+const CROSS_TYPES = new Set(["withKind", "notWithKind", "onlyKind"]);
 const isCross = (rule) => "other" in rule || CROSS_TYPES.has(rule.type);
 const isNeg = (rule) => rule.type.startsWith("not");
-const POSITIVE = new Set(["inRoom", "nextTo", "on", "onRug", "nextToAny", "corner"]);
+const POSITIVE = new Set(["inRoom", "nextTo", "on", "onRug", "nextToAny", "corner", "onlyOn"]);
+// Orc/human-aanwijzingen ("de enige orc op een stoel", "geen orc bij een human") passen bij het thema:
+// die krijgen voorrang. Ze tellen niet mee voor de limiet op kruisregels. spec.themeBias (standaard 3) = gewicht.
+const THEMED = new Set(["onlyOn", "onlyKind", "withKind", "notWithKind", "kindOn", "kindsApart"]);
+const THEME_BIAS = spec.themeBias ?? 3;
 // slachtoffer zonder eigen aanwijzing (enkel "alleen met de moordenaar") - zoals in de beste voorbeelden
 const VICTIM_NO_CLUE = spec.victimNoClue ?? true;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -291,6 +318,29 @@ function deductionOrder(puzzle, B) {
         }
       });
     }
+    // orc/human-regels: wie al staat, sluit plekken uit voor de anderen
+    const placedP = people.filter(p => placed[p.id]);
+    const roomOfP = (p) => B.room(...placed[p.id]);
+    for (const p of free()) cands[p.id] = cands[p.id].filter(([r, c]) => {
+      const room = B.room(r, c), obj = B.obj(r, c);
+      for (const q of placedP) {
+        const same = roomOfP(q) === room;
+        if (same && (puzzle.facts ?? []).some(f => f.type === "kindsApart") &&
+            ((p.kind === "orc" && q.kind === "human") || (p.kind === "human" && q.kind === "orc"))) return false;
+        for (const rule of q.rules ?? []) {
+          if (same && rule.type === "onlyKind" && p.kind === q.kind) return false;
+          if (same && rule.type === "notWithKind" && p.kind === rule.kind) return false;
+          if (rule.type === "onlyOn" && obj === rule.object && (!rule.kind || rule.kind === p.kind)) return false;
+        }
+        for (const rule of p.rules ?? []) {
+          if (same && rule.type === "onlyKind" && p.kind === q.kind) return false;
+          if (same && rule.type === "notWithKind" && q.kind === rule.kind) return false;
+        }
+      }
+      for (const f of puzzle.facts ?? []) if (f.type === "kindOn" && f.kind === p.kind && f.object === obj &&
+          placedP.filter(q => q.kind === f.kind && B.obj(...placed[q.id]) === obj).length >= f.count) return false;
+      return true;
+    });
     // verborgen enkelingen en "alles in één rij/kolom"
     for (const axis of [0, 1]) {
       const used = axis === 0 ? usedR : usedC;
@@ -347,6 +397,16 @@ function attempt(seed) {
   const pools = Object.fromEntries(puzzle.people.map(p => [p.id, rulePool(puzzle, B, pos, p)]));
   const facts = factPool(puzzle, B, pos);
   const cand = (p) => candidateCount(p, puzzle, B);
+  // "of"-aanwijzing met een dode tak? ("op een bank in de bovenste rij of de 3e rij", maar in de 3e rij staat
+  // geen bank) -> dan wijst ze gewoon de juiste plek aan. Elke tak moet samen met de rest van de aanwijzing kunnen.
+  const deadOr = (p) => p.rules.some(r => {
+    const alts = r.type === "rowIn" ? r.rows.map(row => ({ type: "row", row }))
+      : r.type === "colIn" ? r.cols.map(col => ({ type: "col", col }))
+      : r.type === "nextToAny" ? r.objects.map(object => ({ type: "nextTo", object })) : null;
+    if (!alts) return false;
+    const rest = p.rules.filter(x => x !== r);
+    return alts.some(a => candidateCount({ rules: [...rest, a] }, puzzle, B) === 0);
+  });
 
   // startregel: positief en vaag (meer dan 1 mogelijke plek); de moordenaar krijgt een extra vage regel
   for (const p of puzzle.people) {
@@ -362,7 +422,8 @@ function attempt(seed) {
     }
     const choice = p === killer
       ? pick(weak.filter(isNeg).length && rand() < 0.6 ? weak.filter(isNeg) : (positive.length ? positive : weak))
-      : pick(positive.length ? positive : pools[p.id].filter(r => r.type === "inRoom"));
+      : pick(positive.some(r => THEMED.has(r.type)) && rand() < 0.5 ? positive.filter(r => THEMED.has(r.type))
+          : positive.length ? positive : pools[p.id].filter(r => r.type === "inRoom"));
     p.rules = choice ? [choice] : [];
   }
 
@@ -378,7 +439,7 @@ function attempt(seed) {
     // kandidaten die waar zijn in de oplossing en onwaar in het alternatief
     const options = [];
     for (const f of facts) if (!puzzle.facts.some(x => same(x, f)) && !factOk(f, alt, puzzle, B))
-      options.push({ kind: "fact", item: f, w: 1 + 6 * level.factBias });
+      options.push({ kind: "fact", item: f, w: (1 + 6 * level.factBias) * (THEMED.has(f.type) ? THEME_BIAS : 1) });
     for (const p of puzzle.people) {
       if (p.rules.length >= MAX_RULES) continue;
       if (VICTIM_NO_CLUE && p.kind === "victim") continue;
@@ -386,11 +447,13 @@ function attempt(seed) {
         if (p.rules.some(x => same(x, r)) || ruleOk(r, p.id, alt, puzzle, B)) continue;
         if ((r.type === "row" || r.type === "col") && rand() < 0.7) continue;   // rij/kolom liever zelden
         if ((r.type === "colOffset" || r.type === "rowOffset") && rand() < 0.5) continue;   // precieze afstand: af en toe
-        p.rules.push(r); const after = cand(p); p.rules.pop();
+        p.rules.push(r); const after = cand(p); const dead = deadOr(p); p.rules.pop();
+        if (dead) continue;                                                    // "of" met een onmogelijke tak
         if (after === 1 && level.maxStarts < 3 && rand() < 0.85) continue;      // niet vastpinnen
         let w = isCross(r) ? 1 + 6 * level.crossBias : 1 + Math.min(after, 8) / 4;
         if (r.type === "notInRoom") w *= 0.5;
         else if (r.type.startsWith("not")) w *= 0.6;      // positieve aanwijzingen puzzelen prettiger
+        if (THEMED.has(r.type)) w *= THEME_BIAS;           // orc/human-aanwijzingen: voorrang
         if (VICTIM_LATE && p.kind === "victim") w *= 0.1; // slachtoffer liefst geen extra aanwijzingen
         options.push({ kind: "rule", person: p, item: r, w });
       }
@@ -399,7 +462,7 @@ function attempt(seed) {
     // Regels die naar het slachtoffer verwijzen tellen niet mee voor de limiet als het slachtoffer zelf
     // geen aanwijzing heeft: alleen zo kan het slachtoffer vastgelegd worden ("ergens lager dan Theodric").
     const victimId = puzzle.people.find(p => p.kind === "victim").id;
-    const capped = (r) => isCross(r) && !(VICTIM_NO_CLUE && r.other === victimId);
+    const capped = (r) => isCross(r) && !THEMED.has(r.type) && !(VICTIM_NO_CLUE && r.other === victimId);
     const crossNow = puzzle.people.reduce((s, p) => s + p.rules.filter(capped).length, 0);
     const negNow = puzzle.people.reduce((s, p) => s + p.rules.filter(isNeg).length, 0);
     for (let i = options.length - 1; i >= 0; i--) {
@@ -425,8 +488,8 @@ function attempt(seed) {
       if (p.kind === "victim" || p === killer || cand(p) === 1) continue;
       for (const r of pools[p.id]) {
         if (isCross(r) || isNeg(r) || p.rules.some(x => same(x, r))) continue;
-        p.rules.push(r); const after = cand(p); p.rules.pop();
-        if (after === 1) pinOpts.push({ p, r, w: POSITIVE.has(r.type) ? 3 : 1 });
+        p.rules.push(r); const after = cand(p); const dead = deadOr(p); p.rules.pop();
+        if (after === 1 && !dead) pinOpts.push({ p, r, w: POSITIVE.has(r.type) ? 3 : 1 });
       }
     }
     if (!pinOpts.length) break;
@@ -439,7 +502,9 @@ function attempt(seed) {
   //    (iedereen houdt minstens 1 concrete regel: kamer, voorwerp, tapijt, rij/kolom - geen kale kruisregel)
   const starts = () => puzzle.people.filter(p => cand(p) === 1).length;
   // "niet ..."-regels eerst proberen te schrappen, dan feiten/kruisregels, positieve regels als laatste
-  const order = (it) => it.kind === "rule" && isNeg(it.item) ? 0 : it.kind === "fact" || isCross(it.item) ? 1 : 2;
+  //    orc/human-aanwijzingen (THEMED) als allerlaatste: die willen we juist houden
+  const order = (it) => THEMED.has(it.item.type) ? 3
+    : it.kind === "rule" && isNeg(it.item) ? 0 : it.kind === "fact" || isCross(it.item) ? 1 : 2;
   const items = shuffle([
     ...puzzle.facts.map(f => ({ kind: "fact", item: f })),
     ...puzzle.people.flatMap(p => p.rules.map(r => ({ kind: "rule", person: p, item: r }))),
@@ -461,6 +526,7 @@ function attempt(seed) {
   if (negTotal > level.maxNeg) return why("r6");
   // niemand (behalve de moordenaar) mag alleen maar "niet ..." als concrete aanwijzing hebben
   if (puzzle.people.some(p => p !== killer && p.kind !== "victim" && !p.rules.some(r => !isCross(r) && !isNeg(r)))) return why("r7");
+  if (puzzle.people.some(deadOr)) return why("r10");
   // slachtoffer pas als (bijna) laatste te plaatsen?
   const placeOrder = deductionOrder(puzzle, B);
   const victim = puzzle.people.find(p => p.kind === "victim");

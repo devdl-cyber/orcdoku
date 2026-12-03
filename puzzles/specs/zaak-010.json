@@ -1,0 +1,50 @@
+{
+  "id": "zaak-010",
+  "title": "Ja, Ik Grom!",
+  "difficulty": "gemiddeld",
+  "story": "Het hele dorp sprak er schande van, maar vandaag trouwt de orc Durgash dan toch met de human Rosalie. De orcfamilie gromde op de schedelbanken, de mensen zuchtten op de houten banken. Net toen het jawoord moest vallen, bleek broeder Anselm, die het huwelijk zou voltrekken, morsdood. Wie heeft de bruiloft verpest?",
+  "size": 9,
+  "rooms": {
+    "K": { "name": "Koor",         "floor": "siertegel", "article": "het" },
+    "O": { "name": "Orckant",      "floor": "donkereplanken" },
+    "M": { "name": "Mensenkant",   "floor": "planken" },
+    "P": { "name": "Middenpad",    "floor": "siertegel2", "prep": "op", "article": "het" },
+    "G": { "name": "Kerkhof",      "floor": "gras", "prep": "op", "article": "het" },
+    "T": { "name": "Pastorietuin", "floor": "gras" }
+  },
+  "layout": [
+    "GGKKKKKTT",
+    "GKKKKKKKT",
+    "GOOOPMMMT",
+    "GOOOPMMMT",
+    "GOOOPMMMT",
+    "GOOOPMMMT",
+    "GOOOPMMMT",
+    "GGOOPMMTT",
+    "GGGPPPTTT"
+  ],
+  "objects": {
+    "orcbank":      { "count": 10, "rooms": ["O", "O", "O", "K"] },
+    "zitbank":      { "count": 10, "rooms": ["M", "M", "M", "K"] },
+    "vuuraltaar":   { "count": 1, "rooms": ["K"] },
+    "troon":        { "count": 2, "rooms": ["K"] },
+    "zuil":         { "count": 4, "rooms": ["O", "M", "K"] },
+    "lichtbron":    { "count": 2, "rooms": ["P", "K"] },
+    "treurwilg":    { "count": 3, "rooms": ["G", "T"] },
+    "spiraalsteen": { "count": 4, "rooms": ["G", "T"] }
+  },
+  "rugs": [
+    { "type": "rood", "r": 2, "c": 4, "w": 1, "h": 6 }
+  ],
+  "people": [
+    { "id": "anselm",  "name": "Anselm",  "kind": "victim", "avatar": 22 },
+    { "id": "durgash", "name": "Durgash", "kind": "orc",    "avatar": 19 },
+    { "id": "rosalie", "name": "Rosalie", "kind": "human",  "avatar": 4 },
+    { "id": "mogra",   "name": "Mogra",   "kind": "orc",    "avatar": 6 },
+    { "id": "krull",   "name": "Krull",   "kind": "orc",    "avatar": 18 },
+    { "id": "zugrah",  "name": "Zugrah",  "kind": "orc",    "avatar": 12 },
+    { "id": "edmund",  "name": "Edmund",  "kind": "human",  "avatar": 17 },
+    { "id": "isa",     "name": "Isa",     "kind": "human",  "avatar": 21 },
+    { "id": "bart",    "name": "Bart",    "kind": "human",  "avatar": 3 }
+  ]
+}

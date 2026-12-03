@@ -73,8 +73,15 @@ function regelTekst(rule, person, puzzle) {
     case "notSameRoom": return ["was", `${vet("niet")} in dezelfde kamer als ${naam(rule.other)}`];
     case "alone":       return ["was", `${vet("alleen")} in een kamer`];
     case "notAlone":    return ["was", `${vet("niet alleen")} in een kamer`];
-    case "withKind":    return ["was", `in een kamer ${vet("met een " + (KIND[rule.kind] ?? rule.kind))}`];
-    case "notWithKind": return ["was", `in een kamer ${vet("zonder " + (KIND[rule.kind] ?? rule.kind) + "s")}`];
+    // eigen soort: "was de enige orc in de kamer" / "was in een kamer met nog een orc"
+    case "withKind":    return ["was", rule.kind === person.kind
+                          ? `in een kamer met ${vet("nog een " + KIND[rule.kind])}`
+                          : `in een kamer ${vet("met een " + (KIND[rule.kind] ?? rule.kind))}`];
+    case "notWithKind": return ["was", rule.kind === person.kind
+                          ? `de ${vet("enige " + KIND[rule.kind])} in de kamer`
+                          : `in een kamer ${vet("zonder " + (KIND[rule.kind] ?? rule.kind) + "s")}`];
+    case "onlyKind":    return ["was", `de ${vet("enige " + (KIND[person.kind] ?? person.kind))} in de kamer`];
+    case "onlyOn":      return ["was", `de ${vet("enige" + (rule.kind ? " " + KIND[rule.kind] : "") + " op " + obj(rule.object))}`];
     // "ergens hoger/lager": niet per se de rij/kolom er direct naast
     case "above":       return [stond, `${vet("ergens hoger")} dan ${naam(rule.other)}`];
     case "below":       return [stond, `${vet("ergens lager")} dan ${naam(rule.other)}`];
@@ -106,6 +113,14 @@ export function factText(fact, puzzle, { html = false } = {}) {
     case "roomEmpty":    t = `Er was ${vet("niemand")} ${kamer}.`; break;
     case "noKindInRoom": t = `Er was ${vet("geen enkele " + (KIND[fact.kind] ?? fact.kind))} ${kamer}.`; break;
     case "roomCount":    t = `${hoofdletter(kamer)} ${vet(fact.count === 1 ? "was precies 1 persoon" : `waren precies ${fact.count} personen`)}.`; break;
+    case "kindOn": {
+      const soort = KIND[fact.kind] ?? fact.kind;
+      t = fact.count === 0 ? `${vet("Geen enkele " + soort)} stond op ${metLidwoord(fact.object)}.`
+        : fact.count === 1 ? `${vet("Precies 1 " + soort)} stond op ${metLidwoord(fact.object)}.`
+        : `${vet(`Precies ${fact.count} ${soort}s`)} stonden op ${metLidwoord(fact.object)}.`;
+      break;
+    }
+    case "kindsApart":   t = `${vet("Geen enkele orc")} was in een kamer met een ${vet("human")}.`; break;
     case "emptyRooms":   t = `Er ${fact.count === 1 ? "was" : "waren"} ${vet(`precies ${fact.count} lege ${fact.count === 1 ? "kamer" : "kamers"}`)}.`; break;
     default:             t = `(onbekend feit: ${fact.type})`;
   }

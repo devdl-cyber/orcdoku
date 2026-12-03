@@ -261,6 +261,25 @@ export const OBJECTS = {
   kamerscherm:      { name: "kamerscherm",        icon: "🪑", walkable: false },
   kandelaar:        { name: "kandelaar",          icon: "🪑", walkable: false },
   vloerkleed:       { name: "vloerkleed",         icon: "🪑", walkable: true },
+  // -- blad 7 (assets/cartoon/plassen.png): plassen - allemaal betreedbaar (je staat erin) --
+  // Let op, lijken op elkaar: slijmplas/gifplas (groen), waterplas/maanbron/ijsplas (blauw),
+  // runenplas/schaduwplas (paars), teerplas/olieplas (donker). Kies per zaak er hoogstens één uit elk groepje.
+  waterplas:        { name: "waterplas",          icon: "💧", walkable: true },
+  modderplas:       { name: "modderplas",         icon: "💧", walkable: true },
+  slijmplas:        { name: "slijmplas",          icon: "💧", walkable: true },
+  runenplas:        { name: "runenplas",          icon: "💧", walkable: true },
+  bloedplas:        { name: "bloedplas",          icon: "💧", walkable: true },
+  olieplas:         { name: "olieplas",           icon: "💧", walkable: true },
+  moerasplas:       { name: "moerasplas",         icon: "💧", walkable: true },
+  lavaplas:         { name: "lavaplas",           icon: "💧", walkable: true },
+  ijsplas:          { name: "ijsplas",            icon: "💧", walkable: true },
+  sneeuwplas:       { name: "sneeuwplas",         icon: "💧", walkable: true },
+  gifplas:          { name: "gifplas",            icon: "💧", walkable: true },
+  lichtbron:        { name: "lichtbron",          icon: "💧", walkable: true },
+  teerplas:         { name: "teerplas",           icon: "💧", walkable: true },
+  bierplas:         { name: "bierplas",           icon: "💧", walkable: true },
+  maanbron:         { name: "maanbron",           icon: "💧", walkable: true },
+  schaduwplas:      { name: "schaduwplas",        icon: "💧", walkable: true },
 };
 
 // Tapijten en paden: liggen op de vloer, over een rechthoek van vakjes, je mag erop staan.
@@ -348,6 +367,8 @@ export function unaryOk(rule, r, c, B) {
       const wall = (a, b) => a < 0 || b < 0 || a >= B.n || b >= B.n || B.room(a, b) !== B.room(r, c);
       return (wall(r - 1, c) || wall(r + 1, c)) && (wall(r, c - 1) || wall(r, c + 1));
     }
+    // "de enige orc op een stoel": zelf op dat voorwerp (unair), de rest hangt af van de anderen (fullOk)
+    case "onlyOn":     return B.obj(r, c) === rule.object ? null : false;
     default:           return null; // geen unaire regel
   }
 }
@@ -371,6 +392,12 @@ function fullOk(rule, me, pos, puzzle, B) {
     // soort in dezelfde kamer (zichzelf niet meegerekend)
     case "withKind":    return puzzle.people.some(p => p.id !== me && p.kind === rule.kind && roomOf(p.id) === B.room(r, c));
     case "notWithKind": return !puzzle.people.some(p => p.id !== me && p.kind === rule.kind && roomOf(p.id) === B.room(r, c));
+    // "de enige orc in de kamer": geen ander van de eigen soort in de kamer
+    case "onlyKind":    { const k = puzzle.people.find(p => p.id === me).kind;
+                          return !puzzle.people.some(p => p.id !== me && p.kind === k && roomOf(p.id) === B.room(r, c)); }
+    // de enige (orc/human, of zonder kind: de enige persoon) op zo'n voorwerp op het hele bord
+    case "onlyOn":      return B.obj(r, c) === rule.object && !puzzle.people.some(p => p.id !== me &&
+                          (!rule.kind || p.kind === rule.kind) && B.obj(...pos[p.id]) === rule.object);
     default:            throw new Error(`Onbekende regel: ${rule.type}`);
   }
 }
@@ -398,6 +425,11 @@ export function factOk(fact, pos, puzzle, B) {
     case "noKindInRoom":  return !inRoom(fact.room).some(p => p.kind === fact.kind);
     case "roomCount":     return inRoom(fact.room).length === fact.count;
     case "emptyRooms":    return Object.keys(puzzle.rooms).filter(id => inRoom(id).length === 0).length === fact.count;
+    // "precies 1 orc stond op een plas" / "geen enkele human stond op een stoel"
+    case "kindOn":        return puzzle.people.filter(p => p.kind === fact.kind && B.obj(...pos[p.id]) === fact.object).length === fact.count;
+    // "geen enkele orc was in een kamer met een human"
+    case "kindsApart":    return Object.keys(puzzle.rooms).every(id => {
+                            const ks = inRoom(id).map(p => p.kind); return !(ks.includes("orc") && ks.includes("human")); });
     default:              throw new Error(`Onbekend feit: ${fact.type}`);
   }
 }
@@ -467,6 +499,21 @@ export function solve(puzzle, max = 2, opts = {}) {
   }));
   const aloneP = people.map(p => (p.rules ?? []).some(r => r.type === "alone"));
   const earlyFacts = facts.filter(f => f.type === "roomEmpty" || f.type === "noKindInRoom" || f.type === "roomCount");
+  // orc/human-regels vroeg toepassen (anders pas op het einde: traag)
+  const objOfCell = [];
+  for (let x = 0; x < n * n; x++) objOfCell.push(B.obj(R(x), C(x)));
+  const kindOnFacts = facts.filter(f => f.type === "kindOn");
+  const apart = facts.some(f => f.type === "kindsApart");
+  const onlyOnRules = [];      // [persoonIndex, voorwerp, soort of null]
+  const noKindP = people.map(() => []);   // per persoon: soorten die niet in zijn kamer mogen (notWithKind)
+  people.forEach((p, i) => (p.rules ?? []).forEach(rule => {
+    if (rule.type === "onlyOn") onlyOnRules.push([i, rule.object, rule.kind ?? null]);
+    if (rule.type === "notWithKind") noKindP[i].push(rule.kind);
+    if (rule.type === "onlyKind") noKindP[i].push(p.kind);
+  }));
+  const kindIn = { orc: {}, human: {} };   // soort -> kamer -> aantal geplaatst
+  const noKindIn = {};                     // "kamer|soort" -> aantal geplaatsten dat die soort weigert
+  const kindOnCnt = {};                    // "soort|voorwerp" -> aantal geplaatst
 
   // toestand
   const pos = new Array(P).fill(-1);
@@ -492,6 +539,25 @@ export function solve(puzzle, max = 2, opts = {}) {
       if (f.type === "noKindInRoom" && kind === f.kind) return false;
       if (f.type === "roomCount" && (inRoom[room] ?? 0) >= f.count) return false;
     }
+    if (kind === "orc" || kind === "human") {
+      if (apart && kindIn[kind === "orc" ? "human" : "orc"][room]) return false;
+      if (noKindIn[`${room}|${kind}`]) return false;
+    }
+    for (const k of noKindP[i]) if (kindIn[k]?.[room]) return false;
+    const obj = objOfCell[x];
+    if (obj) {
+      for (const f of kindOnFacts)
+        if (f.object === obj && f.kind === kind && (kindOnCnt[`${kind}|${obj}`] ?? 0) >= f.count) return false;
+      for (const [j, o, k] of onlyOnRules) {
+        if (o !== obj || j === i) continue;
+        if (pos[j] >= 0 && (!k || k === kind)) return false;          // iemand anders is "de enige" hier
+      }
+      for (const [j, o, k] of onlyOnRules) {
+        if (j !== i || o !== obj) continue;                             // ik ben "de enige": nog niemand anders?
+        for (let q = 0; q < P; q++)
+          if (q !== i && pos[q] >= 0 && objOfCell[pos[q]] === obj && (!k || people[q].kind === k)) return false;
+      }
+    }
     if (victim >= 0) {
       if (i === victim) { if ((suspectsIn[room] ?? 0) > 1) return false; }
       else if (pos[victim] >= 0 && roomOfCell[pos[victim]] === room && (suspectsIn[room] ?? 0) >= 1) return false;
@@ -506,14 +572,17 @@ export function solve(puzzle, max = 2, opts = {}) {
     inRoom[room] = (inRoom[room] ?? 0) + sign;
     if (i !== victim) suspectsIn[room] = (suspectsIn[room] ?? 0) + sign;
     if (aloneP[i]) aloneIn[room] = sign > 0;
+    const kind = people[i].kind;
+    if (kindIn[kind]) kindIn[kind][room] = (kindIn[kind][room] ?? 0) + sign;
+    for (const k of noKindP[i]) noKindIn[`${room}|${k}`] = (noKindIn[`${room}|${k}`] ?? 0) + sign;
+    if (objOfCell[x]) kindOnCnt[`${kind}|${objOfCell[x]}`] = (kindOnCnt[`${kind}|${objOfCell[x]}`] ?? 0) + sign;
   }
 
   function leafOk() {
     const obj = {};
     people.forEach((p, i) => { obj[p.id] = [R(pos[i]), C(pos[i])]; });
     const ok =
-      people.every(p => (p.rules ?? []).every(rule =>
-        unaryOk(rule, ...obj[p.id], B) !== null || fullOk(rule, p.id, obj, puzzle, B))) &&
+      people.every(p => (p.rules ?? []).every(rule => ruleOk(rule, p.id, obj, puzzle, B))) &&
       facts.every(f => factOk(f, obj, puzzle, B)) &&
       findKiller(puzzle, obj, B) !== null;
     return ok ? obj : null;

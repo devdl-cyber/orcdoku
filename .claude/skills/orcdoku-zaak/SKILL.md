@@ -43,6 +43,19 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
 ```
 - Recept zonder `layout` = generator ontwerpt zelf compacte kamers; mét `layout` (N strings) = vaste plattegrond.
 - `objects`: `{ "cactus": 4, ... }` (max 8 soorten; ±2-4 per soort, totaal ± 2,5 x size). Ze worden verspreid.
+  Moet een voorwerp in bepaalde kamers blijven (geen roeiboot in de wei, geen wilg in het meer)?
+  `"roeiboot": { "count": 2, "rooms": ["M", "O"] }` - geef liefst 2+ kamers, anders verraadt "naast X" de kamer.
+  Zie `puzzles/specs/zaak-009.json`. Een kamer vaker noemen = daar meer van: `"rooms": ["O", "O", "O", "K"]`
+  zet 3 op 4 in O (kerkbanken vooral in het schip, een paar in het koor - zie zaak-010).
+- **Laat het thema de aantallen bepalen** (wens van de gebruiker): geen vaste getallen. Wat de plek typeert,
+  zet je er in overvloed: een bos -> heel veel bomen, een feestzaal -> heel veel stoelen, een herberg -> veel
+  krukken en tafels. Dat oogt echter en geeft chaos: met 2-3 banken wijst "op een bank" of "de enige orc op een
+  bank" bijna meteen de juiste bank aan, met 8 niet. Bijzaken mogen dan juist schaars blijven.
+  Let op: veel BLOKKERENDE voorwerpen (bomen) maken het bord krapper - houd genoeg vrije vakjes per rij/kolom
+  over, en verwacht dat meer seeds nodig zijn (r8 = te veel gokwerk).
+- **"Of"-aanwijzingen moeten eerlijk zijn**: in "op een bank, in de bovenste of de 3e rij" moet in BEIDE rijen een
+  bank kunnen. De generator keurt een "of" met een onmogelijke tak af (`deadOr`, reden r10 in `--why`).
+  Bij het handmatig bijsturen: zelf nakijken.
 - `rugs`: `{ "type": "rood", "room": "T", "w": 1, "h": 3 }` (generator zoekt een plek in die kamer) of vaste `r`/`c`.
 - `difficulty`: makkelijk / gemiddeld / moeilijk (bepaalt startpunten, feiten en kruisregels).
 - `victimLate` (standaard true): de **leukste puzzels plaatsen het slachtoffer als laatste of bijna laatste**
@@ -160,9 +173,19 @@ betreedbaar voorwerp (brug). Zet het slachtoffer daar niet: er kan dan geen moor
 | nextToAny | objects (lijst) | stond naast een A of een B |
 | corner | - | stond in een hoek van de kamer (muur/rand aan 2 aangrenzende kanten) |
 | colOffset / rowOffset | other, d (+/-) | stond precies 2 kolommen rechts van X / precies 1 rij hoger dan X |
-| withKind / notWithKind | kind | was in een kamer met een orc / zonder humans |
+| withKind / notWithKind | kind | was in een kamer met een orc / zonder humans (eigen soort: "met nog een orc") |
+| onlyKind | - | was de enige orc (of human) in de kamer - soort = die van de persoon zelf |
+| onlyOn | object, kind (optioneel) | was de enige orc op een kruk / zonder kind: de enige op een bloedplas (hele bord) |
 
 Feit extra: `emptyRooms {count}` -> "Er was precies 1 lege kamer."
+Feiten met orcs/humans: `kindOn {kind, object, count}` -> "Precies 1 orc stond op een bierplas." / "Geen enkele
+human stond op een kruk." · `kindsApart` -> "Geen enkele orc was in een kamer met een human."
+
+**Thema-aanwijzingen** (wens van de gebruiker: het orc/human-thema meer gebruiken): onlyOn, onlyKind, withKind,
+notWithKind, kindOn, kindsApart. De generator geeft ze voorrang (`themeBias` in het recept, standaard 3), telt
+ze niet mee voor de limiet op kruisregels en schrapt ze als laatste bij het inkorten. Ze werken het best met
+**betreedbare voorwerpen** in de zaak (krukken, bedden, plassen): neem er liefst 1-2 soorten bij, 2-3 keer elk.
+Het slachtoffer (kind "victim") telt nooit als orc of human.
 Sleutelwoorden worden automatisch **vet** in het spel (clueText/factText met `{ html: true }`).
 
 Het slachtoffer "lag" i.p.v. "stond". Nieuwe regelsoort nodig? Dan in `js/solver.js` (unaryOk of fullOk),
@@ -205,6 +228,11 @@ in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
     sofa*, blauwbed*, groenbed*, bontbed*, beenderbed*, ridderbed*, rondetafel, orctafel, feesttafel, kruk*,
     voetbank*, kleedkruk*, bijzettafel, steentafel, kast, voorraadrek, boekenkast, kamerkist, orckast,
     kamerscherm, kandelaar, vloerkleed*.
+  - Blad 7, **plassen** (`plassen.png`, origineel `assets/puddles.png` had een ingebakken dambord), **alle
+    betreedbaar** - ideaal voor "stond op een bloedplas" en "de enige orc op een ...": waterplas, modderplas,
+    slijmplas, runenplas, bloedplas, olieplas, moerasplas, lavaplas, ijsplas, sneeuwplas, gifplas, lichtbron,
+    teerplas, bierplas, maanbron, schaduwplas. Lijken op elkaar (max 1 per groepje in een zaak):
+    slijmplas/gifplas, waterplas/maanbron/ijsplas, runenplas/schaduwplas, teerplas/olieplas.
   - `*` = betreedbaar (zitten/liggen/staan op). Alles zonder afbeelding bestaat niet; controleer met `Test-Path`.
   - Nieuw cartoonblad met elkaar rakende iconen? Snij met
     `-AlphaMin 200 -Near 8 -MinArea 500 -Fragment 3000 -Pad 5` en controleer het aantal; maak een

@@ -1,0 +1,49 @@
+{
+  "id": "zaak-009",
+  "title": "Zomerfeest aan het Wilgenmeer",
+  "difficulty": "gemiddeld",
+  "story": "Elke zomer vieren orcs en humans samen het Wilgenfeest, met koeien, hooi en een picknick aan het meer. Boer Wouter zou vandaag de prijs uitreiken voor de mooiste koe. Toen de zon zakte, vond men hem roerloos in het gras. Wie heeft hem vermoord?",
+  "size": 9,
+  "rooms": {
+    "M": { "name": "Wilgenmeer",     "floor": "ondiepwater", "prep": "op", "article": "het" },
+    "O": { "name": "Oever",          "floor": "zand", "prep": "op" },
+    "W": { "name": "Koeienweide",    "floor": "gras" },
+    "P": { "name": "Picknickplaats", "floor": "grasveld", "prep": "op" },
+    "A": { "name": "Akker",          "floor": "aarde" }
+  },
+  "layout": [
+    "MMMMOOWWW",
+    "MMMMOOWWW",
+    "MMMOOOWWW",
+    "MMOOPPPWW",
+    "OOOPPPPWW",
+    "OOOPPPAAA",
+    "OOOPPAAAA",
+    "OOOOAAAAA",
+    "OOOAAAAAA"
+  ],
+  "objects": {
+    "koe":        { "count": 3, "rooms": ["W", "A"] },
+    "treurwilg":  { "count": 3, "rooms": ["O", "W", "P"] },
+    "roeiboot":   { "count": 2, "rooms": ["M", "O"] },
+    "waterlelie": { "count": 3, "rooms": ["M", "O"] },
+    "strobaal":   { "count": 5, "rooms": ["W", "A", "P"] },
+    "modderplas": { "count": 4, "rooms": ["W", "A", "O"] },
+    "bank":       { "count": 6, "rooms": ["P", "O", "W"] },
+    "waterput":   { "count": 2, "rooms": ["A", "W", "P"] }
+  },
+  "rugs": [
+    { "type": "plankier", "room": "M", "w": 1, "h": 3 }
+  ],
+  "people": [
+    { "id": "wouter",  "name": "Wouter",  "kind": "victim", "avatar": 9 },
+    { "id": "fenna",   "name": "Fenna",   "kind": "human",  "avatar": 11 },
+    { "id": "joris",   "name": "Joris",   "kind": "human",  "avatar": 5 },
+    { "id": "lieke",   "name": "Lieke",   "kind": "human",  "avatar": 15 },
+    { "id": "hendrik", "name": "Hendrik", "kind": "human",  "avatar": 16 },
+    { "id": "grumm",   "name": "Grumm",   "kind": "orc",    "avatar": 1 },
+    { "id": "ozga",    "name": "Ozga",    "kind": "orc",    "avatar": 7 },
+    { "id": "tarok",   "name": "Tarok",   "kind": "orc",    "avatar": 19 },
+    { "id": "brakka",  "name": "Brakka",  "kind": "orc",    "avatar": 20 }
+  ]
+}
