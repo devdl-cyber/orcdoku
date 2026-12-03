@@ -185,7 +185,9 @@ human stond op een kruk." · `kindsApart` -> "Geen enkele orc was in een kamer m
 notWithKind, kindOn, kindsApart. De generator geeft ze voorrang (`themeBias` in het recept, standaard 3), telt
 ze niet mee voor de limiet op kruisregels en schrapt ze als laatste bij het inkorten. Ze werken het best met
 **betreedbare voorwerpen** in de zaak (krukken, bedden, plassen): neem er liefst 1-2 soorten bij, 2-3 keer elk.
-Het slachtoffer (kind "victim") telt nooit als orc of human.
+Het slachtoffer (kind "victim") heeft ook een ras: `"race": "orc"|"human"` (zonder veld: afgeleid van het
+portret, kolommen 0-2 = orc). Het **telt mee** in alle orc/human-aanwijzingen ("de enige human op een bank" sluit
+ook een human slachtoffer op een bank uit) en het spel toont "Slachtoffer · Human". Zie `raceOf` in `js/solver.js`.
 Sleutelwoorden worden automatisch **vet** in het spel (clueText/factText met `{ html: true }`).
 
 Het slachtoffer "lag" i.p.v. "stond". Nieuwe regelsoort nodig? Dan in `js/solver.js` (unaryOk of fullOk),

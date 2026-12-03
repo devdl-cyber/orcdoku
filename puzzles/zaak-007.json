@@ -41,7 +41,7 @@
     {"type": "rood", "r": 3, "c": 4, "w": 1, "h": 2}
   ],
   "people": [
-    { "id": "cornelis", "name": "Cornelis", "kind": "victim", "avatar": 3,
+    { "id": "cornelis", "name": "Cornelis", "kind": "victim", "race": "human", "avatar": 3,
       "rules": [] },
     { "id": "petra", "name": "Petra", "kind": "human", "avatar": 21,
       "rules": [{"type": "notInRoom", "room": "K"},{"type": "leftOf", "other": "cornelis"}] },

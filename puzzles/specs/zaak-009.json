@@ -36,7 +36,7 @@
     { "type": "plankier", "room": "M", "w": 1, "h": 3 }
   ],
   "people": [
-    { "id": "wouter",  "name": "Wouter",  "kind": "victim", "avatar": 9 },
+    { "id": "wouter",  "name": "Wouter",  "kind": "victim", "race": "human", "avatar": 9 },
     { "id": "fenna",   "name": "Fenna",   "kind": "human",  "avatar": 11 },
     { "id": "joris",   "name": "Joris",   "kind": "human",  "avatar": 5 },
     { "id": "lieke",   "name": "Lieke",   "kind": "human",  "avatar": 15 },

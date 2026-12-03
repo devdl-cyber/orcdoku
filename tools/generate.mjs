@@ -15,7 +15,7 @@
 //   5. inkorten:    alles wat niet nodig is voor een unieke oplossing wordt geschrapt (= moeilijker)
 //   6. controle:    ontwerpregels + moeilijkheid; lukt het niet, dan opnieuw met een andere start
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { solve, makeBoard, findKiller, OBJECTS, RUGS, unaryOk, ruleOk, factOk, candidateCount } from "../js/solver.js";
+import { solve, makeBoard, findKiller, raceOf, OBJECTS, RUGS, unaryOk, ruleOk, factOk, candidateCount } from "../js/solver.js";
 import { clueText, factText } from "../js/clues.js";
 
 // ---------- instellingen ----------
@@ -197,8 +197,8 @@ function rulePool(puzzle, B, pos, p) {
   for (const t of near) { const other = types2.find(u => u !== t); if (other) pool.push({ type: "nextToAny", objects: [t, other].sort() }); }
   if (unaryOk({ type: "corner" }, r, c, B)) pool.push({ type: "corner" });
   for (const kind of ["orc", "human"]) {
-    const has = puzzle.people.some(q => q.id !== p.id && q.kind === kind && B.room(...pos[q.id]) === room);
-    if (kind === p.kind && !has) pool.push({ type: "onlyKind" });         // "de enige orc in de kamer"
+    const has = puzzle.people.some(q => q.id !== p.id && q.race === kind && B.room(...pos[q.id]) === room);
+    if (kind === p.race && !has) pool.push({ type: "onlyKind" });         // "de enige orc in de kamer"
     else pool.push({ type: has ? "withKind" : "notWithKind", kind });
   }
   // "de enige orc op een stoel" / "de enige op een plas" (op het hele bord)
@@ -206,7 +206,7 @@ function rulePool(puzzle, B, pos, p) {
   if (op && p.kind !== "victim") {
     const others = puzzle.people.filter(q => q.id !== p.id && B.obj(...pos[q.id]) === op);
     if (!others.length) pool.push({ type: "onlyOn", object: op });
-    else if (!others.some(q => q.kind === p.kind)) pool.push({ type: "onlyOn", object: op, kind: p.kind });
+    else if (!others.some(q => q.race === p.race)) pool.push({ type: "onlyOn", object: op, kind: p.race });
   }
   for (const q of puzzle.people) {
     if (q.id === p.id) continue;
@@ -227,18 +227,18 @@ function factPool(puzzle, B, pos) {
     const inside = puzzle.people.filter(p => B.room(...pos[p.id]) === room);
     if (inside.length === 0) pool.push({ type: "roomEmpty", room });
     else pool.push({ type: "roomCount", room, count: inside.length });
-    for (const kind of ["orc", "human"]) if (inside.length && !inside.some(p => p.kind === kind)) pool.push({ type: "noKindInRoom", room, kind });
+    for (const kind of ["orc", "human"]) if (inside.length && !inside.some(p => p.race === kind)) pool.push({ type: "noKindInRoom", room, kind });
   }
   const empty = Object.keys(puzzle.rooms).filter(room => !puzzle.people.some(p => B.room(...pos[p.id]) === room)).length;
   pool.push({ type: "emptyRooms", count: empty });
   // orcs en humans op zitplaatsen/plassen: "precies 1 orc stond op een plas", "geen enkele human ..."
   const walk = [...new Set(puzzle.objects.map(o => o.type))].filter(t => OBJECTS[t].walkable);
   for (const t of walk) for (const kind of ["orc", "human"]) {
-    const count = puzzle.people.filter(p => p.kind === kind && B.obj(...pos[p.id]) === t).length;
+    const count = puzzle.people.filter(p => p.race === kind && B.obj(...pos[p.id]) === t).length;
     pool.push({ type: "kindOn", kind, object: t, count });
   }
   const mixed = Object.keys(puzzle.rooms).some(room => {
-    const ks = puzzle.people.filter(p => B.room(...pos[p.id]) === room).map(p => p.kind);
+    const ks = puzzle.people.filter(p => B.room(...pos[p.id]) === room).map(p => p.race);
     return ks.includes("orc") && ks.includes("human");
   });
   if (!mixed) pool.push({ type: "kindsApart" });
@@ -288,7 +288,7 @@ function deductionOrder(puzzle, B) {
       const inRoom = (id) => cands[id].filter(([r, c]) => B.room(r, c) === f.room);
       const placedIn = people.filter(p => placed[p.id] && B.room(...placed[p.id]) === f.room).length;
       for (const p of free()) {
-        const drop = f.type === "roomEmpty" || (f.type === "noKindInRoom" && p.kind === f.kind)
+        const drop = f.type === "roomEmpty" || (f.type === "noKindInRoom" && p.race === f.kind)
           || (f.type === "roomCount" && placedIn >= f.count);
         if (drop) cands[p.id] = cands[p.id].filter(([r, c]) => B.room(r, c) !== f.room);
       }
@@ -326,19 +326,19 @@ function deductionOrder(puzzle, B) {
       for (const q of placedP) {
         const same = roomOfP(q) === room;
         if (same && (puzzle.facts ?? []).some(f => f.type === "kindsApart") &&
-            ((p.kind === "orc" && q.kind === "human") || (p.kind === "human" && q.kind === "orc"))) return false;
+            ((p.race === "orc" && q.race === "human") || (p.race === "human" && q.race === "orc"))) return false;
         for (const rule of q.rules ?? []) {
-          if (same && rule.type === "onlyKind" && p.kind === q.kind) return false;
-          if (same && rule.type === "notWithKind" && p.kind === rule.kind) return false;
-          if (rule.type === "onlyOn" && obj === rule.object && (!rule.kind || rule.kind === p.kind)) return false;
+          if (same && rule.type === "onlyKind" && p.race === q.race) return false;
+          if (same && rule.type === "notWithKind" && p.race === rule.kind) return false;
+          if (rule.type === "onlyOn" && obj === rule.object && (!rule.kind || rule.kind === p.race)) return false;
         }
         for (const rule of p.rules ?? []) {
-          if (same && rule.type === "onlyKind" && p.kind === q.kind) return false;
-          if (same && rule.type === "notWithKind" && q.kind === rule.kind) return false;
+          if (same && rule.type === "onlyKind" && p.race === q.race) return false;
+          if (same && rule.type === "notWithKind" && q.race === rule.kind) return false;
         }
       }
-      for (const f of puzzle.facts ?? []) if (f.type === "kindOn" && f.kind === p.kind && f.object === obj &&
-          placedP.filter(q => q.kind === f.kind && B.obj(...placed[q.id]) === obj).length >= f.count) return false;
+      for (const f of puzzle.facts ?? []) if (f.type === "kindOn" && f.kind === p.race && f.object === obj &&
+          placedP.filter(q => q.race === f.kind && B.obj(...placed[q.id]) === obj).length >= f.count) return false;
       return true;
     });
     // verborgen enkelingen en "alles in één rij/kolom"
@@ -383,7 +383,7 @@ function attempt(seed) {
     rooms: spec.rooms,
     layout: spec.layout ?? makeLayout(n, Object.keys(spec.rooms)),
     objects: [], rugs: [],
-    people: spec.people.map(p => ({ id: p.id, name: p.name, kind: p.kind, avatar: p.avatar, rules: [] })),
+    people: spec.people.map(p => ({ id: p.id, name: p.name, kind: p.kind, race: raceOf(p), avatar: p.avatar, rules: [] })),
     facts: [],
   };
   puzzle.rugs = placeRugs(puzzle);
@@ -554,7 +554,7 @@ const { puzzle, pos, killer, starts, order, vIndex } = result;
 // netjes wegschrijven: één regel per voorwerp/persoon/feit
 function format(p) {
   const line = (o) => JSON.stringify(o).replace(/":/g, "\": ").replace(/,"/g, ", \"");
-  const people = p.people.map(x => `    { "id": ${JSON.stringify(x.id)}, "name": ${JSON.stringify(x.name)}, "kind": ${JSON.stringify(x.kind)}, "avatar": ${x.avatar},\n      "rules": ${line(x.rules)} }`);
+  const people = p.people.map(x => `    { "id": ${JSON.stringify(x.id)}, "name": ${JSON.stringify(x.name)}, "kind": ${JSON.stringify(x.kind)}, ${x.kind === "victim" ? `"race": ${JSON.stringify(x.race)}, ` : ""}"avatar": ${x.avatar},\n      "rules": ${line(x.rules)} }`);
   return `{
   "id": ${JSON.stringify(p.id)},
   "title": ${JSON.stringify(p.title)},

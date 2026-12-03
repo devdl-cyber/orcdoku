@@ -62,7 +62,7 @@
     { "type": "kassei", "r": 6, "c": 2, "w": 1, "h": 3 }
   ],
   "people": [
-    { "id": "wendela", "name": "Wendela", "kind": "victim", "avatar": 23,
+    { "id": "wendela", "name": "Wendela", "kind": "victim", "race": "human", "avatar": 23,
       "rules": [{ "type": "on", "object": "steiger" }, { "type": "nextTo", "object": "waterlelie" }] },
     { "id": "krulgar", "name": "Krulgar", "kind": "orc", "avatar": 12,
       "rules": [{ "type": "on", "object": "beenderbed" }] },

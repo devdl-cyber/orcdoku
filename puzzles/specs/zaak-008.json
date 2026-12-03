@@ -26,7 +26,7 @@
     { "type": "plankier", "room": "H", "w": 1, "h": 3 }
   ],
   "people": [
-    { "id": "quirijn", "name": "Quirijn", "kind": "victim", "avatar": 10 },
+    { "id": "quirijn", "name": "Quirijn", "kind": "victim", "race": "human", "avatar": 10 },
     { "id": "anneke",  "name": "Anneke",  "kind": "human",  "avatar": 4 },
     { "id": "jelle",   "name": "Jelle",   "kind": "human",  "avatar": 9 },
     { "id": "saskia",  "name": "Saskia",  "kind": "human",  "avatar": 15 },

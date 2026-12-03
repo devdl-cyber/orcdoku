@@ -28,7 +28,7 @@
     { "type": "kassei", "room": "W", "w": 1, "h": 3 }
   ],
   "people": [
-    { "id": "ottilie",  "name": "Ottilie",  "kind": "victim", "avatar": 11 },
+    { "id": "ottilie",  "name": "Ottilie",  "kind": "victim", "race": "human", "avatar": 11 },
     { "id": "elric",    "name": "Elric",    "kind": "human",  "avatar": 3 },
     { "id": "mirela",   "name": "Mirela",   "kind": "human",  "avatar": 16 },
     { "id": "tobias",   "name": "Tobias",   "kind": "human",  "avatar": 10 },

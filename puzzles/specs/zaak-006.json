@@ -28,7 +28,7 @@
     { "type": "vacht", "room": "W", "w": 2, "h": 1 }
   ],
   "people": [
-    { "id": "ingrith", "name": "Ingrith", "kind": "victim", "avatar": 22 },
+    { "id": "ingrith", "name": "Ingrith", "kind": "victim", "race": "human", "avatar": 22 },
     { "id": "arvid",   "name": "Arvid",   "kind": "human",  "avatar": 17 },
     { "id": "elske",   "name": "Elske",   "kind": "human",  "avatar": 4 },
     { "id": "mattis",  "name": "Mattis",  "kind": "human",  "avatar": 3 },

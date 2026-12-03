@@ -318,6 +318,13 @@ export const RUGS = {
 // "naast" = boven, onder, links, rechts - en ALLEEN binnen dezelfde kamer (nooit door een muur)
 const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
+// Ras van een persoon: orc of human. Ook het slachtoffer heeft een ras (veld "race", anders afgeleid
+// van het portret: kolommen 0-2 van avatars.webp zijn orcs, 3-5 humans) en telt mee in alle orc/human-regels.
+export function raceOf(p) {
+  if (p.kind !== "victim") return p.kind;
+  return p.race ?? (p.avatar != null && p.avatar % 6 < 3 ? "orc" : "human");
+}
+
 export function makeBoard(puzzle) {
   const n = puzzle.size;
   const obj = {};
@@ -390,14 +397,14 @@ function fullOk(rule, me, pos, puzzle, B) {
     case "colOffset":   return c - pos[rule.other][1] === rule.d;
     case "rowOffset":   return r - pos[rule.other][0] === rule.d;
     // soort in dezelfde kamer (zichzelf niet meegerekend)
-    case "withKind":    return puzzle.people.some(p => p.id !== me && p.kind === rule.kind && roomOf(p.id) === B.room(r, c));
-    case "notWithKind": return !puzzle.people.some(p => p.id !== me && p.kind === rule.kind && roomOf(p.id) === B.room(r, c));
+    case "withKind":    return puzzle.people.some(p => p.id !== me && raceOf(p) === rule.kind && roomOf(p.id) === B.room(r, c));
+    case "notWithKind": return !puzzle.people.some(p => p.id !== me && raceOf(p) === rule.kind && roomOf(p.id) === B.room(r, c));
     // "de enige orc in de kamer": geen ander van de eigen soort in de kamer
-    case "onlyKind":    { const k = puzzle.people.find(p => p.id === me).kind;
-                          return !puzzle.people.some(p => p.id !== me && p.kind === k && roomOf(p.id) === B.room(r, c)); }
+    case "onlyKind":    { const k = raceOf(puzzle.people.find(p => p.id === me));
+                          return !puzzle.people.some(p => p.id !== me && raceOf(p) === k && roomOf(p.id) === B.room(r, c)); }
     // de enige (orc/human, of zonder kind: de enige persoon) op zo'n voorwerp op het hele bord
     case "onlyOn":      return B.obj(r, c) === rule.object && !puzzle.people.some(p => p.id !== me &&
-                          (!rule.kind || p.kind === rule.kind) && B.obj(...pos[p.id]) === rule.object);
+                          (!rule.kind || raceOf(p) === rule.kind) && B.obj(...pos[p.id]) === rule.object);
     default:            throw new Error(`Onbekende regel: ${rule.type}`);
   }
 }
@@ -422,14 +429,14 @@ export function factOk(fact, pos, puzzle, B) {
   const inRoom = (room) => puzzle.people.filter(p => B.room(...pos[p.id]) === room);
   switch (fact.type) {
     case "roomEmpty":     return inRoom(fact.room).length === 0;
-    case "noKindInRoom":  return !inRoom(fact.room).some(p => p.kind === fact.kind);
+    case "noKindInRoom":  return !inRoom(fact.room).some(p => raceOf(p) === fact.kind);
     case "roomCount":     return inRoom(fact.room).length === fact.count;
     case "emptyRooms":    return Object.keys(puzzle.rooms).filter(id => inRoom(id).length === 0).length === fact.count;
     // "precies 1 orc stond op een plas" / "geen enkele human stond op een stoel"
-    case "kindOn":        return puzzle.people.filter(p => p.kind === fact.kind && B.obj(...pos[p.id]) === fact.object).length === fact.count;
+    case "kindOn":        return puzzle.people.filter(p => raceOf(p) === fact.kind && B.obj(...pos[p.id]) === fact.object).length === fact.count;
     // "geen enkele orc was in een kamer met een human"
     case "kindsApart":    return Object.keys(puzzle.rooms).every(id => {
-                            const ks = inRoom(id).map(p => p.kind); return !(ks.includes("orc") && ks.includes("human")); });
+                            const ks = inRoom(id).map(raceOf); return !(ks.includes("orc") && ks.includes("human")); });
     default:              throw new Error(`Onbekend feit: ${fact.type}`);
   }
 }
@@ -459,6 +466,7 @@ export function solve(puzzle, max = 2, opts = {}) {
   const maxSteps = opts.maxSteps ?? Infinity;
   const idx = Object.fromEntries(people.map((p, i) => [p.id, i]));
   const victim = people.findIndex(p => p.kind === "victim");
+  const race = people.map(raceOf);
   const ALL = (1 << n) - 1;
 
   // vakjes als getal: r * n + c
@@ -509,7 +517,7 @@ export function solve(puzzle, max = 2, opts = {}) {
   people.forEach((p, i) => (p.rules ?? []).forEach(rule => {
     if (rule.type === "onlyOn") onlyOnRules.push([i, rule.object, rule.kind ?? null]);
     if (rule.type === "notWithKind") noKindP[i].push(rule.kind);
-    if (rule.type === "onlyKind") noKindP[i].push(p.kind);
+    if (rule.type === "onlyKind") noKindP[i].push(race[i]);
   }));
   const kindIn = { orc: {}, human: {} };   // soort -> kamer -> aantal geplaatst
   const noKindIn = {};                     // "kamer|soort" -> aantal geplaatsten dat die soort weigert
@@ -532,7 +540,7 @@ export function solve(puzzle, max = 2, opts = {}) {
     for (const [j, ok] of pairs[i]) if (pos[j] >= 0 && !ok(x, pos[j])) return false;
     if (aloneIn[room]) return false;
     if (aloneP[i] && inRoom[room]) return false;
-    const kind = people[i].kind;
+    const kind = race[i];
     for (const f of earlyFacts) {
       if (f.room !== room) continue;
       if (f.type === "roomEmpty") return false;
@@ -555,7 +563,7 @@ export function solve(puzzle, max = 2, opts = {}) {
       for (const [j, o, k] of onlyOnRules) {
         if (j !== i || o !== obj) continue;                             // ik ben "de enige": nog niemand anders?
         for (let q = 0; q < P; q++)
-          if (q !== i && pos[q] >= 0 && objOfCell[pos[q]] === obj && (!k || people[q].kind === k)) return false;
+          if (q !== i && pos[q] >= 0 && objOfCell[pos[q]] === obj && (!k || race[q] === k)) return false;
       }
     }
     if (victim >= 0) {
@@ -572,7 +580,7 @@ export function solve(puzzle, max = 2, opts = {}) {
     inRoom[room] = (inRoom[room] ?? 0) + sign;
     if (i !== victim) suspectsIn[room] = (suspectsIn[room] ?? 0) + sign;
     if (aloneP[i]) aloneIn[room] = sign > 0;
-    const kind = people[i].kind;
+    const kind = race[i];
     if (kindIn[kind]) kindIn[kind][room] = (kindIn[kind][room] ?? 0) + sign;
     for (const k of noKindP[i]) noKindIn[`${room}|${k}`] = (noKindIn[`${room}|${k}`] ?? 0) + sign;
     if (objOfCell[x]) kindOnCnt[`${kind}|${objOfCell[x]}`] = (kindOnCnt[`${kind}|${objOfCell[x]}`] ?? 0) + sign;

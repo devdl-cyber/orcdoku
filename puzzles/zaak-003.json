@@ -59,7 +59,7 @@
     { "type": "rood", "r": 0, "c": 1, "w": 1, "h": 3 }
   ],
   "people": [
-    { "id": "valdemar", "name": "Valdemar", "kind": "victim", "avatar": 21,
+    { "id": "valdemar", "name": "Valdemar", "kind": "victim", "race": "human", "avatar": 21,
       "rules": [{ "type": "inRoom", "room": "F" }, { "type": "nextTo", "object": "feesttafel" }] },
     { "id": "isolde",   "name": "Isolde",   "kind": "human",  "avatar": 4,
       "rules": [{ "type": "inRoom", "room": "F" }, { "type": "notNextTo", "object": "feesttafel" }, { "type": "below", "other": "valdemar" }] },

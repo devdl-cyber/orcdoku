@@ -1,6 +1,6 @@
 // Orcdoku - aanwijzingen en feiten als gewone tekst, automatisch gemaakt uit de regels.
 // Zo zegt de tekst altijd precies wat de oplosser controleert.
-import { OBJECTS, RUGS } from "./solver.js";
+import { OBJECTS, RUGS, raceOf } from "./solver.js";
 
 const KIND = { orc: "orc", human: "human" };
 
@@ -74,13 +74,13 @@ function regelTekst(rule, person, puzzle) {
     case "alone":       return ["was", `${vet("alleen")} in een kamer`];
     case "notAlone":    return ["was", `${vet("niet alleen")} in een kamer`];
     // eigen soort: "was de enige orc in de kamer" / "was in een kamer met nog een orc"
-    case "withKind":    return ["was", rule.kind === person.kind
+    case "withKind":    return ["was", rule.kind === raceOf(person)
                           ? `in een kamer met ${vet("nog een " + KIND[rule.kind])}`
                           : `in een kamer ${vet("met een " + (KIND[rule.kind] ?? rule.kind))}`];
-    case "notWithKind": return ["was", rule.kind === person.kind
+    case "notWithKind": return ["was", rule.kind === raceOf(person)
                           ? `de ${vet("enige " + KIND[rule.kind])} in de kamer`
                           : `in een kamer ${vet("zonder " + (KIND[rule.kind] ?? rule.kind) + "s")}`];
-    case "onlyKind":    return ["was", `de ${vet("enige " + (KIND[person.kind] ?? person.kind))} in de kamer`];
+    case "onlyKind":    return ["was", `de ${vet("enige " + KIND[raceOf(person)])} in de kamer`];
     case "onlyOn":      return ["was", `de ${vet("enige" + (rule.kind ? " " + KIND[rule.kind] : "") + " op " + obj(rule.object))}`];
     // "ergens hoger/lager": niet per se de rij/kolom er direct naast
     case "above":       return [stond, `${vet("ergens hoger")} dan ${naam(rule.other)}`];
@@ -98,7 +98,7 @@ function regelTekst(rule, person, puzzle) {
 export function clueText(person, puzzle, { html = false } = {}) {
   const rules = person.rules ?? [];
   if (!rules.length) return opmaak(person.kind === "victim"
-    ? `Het slachtoffer. Lag ${vet("alleen")} met de ${vet("moordenaar")} in een kamer.`
+    ? `Het slachtoffer, een ${vet(raceOf(person))}. Lag ${vet("alleen")} met de ${vet("moordenaar")} in een kamer.`
     : "Geen aanwijzing.", html);
   const delen = rules.map(r => regelTekst(r, person, puzzle));
   // zelfde werkwoord als het vorige stukje? dan weglaten: "stond naast X en naast Y"

@@ -56,7 +56,7 @@
     {"type": "vacht", "r": 7, "c": 8, "w": 2, "h": 1}
   ],
   "people": [
-    { "id": "ingrith", "name": "Ingrith", "kind": "victim", "avatar": 22,
+    { "id": "ingrith", "name": "Ingrith", "kind": "victim", "race": "human", "avatar": 22,
       "rules": [] },
     { "id": "arvid", "name": "Arvid", "kind": "human", "avatar": 17,
       "rules": [{"type": "on", "object": "sneeuwbank"},{"type": "colOffset", "other": "vulgra", "d": -2}] },

@@ -24,7 +24,7 @@
     { "type": "zandgoud", "room": "T", "w": 1, "h": 2 }
   ],
   "people": [
-    { "id": "theodric", "name": "Theodric", "kind": "victim", "avatar": 5 },
+    { "id": "theodric", "name": "Theodric", "kind": "victim", "race": "human", "avatar": 5 },
     { "id": "amira",    "name": "Amira",    "kind": "human",  "avatar": 15 },
     { "id": "lucan",    "name": "Lucan",    "kind": "human",  "avatar": 9 },
     { "id": "selwyn",   "name": "Selwyn",   "kind": "human",  "avatar": 22 },

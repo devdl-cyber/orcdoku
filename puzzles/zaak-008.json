@@ -64,7 +64,7 @@
     {"type": "plankier", "r": 1, "c": 10, "w": 1, "h": 3}
   ],
   "people": [
-    { "id": "quirijn", "name": "Quirijn", "kind": "victim", "avatar": 10,
+    { "id": "quirijn", "name": "Quirijn", "kind": "victim", "race": "human", "avatar": 10,
       "rules": [] },
     { "id": "anneke", "name": "Anneke", "kind": "human", "avatar": 4,
       "rules": [{"type": "on", "object": "steiger"}] },

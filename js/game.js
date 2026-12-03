@@ -5,11 +5,13 @@
 //   linkermuis ingedrukt   -> gekozen persoon definitief plaatsen
 //   rechtsklik             -> ✗ aan/uit, of definitieve persoon weghalen
 //   touch: tik = kandidaat, lang drukken = definitief, ✗-modus: tik = ✗
-import { OBJECTS, RUGS, makeBoard, solve, findKiller } from "./solver.js";
+import { OBJECTS, RUGS, makeBoard, solve, findKiller, raceOf } from "./solver.js";
 import { clueText, factText } from "./clues.js";
 
 const $ = (id) => document.getElementById(id);
 const KIND_LABEL = { orc: "Orc", human: "Human", victim: "Slachtoffer" };
+// slachtoffer: ook het ras tonen (telt mee in de orc/human-aanwijzingen)
+const kindLabel = (p) => p.kind === "victim" ? `${KIND_LABEL.victim} · ${KIND_LABEL[raceOf(p)]}` : KIND_LABEL[p.kind];
 const HOLD_MS = 450;
 
 let puzzle, B, solution, state, selected = null, xMode = false;
@@ -399,7 +401,7 @@ function colorOf(p) {
 }
 
 function token(p, cls = "") {
-  const title = `${p.name} (${KIND_LABEL[p.kind]})`;
+  const title = `${p.name} (${kindLabel(p)})`;
   const pc = `--pc:${colorOf(p)}`;
   // kandidaten (mini) en personen zonder portret: enkel de letter
   if (p.avatar == null || cls.includes("mini"))
@@ -448,7 +450,7 @@ function render() {
     li.style.setProperty("--kind-color", colorOf(p));   // eigen kleur bovenaan de kaart
     li.innerHTML = `${token(p, "portrait")}
       <span class="person-name">${p.name}</span>
-      <span class="person-kind">${KIND_LABEL[p.kind]}</span>
+      <span class="person-kind">${kindLabel(p)}</span>
       <span class="person-clue">${clueText(p, puzzle, { html: true })}</span>`;
     li.tabIndex = 0;
     li.onclick = () => selectPerson(p.id);

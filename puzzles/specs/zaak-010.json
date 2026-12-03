@@ -37,7 +37,7 @@
     { "type": "rood", "r": 2, "c": 4, "w": 1, "h": 6 }
   ],
   "people": [
-    { "id": "anselm",  "name": "Anselm",  "kind": "victim", "avatar": 22 },
+    { "id": "anselm",  "name": "Anselm",  "kind": "victim", "race": "human", "avatar": 22 },
     { "id": "durgash", "name": "Durgash", "kind": "orc",    "avatar": 19 },
     { "id": "rosalie", "name": "Rosalie", "kind": "human",  "avatar": 4 },
     { "id": "mogra",   "name": "Mogra",   "kind": "orc",    "avatar": 6 },

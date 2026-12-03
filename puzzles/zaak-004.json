@@ -45,7 +45,7 @@
     {"type": "zandgoud", "r": 0, "c": 1, "w": 1, "h": 2}
   ],
   "people": [
-    { "id": "theodric", "name": "Theodric", "kind": "victim", "avatar": 5,
+    { "id": "theodric", "name": "Theodric", "kind": "victim", "race": "human", "avatar": 5,
       "rules": [] },
     { "id": "amira", "name": "Amira", "kind": "human", "avatar": 15,
       "rules": [{"type": "corner"},{"type": "nextToAny", "objects": ["palmboom", "sfinx"]}] },
