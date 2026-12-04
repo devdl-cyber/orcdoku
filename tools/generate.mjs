@@ -509,13 +509,22 @@ function attempt(seed) {
     ...puzzle.facts.map(f => ({ kind: "fact", item: f })),
     ...puzzle.people.flatMap(p => p.rules.map(r => ({ kind: "rule", person: p, item: r }))),
   ]).sort((a, b) => order(a) - order(b));
+  // Hoeveel verdachten kan de simulatie (gewone redeneringen) NIET plaatsen? Schrappen mag dat niet boven de
+  // grens van de moeilijkheid duwen (of, als het al te hoog was, niet erger maken) - anders gooide r8 achteraf
+  // bijna alle grote borden weg: de oplosser vond het uniek, maar een speler moest gokken.
+  const victimP = puzzle.people.find(p => p.kind === "victim");
+  const openCount = () => { const o = deductionOrder(puzzle, B); return puzzle.people.filter(p => p !== victimP && !o.includes(p.id)).length; };
+  let open = openCount();
   for (const it of items) {
     if (it.kind === "rule" && !isCross(it.item) && it.person.rules.filter(r => !isCross(r)).length <= 1
         && !(VICTIM_NO_CLUE && it.person.kind === "victim")) continue;
     const list = it.kind === "fact" ? puzzle.facts : it.person.rules;
     const i = list.indexOf(it.item);
     list.splice(i, 1);
-    if (solveLimited(puzzle, 2).length === 1 && starts() >= level.minStarts) continue;   // niet nodig: weg
+    if (solveLimited(puzzle, 2).length === 1 && starts() >= level.minStarts) {
+      const now = openCount();
+      if (now <= Math.max(level.unsolved, open)) { open = Math.min(open, Math.max(now, 0)); continue; }   // niet nodig: weg
+    }
     list.splice(i, 0, it.item);                                                  // wel nodig: terug
   }
 
@@ -528,14 +537,38 @@ function attempt(seed) {
   if (puzzle.people.some(p => p !== killer && p.kind !== "victim" && !p.rules.some(r => !isCross(r) && !isNeg(r)))) return why("r7");
   if (puzzle.people.some(deadOr)) return why("r10");
   // slachtoffer pas als (bijna) laatste te plaatsen?
-  const placeOrder = deductionOrder(puzzle, B);
+  let placeOrder = deductionOrder(puzzle, B);
   const victim = puzzle.people.find(p => p.kind === "victim");
-  const vIndex = placeOrder.indexOf(victim.id);   // -1 = pas te vinden met "het slachtoffer ligt nooit alleen"
   // te veel gokwerk? (het slachtoffer telt niet mee: dat vind je met "alleen met de moordenaar")
-  const unsolvedSuspects = puzzle.people.filter(p => p !== victim && !placeOrder.includes(p.id)).length;
-  if (unsolvedSuspects > level.unsolved) return why("r8");
+  const unsolved = () => puzzle.people.filter(p => p !== victim && !placeOrder.includes(p.id));
+  // Bijna goed? Repareren i.p.v. weggooien: een verdachte die de simulatie niet kan plaatsen krijgt een extra
+  // positieve aanwijzing (waar in de oplossing, dus de puzzel blijft uniek). Maximaal 3 keer. Grote borden
+  // (12x12, veel bomen) strandden vroeger bijna altijd hier (r8), ook als er maar 1 persoon te veel open bleef.
+  for (let k = 0; k < 3 && unsolved().length > level.unsolved; k++) {
+    const fixes = [];
+    for (const p of shuffle(unsolved())) {
+      if (p === killer || p.rules.length >= MAX_RULES) continue;
+      const before = cand(p);
+      for (const r of pools[p.id]) {
+        if (isCross(r) || isNeg(r) || p.rules.some(x => same(x, r))) continue;
+        p.rules.push(r); const after = cand(p); const dead = deadOr(p); p.rules.pop();
+        if (dead || after >= before) continue;
+        if (after === 1 && s >= level.maxStarts) continue;                    // niet te veel startpunten
+        fixes.push({ p, r, w: (POSITIVE.has(r.type) ? 3 : 1) * (THEMED.has(r.type) ? 1.5 : 1) });
+      }
+    }
+    if (!fixes.length) break;
+    let x = rand() * fixes.reduce((t, o) => t + o.w, 0);
+    const chosen = fixes.find(o => (x -= o.w) <= 0) ?? fixes[fixes.length - 1];
+    chosen.p.rules.push(chosen.r);
+    placeOrder = deductionOrder(puzzle, B);
+  }
+  if (unsolved().length > level.unsolved) return why("r8:" + unsolved().length);
+  const s2 = starts();
+  if (s2 < level.minStarts || s2 > level.maxStarts) return why("r5:" + s2);
+  const vIndex = placeOrder.indexOf(victim.id);   // -1 = pas te vinden met "het slachtoffer ligt nooit alleen"
   if (VICTIM_LATE && vIndex !== -1 && vIndex < n - 2) return why("r9");
-  return { puzzle, pos, killer, starts: s, order: placeOrder, vIndex };
+  return { puzzle, pos, killer, starts: s2, order: placeOrder, vIndex };
 }
 
 // ---------- uitvoeren ----------

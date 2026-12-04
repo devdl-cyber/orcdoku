@@ -1,0 +1,193 @@
+{
+  "id": "zaak-012",
+  "title": "Stilte in het Wilgenwoud",
+  "difficulty": "moeilijk",
+  "story": "Diep in het Wilgenwoud, waar de bomen zo dicht staan dat het middag lijkt als het ochtend is, zouden orcs en humans samen de grens van hun jachtgebied vastleggen. Boswachter Lennart kende elk pad en zou de grenspalen uitzetten. Bij het vallen van de avond vonden ze hem roerloos tussen de wilgen. Wie heeft hem vermoord?",
+  "size": 12,
+  "rooms": {
+    "B": {
+      "name": "Diepe Woud",
+      "floor": "bosgrond",
+      "article": "het"
+    },
+    "O": {
+      "name": "Open Plek",
+      "floor": "hooggras",
+      "prep": "op"
+    },
+    "H": {
+      "name": "Houthakkerskamp",
+      "floor": "steenaarde",
+      "article": "het"
+    },
+    "R": {
+      "name": "Berenhol",
+      "floor": "donkereaarde",
+      "article": "het"
+    },
+    "M": {
+      "name": "Mosheuvel",
+      "floor": "mos",
+      "prep": "op"
+    },
+    "K": {
+      "name": "Paddenstoelenkring",
+      "floor": "paarsgrind"
+    },
+    "V": {
+      "name": "Kiezelbeek",
+      "floor": "grind",
+      "prep": "bij"
+    },
+    "J": {
+      "name": "Jagershut",
+      "floor": "planken"
+    }
+  },
+  "objects": {
+    "treurwilg": {
+      "count": 20,
+      "rooms": [
+        "B",
+        "B",
+        "B",
+        "B",
+        "M",
+        "M",
+        "R",
+        "K",
+        "V"
+      ]
+    },
+    "boomstronk": {
+      "count": 6,
+      "rooms": [
+        "H",
+        "H",
+        "O",
+        "J",
+        "B"
+      ]
+    },
+    "mosbank": {
+      "count": 4,
+      "rooms": [
+        "O",
+        "J",
+        "M"
+      ]
+    },
+    "paddenstoelen": {
+      "count": 5,
+      "rooms": [
+        "K",
+        "K",
+        "B",
+        "M"
+      ]
+    },
+    "beer": {
+      "count": 3,
+      "rooms": [
+        "R",
+        "R",
+        "V"
+      ]
+    }
+  },
+  "people": [
+    {
+      "id": "lennart",
+      "name": "Lennart",
+      "kind": "victim",
+      "race": "human",
+      "avatar": 17
+    },
+    {
+      "id": "alwin",
+      "name": "Alwin",
+      "kind": "human",
+      "avatar": 4
+    },
+    {
+      "id": "borka",
+      "name": "Borka",
+      "kind": "orc",
+      "avatar": 1
+    },
+    {
+      "id": "coen",
+      "name": "Coen",
+      "kind": "human",
+      "avatar": 3
+    },
+    {
+      "id": "druk",
+      "name": "Druk",
+      "kind": "orc",
+      "avatar": 12
+    },
+    {
+      "id": "esmee",
+      "name": "Esmee",
+      "kind": "human",
+      "avatar": 11
+    },
+    {
+      "id": "fruga",
+      "name": "Fruga",
+      "kind": "orc",
+      "avatar": 7
+    },
+    {
+      "id": "gromsh",
+      "name": "Gromsh",
+      "kind": "orc",
+      "avatar": 14
+    },
+    {
+      "id": "hanneke",
+      "name": "Hanneke",
+      "kind": "human",
+      "avatar": 15
+    },
+    {
+      "id": "iskar",
+      "name": "Iskar",
+      "kind": "orc",
+      "avatar": 18
+    },
+    {
+      "id": "jasper",
+      "name": "Jasper",
+      "kind": "human",
+      "avatar": 23
+    },
+    {
+      "id": "kurga",
+      "name": "Kurga",
+      "kind": "orc",
+      "avatar": 19
+    }
+  ],
+  "rugs": [
+    {
+      "type": "mossteen",
+      "room": "B",
+      "w": 1,
+      "h": 3
+    },
+    {
+      "type": "kassei",
+      "room": "H",
+      "w": 3,
+      "h": 1
+    },
+    {
+      "type": "mossteen",
+      "room": "O",
+      "w": 2,
+      "h": 1
+    }
+  ]
+}

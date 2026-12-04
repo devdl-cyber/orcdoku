@@ -82,6 +82,12 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
 - Grote borden: de oplosser (MRV-backtracking, js/solver.js) is snel, het knelpunt is nu r8 (de kwaliteitseis).
   12x12 moeilijk: ±1 op 4 seeds lukt met `--tries 1500` (±5-15 min per seed). Draai 8-12 seeds **parallel**
   op de achtergrond (elk `--dry` naar een eigen bestand) en kies. Zet de seed-runs niet in de voorgrond.
+- **Veel van één soort** (20 bomen) maakt "naast een boom" bijna nutteloos: de simulatie krijgt dan geen vat
+  (r8:9 t/m r8:11 = zoveel verdachten open). Compenseer met **meer kamers** (7-8), **paden/tapijten** (tellen
+  niet als voorwerpsoort) en de bomen **geconcentreerd** in een paar kamers. Zo lukte zaak 12 (12x12, 5 soorten).
+- Generator (dec 2026): het inkorten schrapt alleen aanwijzingen als de puzzel oplosbaar blijft zonder gokken,
+  en een bijna-geslaagde poging krijgt tot 3 extra ware aanwijzingen i.p.v. r8. `--why` toont `r8:N` (N open).
+  Draai hooguit **4 seeds tegelijk** (`xargs -P 4`): 10 tegelijk liep op een tekort aan geheugen.
 - Let op: sinds de nieuwe oplosser (dec 2026) geeft een oude seed een andere puzzel dan vroeger.
   Opgeslagen zaken veranderen niet; alleen opnieuw genereren met dezelfde seed wel.
 - Daarna: id in `puzzles/index.json`, `node tools/check.mjs`, screenshot (stap 9 hieronder).
