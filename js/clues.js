@@ -1,14 +1,35 @@
 // Orcdoku - aanwijzingen en feiten als gewone tekst, automatisch gemaakt uit de regels.
 // Zo zegt de tekst altijd precies wat de oplosser controleert.
-import { OBJECTS, RUGS, raceOf } from "./solver.js";
+import { RUGS, raceOf, objectsOf, themeOf, kindsOf } from "./solver.js";
 
-const KIND = { orc: "orc", human: "human" };
+// namen van de twee groepen: orc/human, of die van het thema (bv. man/vrouw, meervoud mannen/vrouwen)
+let P = null;   // de zaak waarvoor nu tekst gemaakt wordt
+const soortNaam = (k) => themeOf(P)?.groepen?.[k]?.label ?? k;
+const soortMeervoud = (k) => themeOf(P)?.groepen?.[k]?.meervoud ?? soortNaam(k) + "s";
 
 // voorwerpen zonder "een" ervoor (meervoud of stofnaam)
 const ZONDER_EEN = new Set(["mosrotsen", "riet", "paddenstoelen", "sledehonden",
   "boeien", "sleutels", "borstels", "teugels", "slalompalen",
-  "waterlelie", "zandkeien", "perkament", "ijspunten", "ijspegels", "klimgerei", "brandhout", "moerasgras"]);
-const metLidwoord = (t) => (ZONDER_EEN.has(t) ? "" : "een ") + (OBJECTS[t]?.name ?? t);
+  "waterlelie", "zandkeien", "perkament", "ijspunten", "ijspegels", "klimgerei", "brandhout", "moerasgras",
+  "kluisjes", "boeken", "examen",
+  "handdoeken", "spastenen", "pablo"]);
+const metLidwoord = (t) => (ZONDER_EEN.has(t) ? "" : "een ") + (objectsOf(P)[t]?.name ?? t);
+
+// Houding op een voorwerp: op een stoel/bank ZAT je, op een bed LAG je, elders STOND je.
+// Een voorwerp mag "houding" ("zit"/"lig") en "voorzetsel" (bv. "aan": zat aan een bureau) hebben
+// (zie assets/school/thema.json); anders afgeleid uit de naam.
+const LIG = /bed$|hangmat/;
+const ZIT = /stoel|bank|troon|kruk|zetel|sofa|poef|divan|zitkussen|zitsteen|stronk|holestam|strobaal|arrenslee|kameel/;
+function houding(t) {
+  const o = objectsOf(P)[t];
+  return o?.houding ?? (LIG.test(t) ? "lig" : ZIT.test(t) ? "zit" : null);
+}
+const voorzetsel = (t) => objectsOf(P)[t]?.voorzetsel ?? "op";
+// werkwoord voor "op X": het slachtoffer ligt altijd
+function opWerkwoord(t, person) {
+  if (person?.kind === "victim") return "lag";
+  return { zit: "zat", lig: "lag" }[houding(t)] ?? "stond";
+}
 
 // "in de Smidse", "in het Orckamp", "op het Drilplein":
 // een kamer mag in de zaak "article" (standaard "de") en "prep" (standaard "in") hebben.
@@ -57,8 +78,8 @@ function regelTekst(rule, person, puzzle) {
   switch (rule.type) {
     case "inRoom":      return ["was", vet(kamer(rule.room))];
     case "notInRoom":   return ["was", `${vet("niet")} ${kamer(rule.room)}`];
-    case "on":          return [stond, `${vet("op")} ${obj(rule.object)}`];
-    case "notOn":       return [stond, `${vet("niet op")} ${obj(rule.object)}`];
+    case "on":          return [opWerkwoord(rule.object, person), `${vet(voorzetsel(rule.object))} ${obj(rule.object)}`];
+    case "notOn":       return [opWerkwoord(rule.object, person), `${vet("niet " + voorzetsel(rule.object))} ${obj(rule.object)}`];
     case "onRug":       return [stond, `${vet("op")} ${rule.rug ? `een ${RUGS[rule.rug]?.name ?? rule.rug}` : `een tapijt of pad`}`];
     case "notOnRug":    return [stond, `${vet("niet op")} ${rule.rug ? `een ${RUGS[rule.rug]?.name ?? rule.rug}` : `een tapijt of pad`}`];
     case "nextTo":      return [stond, `${vet("naast")} ${obj(rule.object)}`];
@@ -75,13 +96,13 @@ function regelTekst(rule, person, puzzle) {
     case "notAlone":    return ["was", `${vet("niet alleen")} in een kamer`];
     // eigen soort: "was de enige orc in de kamer" / "was in een kamer met nog een orc"
     case "withKind":    return ["was", rule.kind === raceOf(person)
-                          ? `in een kamer met ${vet("nog een " + KIND[rule.kind])}`
-                          : `in een kamer ${vet("met een " + (KIND[rule.kind] ?? rule.kind))}`];
+                          ? `in een kamer met ${vet("nog een " + soortNaam(rule.kind))}`
+                          : `in een kamer ${vet("met een " + soortNaam(rule.kind))}`];
     case "notWithKind": return ["was", rule.kind === raceOf(person)
-                          ? `de ${vet("enige " + KIND[rule.kind])} in de kamer`
-                          : `in een kamer ${vet("zonder " + (KIND[rule.kind] ?? rule.kind) + "s")}`];
-    case "onlyKind":    return ["was", `de ${vet("enige " + KIND[raceOf(person)])} in de kamer`];
-    case "onlyOn":      return ["was", `de ${vet("enige" + (rule.kind ? " " + KIND[rule.kind] : "") + " op " + obj(rule.object))}`];
+                          ? `de ${vet("enige " + soortNaam(rule.kind))} in de kamer`
+                          : `in een kamer ${vet("zonder " + soortMeervoud(rule.kind))}`];
+    case "onlyKind":    return ["was", `de ${vet("enige " + soortNaam(raceOf(person)))} in de kamer`];
+    case "onlyOn":      return ["was", `de ${vet("enige" + (rule.kind ? " " + soortNaam(rule.kind) : "") + " " + voorzetsel(rule.object) + " " + obj(rule.object))}`];
     // "ergens hoger/lager": niet per se de rij/kolom er direct naast
     case "above":       return [stond, `${vet("ergens hoger")} dan ${naam(rule.other)}`];
     case "below":       return [stond, `${vet("ergens lager")} dan ${naam(rule.other)}`];
@@ -96,9 +117,10 @@ function regelTekst(rule, person, puzzle) {
 
 // html = true: sleutelwoorden vet voor de browser
 export function clueText(person, puzzle, { html = false } = {}) {
+  P = puzzle;
   const rules = person.rules ?? [];
   if (!rules.length) return opmaak(person.kind === "victim"
-    ? `Het slachtoffer, een ${vet(raceOf(person))}. Lag ${vet("alleen")} met de ${vet("moordenaar")} in een kamer.`
+    ? `Het slachtoffer, een ${vet(soortNaam(raceOf(person)))}. Lag ${vet("alleen")} met de ${vet("moordenaar")} in een kamer.`
     : "Geen aanwijzing.", html);
   const delen = rules.map(r => regelTekst(r, person, puzzle));
   // zelfde werkwoord als het vorige stukje? dan weglaten: "stond naast X en naast Y"
@@ -107,20 +129,24 @@ export function clueText(person, puzzle, { html = false } = {}) {
 }
 
 export function factText(fact, puzzle, { html = false } = {}) {
+  P = puzzle;
   const kamer = fact.room ? kamerZin(puzzle, fact.room) : "";
   let t;
   switch (fact.type) {
     case "roomEmpty":    t = `Er was ${vet("niemand")} ${kamer}.`; break;
-    case "noKindInRoom": t = `Er was ${vet("geen enkele " + (KIND[fact.kind] ?? fact.kind))} ${kamer}.`; break;
+    case "noKindInRoom": t = `Er was ${vet("geen enkele " + soortNaam(fact.kind))} ${kamer}.`; break;
     case "roomCount":    t = `${hoofdletter(kamer)} ${vet(fact.count === 1 ? "was precies 1 persoon" : `waren precies ${fact.count} personen`)}.`; break;
     case "kindOn": {
-      const soort = KIND[fact.kind] ?? fact.kind;
-      t = fact.count === 0 ? `${vet("Geen enkele " + soort)} stond op ${metLidwoord(fact.object)}.`
-        : fact.count === 1 ? `${vet("Precies 1 " + soort)} stond op ${metLidwoord(fact.object)}.`
-        : `${vet(`Precies ${fact.count} ${soort}s`)} stonden op ${metLidwoord(fact.object)}.`;
+      const soort = soortNaam(fact.kind);
+      const ww = opWerkwoord(fact.object), vz = voorzetsel(fact.object);
+      const mv = { stond: "stonden", zat: "zaten", lag: "lagen" }[ww];
+      t = fact.count === 0 ? `${vet("Geen enkele " + soort)} ${ww} ${vz} ${metLidwoord(fact.object)}.`
+        : fact.count === 1 ? `${vet("Precies 1 " + soort)} ${ww} ${vz} ${metLidwoord(fact.object)}.`
+        : `${vet(`Precies ${fact.count} ${soortMeervoud(fact.kind)}`)} ${mv} ${vz} ${metLidwoord(fact.object)}.`;
       break;
     }
-    case "kindsApart":   t = `${vet("Geen enkele orc")} was in een kamer met een ${vet("human")}.`; break;
+    case "kindsApart": { const [a, b] = kindsOf(puzzle);
+                         t = `${vet("Geen enkele " + soortNaam(a))} was in een kamer met een ${vet(soortNaam(b))}.`; break; }
     case "emptyRooms":   t = `Er ${fact.count === 1 ? "was" : "waren"} ${vet(`precies ${fact.count} lege ${fact.count === 1 ? "kamer" : "kamers"}`)}.`; break;
     default:             t = `(onbekend feit: ${fact.type})`;
   }

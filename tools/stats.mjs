@@ -5,12 +5,14 @@
 // (regels met een andere persoon, zoals "below", tellen hier niet mee).
 // 1 = meteen te plaatsen (startpunt), hoog = pas via redeneren.
 import { readFileSync } from "node:fs";
-import { solve, makeBoard, findKiller, OBJECTS, candidateCount } from "../js/solver.js";
+import { solve, makeBoard, findKiller, candidateCount, loadTheme, objectsOf } from "../js/solver.js";
 import { clueText, factText } from "../js/clues.js";
 
 const file = process.argv[2];
 if (!file) { console.log("Gebruik: node tools/stats.mjs puzzles/zaak-XXX.json"); process.exit(1); }
 const p = JSON.parse(readFileSync(file, "utf8"));
+await loadTheme(p);
+const OBJECTS = objectsOf(p);
 const B = makeBoard(p);
 
 const sols = solve(p, 3);

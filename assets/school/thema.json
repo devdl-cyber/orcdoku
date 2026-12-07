@@ -1,0 +1,394 @@
+{
+  "thema": "school",
+  "omschrijving": "Schoolthema: leerkrachten in plaats van orcs en humans. De twee groepen zijn man en vrouw.",
+  "groepen": {
+    "man": {
+      "label": "man",
+      "meervoud": "mannen",
+      "vervangt": "orc"
+    },
+    "vrouw": {
+      "label": "vrouw",
+      "meervoud": "vrouwen",
+      "vervangt": "human"
+    },
+    "leerling": {
+      "label": "leerling",
+      "meervoud": "leerlingen"
+    }
+  },
+  "vloeren": [
+    "lichtblauw",
+    "mintgroen",
+    "creme",
+    "roze",
+    "zalm",
+    "geel",
+    "vanille",
+    "lila",
+    "zand",
+    "ijsblauw",
+    "lichtgroen",
+    "lavendel",
+    "perzik",
+    "pistache",
+    "hemelsblauw",
+    "botergeel",
+    "abrikoos",
+    "grijsblauw",
+    "sering",
+    "mais",
+    "salie",
+    "blos",
+    "taupe",
+    "babyblauw"
+  ],
+  "voorwerpen": {
+    "duobank": {
+      "name": "duobank",
+      "icon": "🪑",
+      "walkable": true,
+      "houding": "zit"
+    },
+    "schoolbank": {
+      "name": "schoolbank",
+      "icon": "🪑",
+      "walkable": true,
+      "houding": "zit"
+    },
+    "bureau": {
+      "name": "bureau",
+      "icon": "🗄️",
+      "walkable": true,
+      "houding": "zit",
+      "voorzetsel": "aan"
+    },
+    "digibord": {
+      "name": "digibord",
+      "icon": "🖥️",
+      "walkable": false
+    },
+    "boekenkast": {
+      "name": "boekenkast",
+      "icon": "📚",
+      "walkable": false
+    },
+    "wereldbol": {
+      "name": "wereldbol",
+      "icon": "🌍",
+      "walkable": false
+    },
+    "boeken": {
+      "name": "boeken",
+      "icon": "📕",
+      "walkable": false
+    },
+    "rugzak": {
+      "name": "rugzak",
+      "icon": "🎒",
+      "walkable": false
+    },
+    "laptop": {
+      "name": "laptop",
+      "icon": "💻",
+      "walkable": false
+    },
+    "tablet": {
+      "name": "tablet",
+      "icon": "📱",
+      "walkable": false
+    },
+    "muis": {
+      "name": "muis",
+      "icon": "🖱️",
+      "walkable": false
+    },
+    "beamer": {
+      "name": "beamer",
+      "icon": "📽️",
+      "walkable": false
+    },
+    "koptelefoon": {
+      "name": "koptelefoon",
+      "icon": "🎧",
+      "walkable": false
+    },
+    "laptopkar": {
+      "name": "laptopkar",
+      "icon": "🛒",
+      "walkable": false
+    },
+    "etui": {
+      "name": "etui",
+      "icon": "✏️",
+      "walkable": false
+    },
+    "liniaal": {
+      "name": "liniaal",
+      "icon": "📏",
+      "walkable": false
+    },
+    "schaar": {
+      "name": "schaar",
+      "icon": "✂️",
+      "walkable": false
+    },
+    "rekenmachine": {
+      "name": "rekenmachine",
+      "icon": "🧮",
+      "walkable": false
+    },
+    "schrift": {
+      "name": "schrift",
+      "icon": "📓",
+      "walkable": false
+    },
+    "koffiebeker": {
+      "name": "koffiebeker",
+      "icon": "☕",
+      "walkable": false
+    },
+    "kluisjes": {
+      "name": "kluisjes",
+      "icon": "🗄️",
+      "walkable": false
+    },
+    "examen": {
+      "name": "examens",
+      "icon": "📝",
+      "walkable": false
+    },
+    "kappersstoel": {
+      "name": "kappersstoel",
+      "icon": "💺",
+      "walkable": true,
+      "houding": "zit"
+    },
+    "fohn": {
+      "name": "föhn",
+      "icon": "💨",
+      "walkable": false
+    },
+    "kappersschaar": {
+      "name": "kappersschaar",
+      "icon": "✂️",
+      "walkable": false
+    },
+    "kam": {
+      "name": "kam",
+      "icon": "🪮",
+      "walkable": false
+    },
+    "kapperspaal": {
+      "name": "kapperspaal",
+      "icon": "💈",
+      "walkable": false
+    },
+    "kaptafel": {
+      "name": "kaptafel",
+      "icon": "🪞",
+      "walkable": false
+    },
+    "handdoeken": {
+      "name": "handdoeken",
+      "icon": "🧺",
+      "walkable": false
+    },
+    "pompfles": {
+      "name": "pompfles",
+      "icon": "🧴",
+      "walkable": false
+    },
+    "spastenen": {
+      "name": "spastenen",
+      "icon": "🪨",
+      "walkable": false
+    },
+    "massagetafel": {
+      "name": "massagetafel",
+      "icon": "🛏️",
+      "walkable": true,
+      "houding": "lig"
+    },
+    "microfoon": {
+      "name": "microfoon",
+      "icon": "🎤",
+      "walkable": false
+    },
+    "hoofdtelefoon": {
+      "name": "hoofdtelefoon",
+      "icon": "🎧",
+      "walkable": false
+    },
+    "voerbak": {
+      "name": "voerbak",
+      "icon": "🥣",
+      "walkable": false
+    },
+    "reismand": {
+      "name": "reismand",
+      "icon": "🧳",
+      "walkable": false
+    },
+    "spuit": {
+      "name": "spuit",
+      "icon": "💉",
+      "walkable": false
+    },
+    "stethoscoop": {
+      "name": "stethoscoop",
+      "icon": "🩺",
+      "walkable": false
+    },
+    "alpaca": {
+      "name": "alpaca",
+      "icon": "🦙",
+      "walkable": false
+    },
+    "bruinealpaca": {
+      "name": "bruine alpaca",
+      "icon": "🦙",
+      "walkable": false
+    },
+    "pablo": {
+      "name": "Pablo",
+      "icon": "🦙",
+      "walkable": false
+    }
+  },
+  "leerlingenblad": {
+    "bestand": "leerlingen.png",
+    "kolommen": 6,
+    "rijen": 4,
+    "aantal": 20,
+    "los": "portraits/leerling-01.png t/m leerling-20.png",
+    "groep": "leerling"
+  },
+  "portretblad": {
+    "bestand": "avatars.png",
+    "kolommen": 6,
+    "rijen": 4
+  },
+  "portretten": [
+    {
+      "avatar": 0,
+      "bestand": "portraits/leerkracht-01.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 1,
+      "bestand": "portraits/leerkracht-02.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 2,
+      "bestand": "portraits/leerkracht-03.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 3,
+      "bestand": "portraits/leerkracht-04.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 4,
+      "bestand": "portraits/leerkracht-05.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 5,
+      "bestand": "portraits/leerkracht-06.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 6,
+      "bestand": "portraits/leerkracht-07.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 7,
+      "bestand": "portraits/leerkracht-08.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 8,
+      "bestand": "portraits/leerkracht-09.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 9,
+      "bestand": "portraits/leerkracht-10.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 10,
+      "bestand": "portraits/leerkracht-11.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 11,
+      "bestand": "portraits/leerkracht-12.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 12,
+      "bestand": "portraits/leerkracht-13.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 13,
+      "bestand": "portraits/leerkracht-14.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 14,
+      "bestand": "portraits/leerkracht-15.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 15,
+      "bestand": "portraits/leerkracht-16.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 16,
+      "bestand": "portraits/leerkracht-17.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 17,
+      "bestand": "portraits/leerkracht-18.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 18,
+      "bestand": "portraits/leerkracht-19.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 19,
+      "bestand": "portraits/leerkracht-20.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 20,
+      "bestand": "portraits/leerkracht-21.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 21,
+      "bestand": "portraits/leerkracht-22.png",
+      "groep": "man"
+    },
+    {
+      "avatar": 22,
+      "bestand": "portraits/leerkracht-23.png",
+      "groep": "vrouw"
+    },
+    {
+      "avatar": 23,
+      "bestand": "portraits/leerkracht-24.png",
+      "groep": "vrouw"
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 // Controleert of puzzels precies één oplossing hebben.
 // Gebruik:  node tools/check.mjs                 (alle puzzels)
 //           node tools/check.mjs puzzles/zaak-001.json
+//           node tools/check.mjs puzzles/school/*.json   (losse thema's worden niet vanzelf meegenomen)
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { solve, findKiller, RUGS, OBJECTS } from "../js/solver.js";
+import { solve, findKiller, RUGS, loadTheme, objectsOf } from "../js/solver.js";
 
 const files = process.argv.length > 2
   ? process.argv.slice(2)
@@ -12,6 +13,8 @@ const files = process.argv.length > 2
 let bad = 0;
 for (const f of files) {
   const puzzle = JSON.parse(readFileSync(f, "utf8"));
+  await loadTheme(puzzle);
+  const OBJECTS = objectsOf(puzzle);
 
   // beginletters A, B, C, ... zonder gaten (verdachten), het slachtoffer krijgt de laatste letter:
   // zo zie je meteen wie nog niet op het bord staat (en het toetsenbord kiest op beginletter)

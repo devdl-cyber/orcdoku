@@ -415,6 +415,24 @@ export const RUGS = {
   tuinpad:      { name: "tuinpad",    path: true },
 };
 
+// Losse thema's (bv. "school"): een zaak met "theme": "<id>" gebruikt assets/<id>/thema.json voor zijn
+// voorwerpen (assets/<id>/objects), vloeren, portretten (assets/<id>/avatars.png) en de twee groepen
+// (bv. man/vrouw i.p.v. orc/human). Eerst laden met `await loadTheme(puzzle)` (browser én Node).
+export const THEMES = {};
+export async function loadTheme(puzzle) {
+  const id = puzzle?.theme;
+  if (!id || THEMES[id]) return THEMES[id] ?? null;
+  const url = new URL(`../assets/${id}/thema.json`, import.meta.url);
+  THEMES[id] = typeof window !== "undefined"
+    ? await fetch(url).then(r => r.json())
+    : JSON.parse((await import("node:fs")).readFileSync(url, "utf8"));
+  return THEMES[id];
+}
+export const themeOf = (puzzle) => (puzzle?.theme ? THEMES[puzzle.theme] : null) ?? null;
+export const objectsOf = (puzzle) => themeOf(puzzle)?.voorwerpen ?? OBJECTS;
+// de twee groepen van een zaak: ["orc", "human"] of die van het thema (bv. ["man", "vrouw"])
+export const kindsOf = (puzzle) => Object.keys(themeOf(puzzle)?.groepen ?? { orc: 1, human: 1 });
+
 // "naast" = boven, onder, links, rechts - en ALLEEN binnen dezelfde kamer (nooit door een muur)
 const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
@@ -428,6 +446,7 @@ export function raceOf(p) {
 export function makeBoard(puzzle) {
   const n = puzzle.size;
   const obj = {};
+  const OBJ = objectsOf(puzzle);
   for (const o of puzzle.objects) obj[`${o.r},${o.c}`] = o.type;
   const rug = {};
   for (const g of puzzle.rugs ?? [])
@@ -440,7 +459,7 @@ export function makeBoard(puzzle) {
     rug: (r, c) => rug[`${r},${c}`] ?? null,
     walkable: (r, c) => {
       const t = obj[`${r},${c}`];
-      return !t || OBJECTS[t].walkable;
+      return !t || OBJ[t].walkable;
     },
     // buren voor "naast": op het bord én in dezelfde kamer
     neighbours(r, c) {
@@ -535,13 +554,18 @@ export function factOk(fact, pos, puzzle, B) {
     // "precies 1 orc stond op een plas" / "geen enkele human stond op een stoel"
     case "kindOn":        return puzzle.people.filter(p => raceOf(p) === fact.kind && B.obj(...pos[p.id]) === fact.object).length === fact.count;
     // "geen enkele orc was in een kamer met een human"
-    case "kindsApart":    return Object.keys(puzzle.rooms).every(id => {
-                            const ks = inRoom(id).map(raceOf); return !(ks.includes("orc") && ks.includes("human")); });
+    case "kindsApart":    return Object.keys(puzzle.rooms).every(id => new Set(inRoom(id).map(raceOf)).size <= 1);
     default:              throw new Error(`Onbekend feit: ${fact.type}`);
   }
 }
 
+// Dief-variant (zaak.thief = { room }): geen slachtoffer; de dief is de ENIGE persoon in die kamer
+// (bv. "wie stal de examens?" - de dief was als enige in het Archief).
 export function findKiller(puzzle, pos, B = makeBoard(puzzle)) {
+  if (puzzle.thief) {
+    const inside = puzzle.people.filter(p => B.room(...pos[p.id]) === puzzle.thief.room);
+    return inside.length === 1 ? inside[0] : null;
+  }
   const victim = puzzle.people.find(p => p.kind === "victim");
   const vRoom = B.room(...pos[victim.id]);
   const withVictim = puzzle.people.filter(p => p !== victim && B.room(...pos[p.id]) === vRoom);
@@ -606,6 +630,7 @@ export function solve(puzzle, max = 2, opts = {}) {
     pairs[j].push([i, (mine, other) => t(other, mine)]);
   }));
   const aloneP = people.map(p => (p.rules ?? []).some(r => r.type === "alone"));
+  const thiefRoom = puzzle.thief?.room ?? null;
   const earlyFacts = facts.filter(f => f.type === "roomEmpty" || f.type === "noKindInRoom" || f.type === "roomCount");
   // orc/human-regels vroeg toepassen (anders pas op het einde: traag)
   const objOfCell = [];
@@ -619,7 +644,7 @@ export function solve(puzzle, max = 2, opts = {}) {
     if (rule.type === "notWithKind") noKindP[i].push(rule.kind);
     if (rule.type === "onlyKind") noKindP[i].push(race[i]);
   }));
-  const kindIn = { orc: {}, human: {} };   // soort -> kamer -> aantal geplaatst
+  const kindIn = Object.fromEntries(kindsOf(puzzle).map(k => [k, {}]));   // soort -> kamer -> aantal geplaatst
   const noKindIn = {};                     // "kamer|soort" -> aantal geplaatsten dat die soort weigert
   const kindOnCnt = {};                    // "soort|voorwerp" -> aantal geplaatst
 
@@ -639,6 +664,7 @@ export function solve(puzzle, max = 2, opts = {}) {
     const room = roomOfCell[x];
     for (const [j, ok] of pairs[i]) if (pos[j] >= 0 && !ok(x, pos[j])) return false;
     if (aloneIn[room]) return false;
+    if (room === thiefRoom && inRoom[room]) return false;          // dief-kamer: maar één persoon
     if (aloneP[i] && inRoom[room]) return false;
     const kind = race[i];
     for (const f of earlyFacts) {
@@ -647,8 +673,8 @@ export function solve(puzzle, max = 2, opts = {}) {
       if (f.type === "noKindInRoom" && kind === f.kind) return false;
       if (f.type === "roomCount" && (inRoom[room] ?? 0) >= f.count) return false;
     }
-    if (kind === "orc" || kind === "human") {
-      if (apart && kindIn[kind === "orc" ? "human" : "orc"][room]) return false;
+    if (kindIn[kind]) {
+      if (apart) for (const k in kindIn) if (k !== kind && kindIn[k][room]) return false;
       if (noKindIn[`${room}|${kind}`]) return false;
     }
     for (const k of noKindP[i]) if (kindIn[k]?.[room]) return false;

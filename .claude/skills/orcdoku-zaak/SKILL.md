@@ -94,6 +94,23 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
 - Wil de gebruiker iets bijsturen ("die aanwijzing is te makkelijk"), pas dan het gegenereerde zaakbestand met
   de hand aan volgens de werkwijze hieronder, of genereer opnieuw met een andere seed.
 
+## Losse thema's (bv. "school")
+Staan **los** van de gewone zaken (wens van de gebruiker): eigen map `puzzles/<thema>/` met eigen `index.json`
+en recepten in `puzzles/<thema>/specs/`, spelen via `http://localhost:8080/?thema=school`.
+- Recept/zaak krijgt `"theme": "school"`. Dan komt alles uit `assets/school/thema.json`: `voorwerpen`
+  (naam/icon/walkable, afbeelding `assets/school/objects/`), `vloeren` (in `assets/school/floors/`; gewone
+  vloeren zoals `gras` mogen ook), `groepen` (man/vrouw i.p.v. orc/human: `kind` van de verdachten,
+  `race` van het slachtoffer) en `portretten` (avatar 0-23 op `assets/school/avatars.png` + groep).
+- Generator schrijft naar `puzzles/school/<id>.json`. Controle: `node tools/check.mjs puzzles/school/<id>.json`
+  (zonder pad controleert check.mjs alleen de gewone `puzzles/zaak-*`).
+- School: alleen duobank, schoolbank en bureau zijn betreedbaar. Duobank/schoolbank lijken op elkaar: max één ervan.
+- **Dief-variant** (promopuzzel "Wie heeft Pablo ontvoerd?", `puzzles/school/specs/promo-001.json`): `"thief": { "room": "A", "label": "ontvoerder" }`
+  i.p.v. een slachtoffer. De dief = de ENIGE persoon in die kamer (oplosser dwingt precies 1 af). De generator geeft
+  nooit "X was in het Archief", geen "naast X" voor voorwerpen die alleen in die kamer staan (Pablo) en geen feiten over die kamer, en wil de dief (bijna) als laatste te vinden.
+  `"kindClues": false` = geen soort-aanwijzingen (alle personen `"kind": "leerling"`), `"avatarSheet": "leerlingen.png"`
+  = leerlingenportretten (20 stuks, `assets/school/portraits/leerling-XX.png`; snijden: `tools/slice-leerlingen.ps1`).
+  `examen` (icoon "examens") lijkt op `schrift`: niet samen gebruiken.
+
 ## Werkwijze (met de hand, of om een gegenereerde zaak bij te sturen)
 1. **Thema en grootte** afspreken (bv. woestijn, 7x7, 7 personen = 1 slachtoffer + 6 verdachten).
    Volgende vrije nummer: kijk in `puzzles/index.json`.
@@ -201,7 +218,7 @@ portret, kolommen 0-2 = orc). Het **telt mee** in alle orc/human-aanwijzingen ("
 ook een human slachtoffer op een bank uit) en het spel toont "Slachtoffer · Human". Zie `raceOf` in `js/solver.js`.
 Sleutelwoorden worden automatisch **vet** in het spel (clueText/factText met `{ html: true }`).
 
-Het slachtoffer "lag" i.p.v. "stond". Nieuwe regelsoort nodig? Dan in `js/solver.js` (unaryOk of fullOk),
+Het slachtoffer "lag" i.p.v. "stond". Op zitplaatsen "zat", op bedden "lag" (afgeleid uit de naam in `js/clues.js`: ZIT/LIG; in een thema expliciet met "houding": "zit"|"lig" en eventueel "voorzetsel": "aan" - "zat aan een bureau"). Nieuwe zitplaats met een naam zonder stoel/bank/troon/kruk/...? Voeg hem toe aan ZIT. Nieuwe regelsoort nodig? Dan in `js/solver.js` (unaryOk of fullOk),
 in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
 
 ### Feiten (facts)

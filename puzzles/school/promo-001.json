@@ -1,0 +1,68 @@
+{
+  "id": "promo-001",
+  "theme": "school",
+  "thief": {"room":"W","label":"ontvoerder"},
+  "avatarSheet": "leerlingen.png",
+  "title": "Wie heeft Pablo ontvoerd?",
+  "difficulty": "kinderen",
+  "story": "Pablo, de alpaca van onze school, staat elke dag op de weide. Maar vanochtend was hij verdwenen: Pablo is ontvoerd! Op het moment van de ontvoering waren zes leerlingen in de school, en de ontvoerder was als enige bij Pablo op de weide. Plaats iedereen op de juiste plek en ontmasker de ontvoerder.",
+  "size": 6,
+  "generated": { "seed": 2700308544, "spec": "puzzles/school/specs/promo-001.json" },
+  "rooms": {
+    "K": {"name": "Klaslokaal", "floor": "hemelsblauw", "article": "het"},
+    "S": {"name": "STEM", "floor": "lavendel", "article": "het lokaal"},
+    "G": {"name": "Serre", "floor": "botergeel"},
+    "H": {"name": "Kapsalon", "floor": "roze", "article": "het"},
+    "V": {"name": "Verzorging", "floor": "mintgroen", "article": "het lokaal"},
+    "W": {"name": "Weide", "floor": "gras", "prep": "op"}
+  },
+  "layout": [
+    "KKKSSS",
+    "KKKSSS",
+    "KKGGSS",
+    "HHGGVV",
+    "HHWWVV",
+    "HHWWWW"
+  ],
+  "objects": [
+    {"type": "pablo", "r": 5, "c": 4},
+    {"type": "schoolbank", "r": 2, "c": 4},
+    {"type": "schoolbank", "r": 0, "c": 2},
+    {"type": "schoolbank", "r": 1, "c": 5},
+    {"type": "schoolbank", "r": 2, "c": 0},
+    {"type": "schoolbank", "r": 1, "c": 2},
+    {"type": "kappersstoel", "r": 5, "c": 1},
+    {"type": "kappersstoel", "r": 4, "c": 0},
+    {"type": "kappersstoel", "r": 4, "c": 1},
+    {"type": "kaptafel", "r": 3, "c": 0},
+    {"type": "massagetafel", "r": 3, "c": 5},
+    {"type": "massagetafel", "r": 3, "c": 4},
+    {"type": "boekenkast", "r": 3, "c": 3},
+    {"type": "boekenkast", "r": 0, "c": 1},
+    {"type": "rekenmachine", "r": 1, "c": 4},
+    {"type": "rekenmachine", "r": 0, "c": 5},
+    {"type": "voerbak", "r": 2, "c": 2},
+    {"type": "voerbak", "r": 5, "c": 5},
+    {"type": "voerbak", "r": 4, "c": 5}
+  ],
+  "rugs": [
+
+  ],
+  "people": [
+    { "id": "amina", "name": "Amina", "kind": "leerling", "avatar": 10,
+      "rules": [{"type": "inRoom", "room": "S"}] },
+    { "id": "bas", "name": "Bas", "kind": "leerling", "avatar": 1,
+      "rules": [{"type": "col", "col": 4},{"type": "row", "row": 0}] },
+    { "id": "chloe", "name": "Chloe", "kind": "leerling", "avatar": 2,
+      "rules": [{"type": "inRoom", "room": "H"},{"type": "corner"}] },
+    { "id": "daan", "name": "Daan", "kind": "leerling", "avatar": 9,
+      "rules": [{"type": "onlyOn", "object": "massagetafel"},{"type": "nextTo", "object": "voerbak"}] },
+    { "id": "eline", "name": "Eline", "kind": "leerling", "avatar": 8,
+      "rules": [{"type": "onlyOn", "object": "schoolbank"},{"type": "col", "col": 0}] },
+    { "id": "finn", "name": "Finn", "kind": "leerling", "avatar": 19,
+      "rules": [{"type": "corner"}] }
+  ],
+  "facts": [
+
+  ]
+}

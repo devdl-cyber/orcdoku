@@ -15,7 +15,7 @@
 //   5. inkorten:    alles wat niet nodig is voor een unieke oplossing wordt geschrapt (= moeilijker)
 //   6. controle:    ontwerpregels + moeilijkheid; lukt het niet, dan opnieuw met een andere start
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { solve, makeBoard, findKiller, raceOf, OBJECTS, RUGS, unaryOk, ruleOk, factOk, candidateCount } from "../js/solver.js";
+import { solve, makeBoard, findKiller, raceOf, RUGS, unaryOk, ruleOk, factOk, candidateCount, loadTheme, objectsOf, kindsOf } from "../js/solver.js";
 import { clueText, factText } from "../js/clues.js";
 
 // ---------- instellingen ----------
@@ -30,6 +30,16 @@ if (!specFile) {
 const spec = JSON.parse(readFileSync(specFile, "utf8"));
 const startSeed = Number(opt("seed", spec.seed ?? Math.floor(Math.random() * 1e9)));
 const TRIES = Number(opt("tries", 300));
+// los thema (spec.theme, bv. "school"): eigen voorwerpen, vloeren en groepen (man/vrouw i.p.v. orc/human)
+const THEME = spec.theme ?? null;
+await loadTheme(spec);
+const OBJECTS = objectsOf(spec);
+// spec.kindClues = false: geen aanwijzingen over soorten (bv. alleen "leerling": geen man/vrouw-hints)
+const KINDS = spec.kindClues === false ? [] : kindsOf(spec);
+// dief-variant (spec.thief = { room }): geen slachtoffer, de dief is de enige in die kamer
+const THIEF = spec.thief?.room ?? null;
+const ASSETS = THEME ? `assets/${THEME}` : "assets";
+const OUTDIR = THEME ? `puzzles/${THEME}` : "puzzles";
 
 // moeilijkheid -> toegelaten aantal "startpunten" (personen met maar 1 mogelijke plek uit eigen aanwijzing)
 // maxCross = hoeveel "ergens hoger/lager/links/rechts/zelfde kamer"-regels er in totaal mogen zijn
@@ -37,12 +47,14 @@ const TRIES = Number(opt("tries", 300));
 // unsolved = hoeveel personen de spelersimulatie hoogstens NIET met gewone redeneringen mag vinden
 // (de rest moet logisch te plaatsen zijn; anders wordt het gokken, en dat is niet leuk)
 const LEVELS = {
+  // voor jonge kinderen (schoolpromo): veel startpunten, alleen positieve aanwijzingen, niets vergelijkends
+  kinderen:  { minStarts: 3, maxStarts: 4, factBias: 0, crossBias: 0, maxCross: 0, maxNeg: 0, unsolved: 0 },
   makkelijk: { minStarts: 2, maxStarts: 4, factBias: 0.2, crossBias: 0.1, maxCross: 1, maxNeg: 1, unsolved: 1 },
   gemiddeld: { minStarts: 1, maxStarts: 2, factBias: 0.35, crossBias: 0.3, maxCross: 3, maxNeg: 2, unsolved: 2 },
   moeilijk:  { minStarts: 0, maxStarts: 1, factBias: 0.45, crossBias: 0.45, maxCross: 5, maxNeg: 3, unsolved: 3 },
 };
 const level = LEVELS[spec.difficulty ?? "gemiddeld"];
-if (!level) fail(`onbekende moeilijkheid "${spec.difficulty}" (makkelijk, gemiddeld, moeilijk)`);
+if (!level) fail(`onbekende moeilijkheid "${spec.difficulty}" (kinderen, makkelijk, gemiddeld, moeilijk)`);
 const MAX_RULES = spec.maxRulesPerPerson ?? 3;
 
 function fail(msg) { console.error(`FOUT: ${msg}`); process.exit(1); }
@@ -51,16 +63,18 @@ function fail(msg) { console.error(`FOUT: ${msg}`); process.exit(1); }
 (function validate() {
   const n = spec.size;
   if (spec.people?.length !== n) fail(`aantal personen (${spec.people?.length}) moet gelijk zijn aan size (${n})`);
-  if (spec.people.filter(p => p.kind === "victim").length !== 1) fail("precies één persoon met kind \"victim\"");
+  if (THIEF) { if (!spec.rooms[THIEF]) fail(`thief.room "${THIEF}" staat niet in rooms`);
+    if (spec.people.some(p => p.kind === "victim")) fail("dief-variant: geen slachtoffer (kind \"victim\")"); }
+  else if (spec.people.filter(p => p.kind === "victim").length !== 1) fail("precies één persoon met kind \"victim\"");
   const letters = spec.people.map(p => p.name[0].toUpperCase());
   const dubbel = letters.filter((l, i) => letters.indexOf(l) !== i);
   if (dubbel.length) fail(`zelfde beginletter: ${[...new Set(dubbel)].join(", ")}`);
   const types = Object.keys(spec.objects ?? {});
   if (types.length > 8) fail(`${types.length} soorten voorwerpen (max 8)`);
   for (const t of types) if (!OBJECTS[t]) fail(`onbekend voorwerp "${t}"`);
-  for (const t of types) if (!existsSync(`assets/objects/${t}.png`)) fail(`geen afbeelding voor "${t}"`);
+  for (const t of types) if (!existsSync(`${ASSETS}/objects/${t}.png`)) fail(`geen afbeelding voor "${t}"`);
   for (const [id, room] of Object.entries(spec.rooms)) {
-    if (room.floor && !existsSync(`assets/floors/${room.floor}.png`)) fail(`kamer ${id}: vloer "${room.floor}" bestaat niet`);
+    if (room.floor && !existsSync(`${ASSETS}/floors/${room.floor}.png`) && !existsSync(`assets/floors/${room.floor}.png`)) fail(`kamer ${id}: vloer "${room.floor}" bestaat niet`);
   }
   for (const g of spec.rugs ?? []) if (!RUGS[g.type]) fail(`onbekend tapijt "${g.type}"`);
   if (spec.layout) {
@@ -196,7 +210,7 @@ function rulePool(puzzle, B, pos, p) {
   const types2 = shuffle(types);
   for (const t of near) { const other = types2.find(u => u !== t); if (other) pool.push({ type: "nextToAny", objects: [t, other].sort() }); }
   if (unaryOk({ type: "corner" }, r, c, B)) pool.push({ type: "corner" });
-  for (const kind of ["orc", "human"]) {
+  for (const kind of KINDS) {
     const has = puzzle.people.some(q => q.id !== p.id && q.race === kind && B.room(...pos[q.id]) === room);
     if (kind === p.race && !has) pool.push({ type: "onlyKind" });         // "de enige orc in de kamer"
     else pool.push({ type: has ? "withKind" : "notWithKind", kind });
@@ -206,7 +220,7 @@ function rulePool(puzzle, B, pos, p) {
   if (op && p.kind !== "victim") {
     const others = puzzle.people.filter(q => q.id !== p.id && B.obj(...pos[q.id]) === op);
     if (!others.length) pool.push({ type: "onlyOn", object: op });
-    else if (!others.some(q => q.race === p.race)) pool.push({ type: "onlyOn", object: op, kind: p.race });
+    else if (KINDS.includes(p.race) && !others.some(q => q.race === p.race)) pool.push({ type: "onlyOn", object: op, kind: p.race });
   }
   for (const q of puzzle.people) {
     if (q.id === p.id) continue;
@@ -218,30 +232,37 @@ function rulePool(puzzle, B, pos, p) {
     if (Math.abs(c - qc) <= 2) pool.push({ type: "colOffset", other: q.id, d: c - qc });
     if (Math.abs(r - qr) <= 2) pool.push({ type: "rowOffset", other: q.id, d: r - qr });
   }
-  return pool;
+  // dief-variant: "X was in het Archief" verraadt meteen de dief - nooit als aanwijzing
+  // ...en ook niet "naast/op X" als X enkel in die kamer staat (bv. "naast Pablo" = in het Archief)
+  if (!THIEF) return pool;
+  const only = new Set(puzzle.objects.map(o => o.type).filter(t =>
+    puzzle.objects.every(o => o.type !== t || B.room(o.r, o.c) === THIEF)));
+  const tells = (r) => (r.type === "inRoom" && r.room === THIEF) || only.has(r.object) || (r.objects ?? []).some(t => only.has(t));
+  return pool.filter(r => !tells(r));
 }
 
 function factPool(puzzle, B, pos) {
   const pool = [];
   for (const room of Object.keys(puzzle.rooms)) {
+    if (room === THIEF) continue;   // over de dief-kamer is al alles gezegd: daar was precies 1 persoon
     const inside = puzzle.people.filter(p => B.room(...pos[p.id]) === room);
     if (inside.length === 0) pool.push({ type: "roomEmpty", room });
     else pool.push({ type: "roomCount", room, count: inside.length });
-    for (const kind of ["orc", "human"]) if (inside.length && !inside.some(p => p.race === kind)) pool.push({ type: "noKindInRoom", room, kind });
+    for (const kind of KINDS) if (inside.length && !inside.some(p => p.race === kind)) pool.push({ type: "noKindInRoom", room, kind });
   }
   const empty = Object.keys(puzzle.rooms).filter(room => !puzzle.people.some(p => B.room(...pos[p.id]) === room)).length;
   pool.push({ type: "emptyRooms", count: empty });
   // orcs en humans op zitplaatsen/plassen: "precies 1 orc stond op een plas", "geen enkele human ..."
   const walk = [...new Set(puzzle.objects.map(o => o.type))].filter(t => OBJECTS[t].walkable);
-  for (const t of walk) for (const kind of ["orc", "human"]) {
+  for (const t of walk) for (const kind of KINDS) {
     const count = puzzle.people.filter(p => p.race === kind && B.obj(...pos[p.id]) === t).length;
     pool.push({ type: "kindOn", kind, object: t, count });
   }
   const mixed = Object.keys(puzzle.rooms).some(room => {
     const ks = puzzle.people.filter(p => B.room(...pos[p.id]) === room).map(p => p.race);
-    return ks.includes("orc") && ks.includes("human");
+    return new Set(ks).size > 1;
   });
-  if (!mixed) pool.push({ type: "kindsApart" });
+  if (!mixed && KINDS.length >= 2) pool.push({ type: "kindsApart" });
   return pool;
 }
 
@@ -283,8 +304,8 @@ function deductionOrder(puzzle, B) {
     for (const p of free()) if (cands[p.id].length === 1) { placed[p.id] = cands[p.id][0]; order.push(p.id); }
     const usedR = new Set(Object.values(placed).map(x => x[0])), usedC = new Set(Object.values(placed).map(x => x[1]));
     for (const p of free()) cands[p.id] = cands[p.id].filter(([r, c]) => !usedR.has(r) && !usedC.has(c));
-    // feiten
-    for (const f of puzzle.facts ?? []) {
+    // feiten (dief-variant: "precies 1 persoon in de dief-kamer" mag de speler ook gebruiken)
+    for (const f of [...(puzzle.facts ?? []), ...(THIEF ? [{ type: "roomCount", room: THIEF, count: 1 }] : [])]) {
       const inRoom = (id) => cands[id].filter(([r, c]) => B.room(r, c) === f.room);
       const placedIn = people.filter(p => placed[p.id] && B.room(...placed[p.id]) === f.room).length;
       for (const p of free()) {
@@ -326,7 +347,7 @@ function deductionOrder(puzzle, B) {
       for (const q of placedP) {
         const same = roomOfP(q) === room;
         if (same && (puzzle.facts ?? []).some(f => f.type === "kindsApart") &&
-            ((p.race === "orc" && q.race === "human") || (p.race === "human" && q.race === "orc"))) return false;
+            p.race !== q.race) return false;
         for (const rule of q.rules ?? []) {
           if (same && rule.type === "onlyKind" && p.race === q.race) return false;
           if (same && rule.type === "notWithKind" && p.race === rule.kind) return false;
@@ -379,7 +400,7 @@ function attempt(seed) {
   rand = rng(seed);
   const n = spec.size;
   const puzzle = {
-    id: spec.id, title: spec.title, difficulty: spec.difficulty ?? "gemiddeld", story: spec.story, size: n,
+    id: spec.id, ...(THEME ? { theme: THEME } : {}), ...(THIEF ? { thief: spec.thief } : {}), ...(spec.avatarSheet ? { avatarSheet: spec.avatarSheet } : {}), title: spec.title, difficulty: spec.difficulty ?? "gemiddeld", story: spec.story, size: n,
     rooms: spec.rooms,
     layout: spec.layout ?? makeLayout(n, Object.keys(spec.rooms)),
     objects: [], rugs: [],
@@ -461,7 +482,7 @@ function attempt(seed) {
     // te veel kruisregels of "niet ..."-regels? dan die opties weglaten
     // Regels die naar het slachtoffer verwijzen tellen niet mee voor de limiet als het slachtoffer zelf
     // geen aanwijzing heeft: alleen zo kan het slachtoffer vastgelegd worden ("ergens lager dan Theodric").
-    const victimId = puzzle.people.find(p => p.kind === "victim").id;
+    const victimId = puzzle.people.find(p => p.kind === "victim")?.id;
     const capped = (r) => isCross(r) && !THEMED.has(r.type) && !(VICTIM_NO_CLUE && r.other === victimId);
     const crossNow = puzzle.people.reduce((s, p) => s + p.rules.filter(capped).length, 0);
     const negNow = puzzle.people.reduce((s, p) => s + p.rules.filter(isNeg).length, 0);
@@ -538,7 +559,9 @@ function attempt(seed) {
   if (puzzle.people.some(deadOr)) return why("r10");
   // slachtoffer pas als (bijna) laatste te plaatsen?
   let placeOrder = deductionOrder(puzzle, B);
+  // dief-variant: geen slachtoffer; de dief moet dan (bijna) als laatste te vinden zijn
   const victim = puzzle.people.find(p => p.kind === "victim");
+  const lateP = victim ?? killer;
   // te veel gokwerk? (het slachtoffer telt niet mee: dat vind je met "alleen met de moordenaar")
   const unsolved = () => puzzle.people.filter(p => p !== victim && !placeOrder.includes(p.id));
   // Bijna goed? Repareren i.p.v. weggooien: een verdachte die de simulatie niet kan plaatsen krijgt een extra
@@ -566,7 +589,7 @@ function attempt(seed) {
   if (unsolved().length > level.unsolved) return why("r8:" + unsolved().length);
   const s2 = starts();
   if (s2 < level.minStarts || s2 > level.maxStarts) return why("r5:" + s2);
-  const vIndex = placeOrder.indexOf(victim.id);   // -1 = pas te vinden met "het slachtoffer ligt nooit alleen"
+  const vIndex = placeOrder.indexOf(lateP.id);   // -1 = pas te vinden met "het slachtoffer ligt nooit alleen"
   if (VICTIM_LATE && vIndex !== -1 && vIndex < n - 2) return why("r9");
   return { puzzle, pos, killer, starts: s2, order: placeOrder, vIndex };
 }
@@ -590,7 +613,10 @@ function format(p) {
   const people = p.people.map(x => `    { "id": ${JSON.stringify(x.id)}, "name": ${JSON.stringify(x.name)}, "kind": ${JSON.stringify(x.kind)}, ${x.kind === "victim" ? `"race": ${JSON.stringify(x.race)}, ` : ""}"avatar": ${x.avatar},\n      "rules": ${line(x.rules)} }`);
   return `{
   "id": ${JSON.stringify(p.id)},
-  "title": ${JSON.stringify(p.title)},
+${p.theme ? `  "theme": ${JSON.stringify(p.theme)},
+` : ""}${p.thief ? `  "thief": ${JSON.stringify(p.thief)},
+` : ""}${p.avatarSheet ? `  "avatarSheet": ${JSON.stringify(p.avatarSheet)},
+` : ""}  "title": ${JSON.stringify(p.title)},
   "difficulty": ${JSON.stringify(p.difficulty)},
   "story": ${JSON.stringify(p.story)},
   "size": ${p.size},
@@ -624,7 +650,7 @@ console.log("\nAanwijzingen:");
 for (const p of puzzle.people) console.log(`  ${String(candidateCount(p, puzzle, B)).padStart(3)} kand. | ${clueText(p, puzzle)}`);
 for (const f of puzzle.facts) console.log(`  feit: ${factText(f, puzzle)}`);
 console.log(`\nStartpunten: ${starts}   Voorwerpen: ${puzzle.objects.length} (${new Set(puzzle.objects.map(o => o.type)).size} soorten)   Feiten: ${puzzle.facts.length}`);
-console.log(`Slachtoffer: ${vIndex === -1 ? "pas te vinden via 'het slachtoffer ligt nooit alleen'" : `als nr ${vIndex + 1} van ${puzzle.size} te plaatsen`}` +
+console.log(`${THIEF ? "Dief" : "Slachtoffer"}: ${vIndex === -1 ? "pas te vinden via 'het slachtoffer ligt nooit alleen'" : `als nr ${vIndex + 1} van ${puzzle.size} te plaatsen`}` +
   `   (simulatie plaatst ${order.length} van ${puzzle.size} met gewone redeneringen)`);
 if (flag("spoil")) {
   console.log(`Moordenaar: ${killer.name}`);
@@ -632,9 +658,9 @@ if (flag("spoil")) {
 }
 if (flag("dry")) console.log("\n(--dry: niets weggeschreven)");
 else {
-  const out = `puzzles/${puzzle.id}.json`;
+  const out = `${OUTDIR}/${puzzle.id}.json`;
   writeFileSync(out, format(puzzle));
   console.log(`\nGeschreven: ${out}`);
-  const list = JSON.parse(readFileSync("puzzles/index.json", "utf8"));
-  if (!list.includes(puzzle.id)) console.log(`Let op: voeg "${puzzle.id}" nog toe aan puzzles/index.json om hem in het menu te zien.`);
+  const list = JSON.parse(existsSync(`${OUTDIR}/index.json`) ? readFileSync(`${OUTDIR}/index.json`, "utf8") : "[]");
+  if (!list.includes(puzzle.id)) console.log(`Let op: voeg "${puzzle.id}" nog toe aan ${OUTDIR}/index.json om hem in het menu te zien.`);
 }

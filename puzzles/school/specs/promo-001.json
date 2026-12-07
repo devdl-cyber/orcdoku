@@ -1,0 +1,153 @@
+{
+  "id": "promo-001",
+  "theme": "school",
+  "thief": {
+    "room": "W",
+    "label": "ontvoerder"
+  },
+  "avatarSheet": "leerlingen.png",
+  "kindClues": false,
+  "title": "Wie heeft Pablo ontvoerd?",
+  "difficulty": "kinderen",
+  "story": "Pablo, de alpaca van onze school, staat elke dag op de weide. Maar vanochtend was hij verdwenen: Pablo is ontvoerd! Op het moment van de ontvoering waren zes leerlingen in de school, en de ontvoerder was als enige bij Pablo op de weide. Plaats iedereen op de juiste plek en ontmasker de ontvoerder.",
+  "size": 6,
+  "rooms": {
+    "K": {
+      "name": "Klaslokaal",
+      "floor": "hemelsblauw",
+      "article": "het"
+    },
+    "S": {
+      "name": "STEM",
+      "floor": "lavendel",
+      "article": "het lokaal"
+    },
+    "G": {
+      "name": "Serre",
+      "floor": "botergeel"
+    },
+    "H": {
+      "name": "Kapsalon",
+      "floor": "roze",
+      "article": "het"
+    },
+    "V": {
+      "name": "Verzorging",
+      "floor": "mintgroen",
+      "article": "het lokaal"
+    },
+    "W": {
+      "name": "Weide",
+      "floor": "gras",
+      "prep": "op"
+    }
+  },
+  "layout": [
+    "KKKSSS",
+    "KKKSSS",
+    "KKGGSS",
+    "HHGGVV",
+    "HHWWVV",
+    "HHWWWW"
+  ],
+  "objects": {
+    "pablo": {
+      "count": 1,
+      "rooms": [
+        "W"
+      ]
+    },
+    "schoolbank": {
+      "count": 5,
+      "rooms": [
+        "K",
+        "K",
+        "K",
+        "S",
+        "S"
+      ]
+    },
+    "kappersstoel": {
+      "count": 3,
+      "rooms": [
+        "H"
+      ]
+    },
+    "kaptafel": {
+      "count": 1,
+      "rooms": [
+        "H"
+      ]
+    },
+    "massagetafel": {
+      "count": 2,
+      "rooms": [
+        "V"
+      ]
+    },
+    "boekenkast": {
+      "count": 2,
+      "rooms": [
+        "K",
+        "G",
+        "S"
+      ]
+    },
+    "rekenmachine": {
+      "count": 2,
+      "rooms": [
+        "S",
+        "S",
+        "K"
+      ]
+    },
+    "voerbak": {
+      "count": 3,
+      "rooms": [
+        "W",
+        "V",
+        "G"
+      ]
+    }
+  },
+  "rugs": [],
+  "people": [
+    {
+      "id": "amina",
+      "name": "Amina",
+      "kind": "leerling",
+      "avatar": 10
+    },
+    {
+      "id": "bas",
+      "name": "Bas",
+      "kind": "leerling",
+      "avatar": 1
+    },
+    {
+      "id": "chloe",
+      "name": "Chloe",
+      "kind": "leerling",
+      "avatar": 2
+    },
+    {
+      "id": "daan",
+      "name": "Daan",
+      "kind": "leerling",
+      "avatar": 9
+    },
+    {
+      "id": "eline",
+      "name": "Eline",
+      "kind": "leerling",
+      "avatar": 8
+    },
+    {
+      "id": "finn",
+      "name": "Finn",
+      "kind": "leerling",
+      "avatar": 19
+    }
+  ],
+  "maxRulesPerPerson": 2
+}

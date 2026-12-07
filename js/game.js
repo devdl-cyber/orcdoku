@@ -5,13 +5,24 @@
 //   linkermuis ingedrukt   -> gekozen persoon definitief plaatsen
 //   rechtsklik             -> ✗ aan/uit, of definitieve persoon weghalen
 //   touch: tik = kandidaat, lang drukken = definitief, ✗-modus: tik = ✗
-import { OBJECTS, RUGS, makeBoard, solve, findKiller, raceOf } from "./solver.js";
+import { RUGS, makeBoard, solve, findKiller, raceOf, loadTheme, objectsOf, themeOf } from "./solver.js";
 import { clueText, factText } from "./clues.js";
 
 const $ = (id) => document.getElementById(id);
 const KIND_LABEL = { orc: "Orc", human: "Human", victim: "Slachtoffer" };
+// soortnaam op de kaart: Orc/Human, of die van een los thema (bv. Man/Vrouw)
+const soortLabel = (k) => { const l = themeOf(puzzle)?.groepen?.[k]?.label; return l ? l[0].toUpperCase() + l.slice(1) : KIND_LABEL[k] ?? k; };
 // slachtoffer: ook het ras tonen (telt mee in de orc/human-aanwijzingen)
-const kindLabel = (p) => p.kind === "victim" ? `${KIND_LABEL.victim} · ${KIND_LABEL[raceOf(p)]}` : KIND_LABEL[p.kind];
+const kindLabel = (p) => p.kind === "victim" ? `${KIND_LABEL.victim} · ${soortLabel(raceOf(p))}` : soortLabel(p.kind);
+
+// Los thema (zaak.theme, bv. "school"): zaken in puzzles/<thema>/, afbeeldingen in assets/<thema>/.
+// Vloeren uit de gewone set (bv. gras) mogen ook: thema.json somt in "vloeren" op welke van het thema zijn.
+let OBJECTS = objectsOf(null);
+const themeDir = () => puzzle?.theme ? `assets/${puzzle.theme}` : "assets";
+// Test: ?vloer=zacht -> zachtere vloeren uit assets/floors-zacht (vervangtabel vervang.json; niet vermeld = oude vloer)
+let ZACHT = null;
+const floorPath = (floor) => (themeOf(puzzle)?.vloeren ?? []).includes(floor) ? `${themeDir()}/floors/${floor}.png`
+  : ZACHT?.[floor] ? `assets/floors-zacht/${ZACHT[floor]}.png` : `assets/floors/${floor}.png`;
 const HOLD_MS = 450;
 
 let puzzle, B, solution, state, selected = null, xMode = false;
@@ -38,11 +49,19 @@ function load() {
 
 // ---------- opstarten ----------
 async function start() {
-  const list = await fetch("puzzles/index.json").then(r => r.json());
-  let wanted = new URLSearchParams(location.search).get("zaak");
+  // ?thema=school -> de losse zaken van dat thema (eigen lijst puzzles/school/index.json)
+  const params = new URLSearchParams(location.search);
+  const thema = params.get("thema")?.replace(/[^a-z0-9-]/g, "") || null;
+  const dir = thema ? `puzzles/${thema}/` : "puzzles/";
+  const list = await fetch(`${dir}index.json`).then(r => r.json());
+  let wanted = params.get("zaak");
   if (!list.includes(wanted)) wanted = list[0];
-  puzzle = await fetch(`puzzles/${wanted}.json`).then(r => r.json());
-  buildCaseMenu(list, wanted);
+  puzzle = await fetch(`${dir}${wanted}.json`).then(r => r.json());
+  await loadTheme(puzzle);
+  OBJECTS = objectsOf(puzzle);
+  if (params.get("vloer") === "zacht")
+    ZACHT = await fetch("assets/floors-zacht/vervang.json").then(r => r.json()).then(j => j.vervang).catch(() => null);
+  buildCaseMenu(list, wanted, dir, thema);
   B = makeBoard(puzzle);
 
   const sols = solve(puzzle, 2);
@@ -95,13 +114,14 @@ function undo() {
 }
 
 // ---------- zaak kiezen ----------
-async function buildCaseMenu(list, current) {
+async function buildCaseMenu(list, current, dir, thema) {
   const sel = $("case-select");
   const cases = await Promise.all(list.map(id =>
-    fetch(`puzzles/${id}.json`).then(r => r.json()).catch(() => ({ id, title: id }))));
+    fetch(`${dir}${id}.json`).then(r => r.json()).catch(() => ({ id, title: id }))));
   sel.innerHTML = cases.map((c, i) =>
     `<option value="${list[i]}"${list[i] === current ? " selected" : ""}>${i + 1}. ${c.title}${c.difficulty ? ` (${c.difficulty}, ${c.size}×${c.size})` : ""}</option>`).join("");
-  sel.onchange = () => { location.search = `?zaak=${encodeURIComponent(sel.value)}`; };
+  // andere instellingen in de adresbalk (thema, vloer=zacht) blijven behouden
+  sel.onchange = () => { const q = new URLSearchParams(location.search); q.set("zaak", sel.value); location.search = `?${q}`; };
 }
 
 // ---------- bord opbouwen ----------
@@ -148,7 +168,7 @@ function paintCell(cell, r, c) {
   const rug = rugAt(r, c);
   if (!B.walkable(r, c)) layers.push("linear-gradient(var(--block-shade), var(--block-shade))");
   if (floor && !rug) layers.push("linear-gradient(var(--floor-wash), var(--floor-wash))");
-  if (floor && !rug) layers.push(fullUrl(`assets/floors/${floor}.png`));
+  if (floor && !rug) layers.push(fullUrl(floorPath(floor)));
   if (rug) cell.style.backgroundColor = "transparent";
   if (!layers.length) return;
   cell.style.backgroundImage = layers.join(", ");
@@ -172,7 +192,7 @@ function addRugs(board) {
     // onderlaag: de vloer van de kamer (per vakje één tegel), met hetzelfde lichte waas als de rest van de kamer
     const floor = puzzle.rooms[B.room(g.r, g.c)].floor;
     if (floor) {
-      el.style.backgroundImage = `linear-gradient(var(--floor-wash), var(--floor-wash)), ${fullUrl(`assets/floors/${floor}.png`)}`;
+      el.style.backgroundImage = `linear-gradient(var(--floor-wash), var(--floor-wash)), ${fullUrl(floorPath(floor))}`;
       el.style.backgroundSize = `100% 100%, ${100 / g.w}% ${100 / g.h}%`;
       el.style.backgroundRepeat = "no-repeat, repeat";
     }
@@ -287,10 +307,10 @@ function attachPointer(cell, r, c) {
 document.addEventListener("pointerup", () => setTimeout(endPress));
 document.addEventListener("pointercancel", endPress);
 
-// Voorwerp als losse afbeelding: assets/objects/<naam>.png
+// Voorwerp als losse afbeelding: assets/objects/<naam>.png (los thema: assets/<thema>/objects/)
 function objIcon(t) {
   const o = OBJECTS[t];
-  return `<img class="obj img" src="assets/objects/${t}.png" alt="${o.name}" title="${o.name}" draggable="false">`;
+  return `<img class="obj img" src="${themeDir()}/objects/${t}.png" alt="${o.name}" title="${o.name}" draggable="false">`;
 }
 
 function buildLegend() {
@@ -414,7 +434,7 @@ function token(p, cls = "") {
   const x = (p.avatar % SHEET_COLS) / (SHEET_COLS - 1) * 100;
   const y = Math.floor(p.avatar / SHEET_COLS) / (SHEET_ROWS - 1) * 100;
   return `<span class="token avatar kind-${p.kind} ${cls}" title="${title}" role="img" aria-label="${p.name}"
-    style="background-position:${x}% ${y}%;${pc}"><span class="badge">${p.name[0]}</span></span>`;
+    style="background-position:${x}% ${y}%;${puzzle.theme ? `background-image:url('${themeDir()}/${puzzle.avatarSheet ?? "avatars.png"}');` : ""}${pc}"><span class="badge">${p.name[0]}</span></span>`;
 }
 
 function render() {
@@ -488,8 +508,9 @@ function checkWin() {
   state.solved = true; save(); render();
   const killer = findKiller(puzzle, solution);
   const victim = puzzle.people.find(p => p.kind === "victim");
-  $("win-text").textContent =
-    `${killer.name} was als enige alleen met ${victim.name} in de ${puzzle.rooms[B.room(...solution[victim.id])].name.toLowerCase()}. ${killer.name} is de moordenaar!`;
+  $("win-text").textContent = puzzle.thief
+    ? `${killer.name} was als enige in ${puzzle.rooms[puzzle.thief.room].article ?? "de"} ${puzzle.rooms[puzzle.thief.room].name}. ${killer.name} is de ${puzzle.thief.label ?? "dief"}!`
+    : `${killer.name} was als enige alleen met ${victim.name} in de ${puzzle.rooms[B.room(...solution[victim.id])].name.toLowerCase()}. ${killer.name} is de moordenaar!`;
   $("dlg-win").showModal();
 }
 

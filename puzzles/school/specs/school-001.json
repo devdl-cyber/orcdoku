@@ -1,0 +1,50 @@
+{
+  "id": "school-001",
+  "theme": "school",
+  "title": "Stilte in het Tblok",
+  "difficulty": "gemiddeld",
+  "story": "Op de laatste schooldag voor de vakantie zou het hele team samen het jaar afsluiten. Juf Ilse had de planning van de proclamatie in handen en liep de hele middag van blok naar blok. Bij het laatste belsignaal werd ze roerloos teruggevonden. Wie van haar collega's heeft het gedaan?",
+  "size": 9,
+  "rooms": {
+    "P": { "name": "Pblok", "floor": "hemelsblauw", "article": "het" },
+    "T": { "name": "Tblok", "floor": "pistache", "article": "het" },
+    "M": { "name": "Mblok", "floor": "zalm", "article": "het" },
+    "R": { "name": "Rblok", "floor": "lila", "article": "het" },
+    "B": { "name": "Bureau TATAC", "floor": "taupe", "article": "het" },
+    "L": { "name": "Leraarskamer", "floor": "zand" },
+    "A": { "name": "Averegten", "floor": "gras", "prep": "op", "article": "de" }
+  },
+  "layout": [
+    "PPPPTTTTT",
+    "PPPPTTTTT",
+    "PPPPBBBMM",
+    "LLLLBBBMM",
+    "LLLLBBBMM",
+    "AAAAAARMM",
+    "AAAAAARRR",
+    "AAAAAARRR",
+    "AAAAAARRR"
+  ],
+  "objects": {
+    "schoolbank":  { "count": 12, "rooms": ["P", "P", "P", "T", "T", "T", "M", "M", "R", "R", "R"] },
+    "bureau":      { "count": 6,  "rooms": ["P", "T", "M", "R", "B", "B", "L"] },
+    "digibord":    { "count": 3,  "rooms": ["P", "T", "R", "M"] },
+    "boekenkast":  { "count": 3,  "rooms": ["B", "L", "P"] },
+    "kluisjes":    { "count": 3,  "rooms": ["L", "T", "R"] },
+    "koffiebeker": { "count": 3,  "rooms": ["L", "L", "B"] },
+    "rugzak":      { "count": 4,  "rooms": ["A", "A", "A", "M"] },
+    "wereldbol":   { "count": 2,  "rooms": ["M", "P", "A"] }
+  },
+  "rugs": [],
+  "people": [
+    { "id": "anke",  "name": "Anke",  "kind": "vrouw", "avatar": 0 },
+    { "id": "bram",  "name": "Bram",  "kind": "man",   "avatar": 1 },
+    { "id": "carla", "name": "Carla", "kind": "vrouw", "avatar": 13 },
+    { "id": "dirk",  "name": "Dirk",  "kind": "man",   "avatar": 14 },
+    { "id": "els",   "name": "Els",   "kind": "vrouw", "avatar": 8 },
+    { "id": "frank", "name": "Frank", "kind": "man",   "avatar": 5 },
+    { "id": "greet", "name": "Greet", "kind": "vrouw", "avatar": 23 },
+    { "id": "hugo",  "name": "Hugo",  "kind": "man",   "avatar": 9 },
+    { "id": "ilse",  "name": "Ilse",  "kind": "victim", "race": "vrouw", "avatar": 10 }
+  ]
+}
