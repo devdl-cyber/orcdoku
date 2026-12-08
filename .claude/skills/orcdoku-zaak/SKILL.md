@@ -56,6 +56,10 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
   bank" bijna meteen de juiste bank aan, met 8 niet. Bijzaken mogen dan juist schaars blijven.
   Let op: veel BLOKKERENDE voorwerpen (bomen) maken het bord krapper - houd genoeg vrije vakjes per rij/kolom
   over, en verwacht dat meer seeds nodig zijn (r8 = te veel gokwerk).
+- **Hooguit 3 delen per aanwijzing** (wens van de gebruiker, dec 2026: "naast A of B, ergens hoger dan X en in de
+  6e of onderste rij" is vermoeiend). Elke regel telt 1 deel, een "of"-regel (rowIn, colIn, nextToAny) telt 2.
+  De generator dwingt dit af (`MAX_PARTS`, in het recept aan te passen met `maxPartsPerPerson`; reden r11).
+  Bij handwerk zelf nakijken.
 - **"Of"-aanwijzingen moeten eerlijk zijn**: in "op een bank, in de bovenste of de 3e rij" moet in BEIDE rijen een
   bank kunnen. De generator keurt een "of" met een onmogelijke tak af (`deadOr`, reden r10 in `--why`).
   Bij het handmatig bijsturen: zelf nakijken.

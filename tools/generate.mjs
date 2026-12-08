@@ -56,6 +56,12 @@ const LEVELS = {
 const level = LEVELS[spec.difficulty ?? "gemiddeld"];
 if (!level) fail(`onbekende moeilijkheid "${spec.difficulty}" (kinderen, makkelijk, gemiddeld, moeilijk)`);
 const MAX_RULES = spec.maxRulesPerPerson ?? 3;
+// Lange aanwijzingen zijn vermoeiend ("naast A of B, ergens hoger dan X en in de 6e of onderste rij" = 5 delen).
+// Elke regel telt 1 deel, een "of"-regel (rowIn, colIn, nextToAny) 2. Per persoon hooguit MAX_PARTS delen.
+const MAX_PARTS = spec.maxPartsPerPerson ?? 3;
+const OR_RULES = new Set(["rowIn", "colIn", "nextToAny"]);
+const partsOf = (rules) => rules.reduce((s, r) => s + (OR_RULES.has(r.type) ? 2 : 1), 0);
+const fits = (p, r) => p.rules.length < MAX_RULES && partsOf(p.rules) + partsOf([r]) <= MAX_PARTS;
 
 function fail(msg) { console.error(`FOUT: ${msg}`); process.exit(1); }
 
@@ -466,7 +472,7 @@ function attempt(seed) {
       if (p.rules.length >= MAX_RULES) continue;
       if (VICTIM_NO_CLUE && p.kind === "victim") continue;
       for (const r of pools[p.id]) {
-        if (p.rules.some(x => same(x, r)) || ruleOk(r, p.id, alt, puzzle, B)) continue;
+        if (!fits(p, r) || p.rules.some(x => same(x, r)) || ruleOk(r, p.id, alt, puzzle, B)) continue;
         if ((r.type === "row" || r.type === "col") && rand() < 0.7) continue;   // rij/kolom liever zelden
         if ((r.type === "colOffset" || r.type === "rowOffset") && rand() < 0.5) continue;   // precieze afstand: af en toe
         p.rules.push(r); const after = cand(p); const dead = deadOr(p); p.rules.pop();
@@ -509,7 +515,7 @@ function attempt(seed) {
     for (const p of shuffle(puzzle.people)) {
       if (p.kind === "victim" || p === killer || cand(p) === 1) continue;
       for (const r of pools[p.id]) {
-        if (isCross(r) || isNeg(r) || p.rules.some(x => same(x, r))) continue;
+        if (!fits(p, r) || isCross(r) || isNeg(r) || p.rules.some(x => same(x, r))) continue;
         p.rules.push(r); const after = cand(p); const dead = deadOr(p); p.rules.pop();
         if (after === 1 && !dead) pinOpts.push({ p, r, w: POSITIVE.has(r.type) ? 3 : 1 });
       }
@@ -558,6 +564,7 @@ function attempt(seed) {
   // niemand (behalve de moordenaar) mag alleen maar "niet ..." als concrete aanwijzing hebben
   if (puzzle.people.some(p => p !== killer && p.kind !== "victim" && !p.rules.some(r => !isCross(r) && !isNeg(r)))) return why("r7");
   if (puzzle.people.some(deadOr)) return why("r10");
+  if (puzzle.people.some(p => partsOf(p.rules) > MAX_PARTS)) return why("r11");   // te lange aanwijzing
   // slachtoffer pas als (bijna) laatste te plaatsen?
   let placeOrder = deductionOrder(puzzle, B);
   // dief-variant: geen slachtoffer; de dief moet dan (bijna) als laatste te vinden zijn
@@ -574,7 +581,7 @@ function attempt(seed) {
       if (p === killer || p.rules.length >= MAX_RULES) continue;
       const before = cand(p);
       for (const r of pools[p.id]) {
-        if (isCross(r) || isNeg(r) || p.rules.some(x => same(x, r))) continue;
+        if (!fits(p, r) || isCross(r) || isNeg(r) || p.rules.some(x => same(x, r))) continue;
         p.rules.push(r); const after = cand(p); const dead = deadOr(p); p.rules.pop();
         if (dead || after >= before) continue;
         if (after === 1 && s >= level.maxStarts) continue;                    // niet te veel startpunten
