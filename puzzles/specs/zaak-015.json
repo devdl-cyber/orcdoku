@@ -1,0 +1,40 @@
+{
+  "id": "zaak-015",
+  "title": "Zilverkoorts in de Grauwmijn",
+  "difficulty": "moeilijk",
+  "story": "Diep in de Grauwberg vonden orcs en humans samen een ader van puur zilver. Om ruzie te vermijden zou mijnbaas Ingmar de buit eerlijk verdelen, en iedereen zou zijn deel krijgen bij het doven van de ovens. Maar toen de laatste kar naar boven kwam, lag Ingmar levenloos in de mijn. Wie heeft hem vermoord?",
+  "size": 9,
+  "rooms": {
+    "E": { "name": "Ertsgang",       "floor": "zacht/donkergrind" },
+    "L": { "name": "Lavaschacht",    "floor": "zacht/lavarots" },
+    "Z": { "name": "Zilverader",     "floor": "zacht/blauwkristal" },
+    "S": { "name": "Smidse",         "floor": "zacht/plaveisel" },
+    "B": { "name": "Barak",          "floor": "zacht/planken" },
+    "H": { "name": "Houtkamp",       "floor": "zacht/mosgras", "article": "het" },
+    "W": { "name": "Marmottenwei",   "floor": "zacht/sneeuwgras" }
+  },
+  "objects": {
+    "mijntunnel":   { "count": 3, "rooms": ["E", "E", "L", "Z"] },
+    "houweel":      { "count": 4, "rooms": ["E", "Z", "L", "H"] },
+    "lavaplas":     { "count": 3, "rooms": ["L", "L", "Z"] },
+    "bergaambeeld": { "count": 3, "rooms": ["S", "S", "E"] },
+    "bergoven":     { "count": 2, "rooms": ["S", "B"] },
+    "brandhout":    { "count": 4, "rooms": ["H", "H", "B", "S"] },
+    "marmot":       { "count": 3, "rooms": ["W", "W", "H"] },
+    "stamkruk":     { "count": 4, "rooms": ["B", "B", "S", "W"] }
+  },
+  "rugs": [
+    { "type": "vacht", "room": "B", "w": 1, "h": 2 }
+  ],
+  "people": [
+    { "id": "ingmar",   "name": "Ingmar",   "kind": "victim", "race": "human", "avatar": 9 },
+    { "id": "anselm",   "name": "Anselm",   "kind": "human",  "avatar": 17 },
+    { "id": "bruzga",   "name": "Bruzga",   "kind": "orc",    "avatar": 12 },
+    { "id": "cor",      "name": "Cor",      "kind": "human",  "avatar": 5 },
+    { "id": "durza",    "name": "Durza",    "kind": "orc",    "avatar": 8 },
+    { "id": "ezrak",    "name": "Ezrak",    "kind": "orc",    "avatar": 14 },
+    { "id": "fridolin", "name": "Fridolin", "kind": "human",  "avatar": 10 },
+    { "id": "grokka",   "name": "Grokka",   "kind": "orc",    "avatar": 19 },
+    { "id": "hilde",    "name": "Hilde",    "kind": "human",  "avatar": 16 }
+  ]
+}

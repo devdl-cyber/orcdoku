@@ -1,0 +1,82 @@
+{
+  "id": "zaak-015",
+  "title": "Zilverkoorts in de Grauwmijn",
+  "difficulty": "moeilijk",
+  "story": "Diep in de Grauwberg vonden orcs en humans samen een ader van puur zilver. Om ruzie te vermijden zou mijnbaas Ingmar de buit eerlijk verdelen, en iedereen zou zijn deel krijgen bij het doven van de ovens. Maar toen de laatste kar naar boven kwam, lag Ingmar levenloos in de mijn. Wie heeft hem vermoord?",
+  "size": 9,
+  "generated": { "seed": 830201344, "spec": "puzzles/specs/zaak-015.json" },
+  "rooms": {
+    "E": {"name": "Ertsgang", "floor": "zacht/donkergrind"},
+    "L": {"name": "Lavaschacht", "floor": "zacht/lavarots"},
+    "Z": {"name": "Zilverader", "floor": "zacht/blauwkristal"},
+    "S": {"name": "Smidse", "floor": "zacht/plaveisel"},
+    "B": {"name": "Barak", "floor": "zacht/planken"},
+    "H": {"name": "Houtkamp", "floor": "zacht/mosgras", "article": "het"},
+    "W": {"name": "Marmottenwei", "floor": "zacht/sneeuwgras"}
+  },
+  "layout": [
+    "EWSSHHHHH",
+    "EWSSHHHHH",
+    "EWSSSSHHH",
+    "EWWWSSSSS",
+    "EWWWWSSSS",
+    "EEWWWZZLL",
+    "EEEWWZZLL",
+    "EEEWWZBBB",
+    "EEEZZZBBB"
+  ],
+  "objects": [
+    {"type": "mijntunnel", "r": 5, "c": 0},
+    {"type": "mijntunnel", "r": 6, "c": 5},
+    {"type": "mijntunnel", "r": 6, "c": 0},
+    {"type": "houweel", "r": 1, "c": 4},
+    {"type": "houweel", "r": 5, "c": 7},
+    {"type": "houweel", "r": 5, "c": 6},
+    {"type": "houweel", "r": 7, "c": 0},
+    {"type": "lavaplas", "r": 6, "c": 8},
+    {"type": "lavaplas", "r": 8, "c": 5},
+    {"type": "lavaplas", "r": 6, "c": 7},
+    {"type": "bergaambeeld", "r": 0, "c": 2},
+    {"type": "bergaambeeld", "r": 4, "c": 5},
+    {"type": "bergaambeeld", "r": 6, "c": 2},
+    {"type": "bergoven", "r": 7, "c": 6},
+    {"type": "bergoven", "r": 3, "c": 8},
+    {"type": "brandhout", "r": 0, "c": 3},
+    {"type": "brandhout", "r": 1, "c": 6},
+    {"type": "brandhout", "r": 1, "c": 8},
+    {"type": "brandhout", "r": 7, "c": 7},
+    {"type": "marmot", "r": 4, "c": 1},
+    {"type": "marmot", "r": 6, "c": 4},
+    {"type": "marmot", "r": 2, "c": 8},
+    {"type": "stamkruk", "r": 1, "c": 2},
+    {"type": "stamkruk", "r": 8, "c": 6},
+    {"type": "stamkruk", "r": 4, "c": 2},
+    {"type": "stamkruk", "r": 7, "c": 8}
+  ],
+  "rugs": [
+    {"type": "vacht", "r": 7, "c": 8, "w": 1, "h": 2}
+  ],
+  "people": [
+    { "id": "ingmar", "name": "Ingmar", "kind": "victim", "race": "human", "avatar": 9,
+      "rules": [] },
+    { "id": "anselm", "name": "Anselm", "kind": "human", "avatar": 17,
+      "rules": [{"type": "onlyOn", "object": "stamkruk"}] },
+    { "id": "bruzga", "name": "Bruzga", "kind": "orc", "avatar": 12,
+      "rules": [{"type": "nextToAny", "objects": ["brandhout", "marmot"]},{"type": "above", "other": "ingmar"},{"type": "rowIn", "rows": [5,8]}] },
+    { "id": "cor", "name": "Cor", "kind": "human", "avatar": 5,
+      "rules": [{"type": "inRoom", "room": "L"}] },
+    { "id": "durza", "name": "Durza", "kind": "orc", "avatar": 8,
+      "rules": [{"type": "inRoom", "room": "E"}] },
+    { "id": "ezrak", "name": "Ezrak", "kind": "orc", "avatar": 14,
+      "rules": [{"type": "nextToAny", "objects": ["bergaambeeld", "brandhout"]},{"type": "colOffset", "other": "fridolin", "d": 2},{"type": "above", "other": "durza"}] },
+    { "id": "fridolin", "name": "Fridolin", "kind": "human", "avatar": 10,
+      "rules": [{"type": "nextToAny", "objects": ["bergaambeeld", "marmot"]},{"type": "rightOf", "other": "anselm"},{"type": "rowOffset", "other": "ezrak", "d": 2}] },
+    { "id": "grokka", "name": "Grokka", "kind": "orc", "avatar": 19,
+      "rules": [{"type": "corner"},{"type": "withKind", "kind": "orc"}] },
+    { "id": "hilde", "name": "Hilde", "kind": "human", "avatar": 16,
+      "rules": [{"type": "nextTo", "object": "brandhout"}] }
+  ],
+  "facts": [
+
+  ]
+}
