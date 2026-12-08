@@ -70,7 +70,9 @@ const meer = (d, een, veel) => `${d} ${d === 1 ? een : veel}`;
 
 // Eén regel -> [werkwoord, rest van de zin] (zonder de naam).
 function regelTekst(rule, person, puzzle) {
-  const stond = person.kind === "victim" ? "lag" : "stond";
+  // werkwoord voor plaats-aanwijzingen (hoek, rij, naast, ...); een thema kan een neutraal woord kiezen
+  // ("bevond zich"), want wie in een hoek op een stoel zit, "staat" daar niet
+  const stond = person.kind === "victim" ? "lag" : (themeOf(puzzle)?.plaatsWerkwoord ?? "stond");
   const obj = metLidwoord;
   const kamer = (id) => kamerZin(puzzle, id);
   const naam = (id) => puzzle.people.find(p => p.id === id)?.name ?? id;

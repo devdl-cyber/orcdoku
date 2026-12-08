@@ -1,6 +1,7 @@
 {
   "thema": "school",
   "omschrijving": "Schoolthema: leerkrachten in plaats van orcs en humans. De twee groepen zijn man en vrouw.",
+  "plaatsWerkwoord": "bevond zich",
   "groepen": {
     "man": {
       "label": "man",
