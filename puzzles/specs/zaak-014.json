@@ -1,0 +1,55 @@
+{
+  "id": "zaak-014",
+  "title": "De Veerman van het Vijverland",
+  "difficulty": "moeilijk",
+  "story": "In het Vijverland liggen meren, lagunes en kreken als scherven tussen gras en zand. Orcs en humans vissen er al eeuwen samen, en wie van het ene water naar het andere wil, vaart mee met veerman Joost. Op de dag van de grote visvangst kwam zijn boot niet opdagen. Men vond hem levenloos, niet ver van het water. Wie heeft hem vermoord?",
+  "size": 10,
+  "rooms": {
+    "D": { "name": "Diepe Meer",  "floor": "zacht/diepwater", "article": "het" },
+    "L": { "name": "Lagune",      "floor": "zacht/lagune" },
+    "M": { "name": "Moeras",      "floor": "zacht/moeras", "article": "het" },
+    "K": { "name": "Kreek",       "floor": "zacht/kalmwater", "prep": "bij" },
+    "G": { "name": "Vissersweide","floor": "zacht/frisgras", "prep": "op" },
+    "R": { "name": "Rietkraag",   "floor": "zacht/donkergras" },
+    "Z": { "name": "Zandbank",    "floor": "zacht/bleekzand", "prep": "op" },
+    "S": { "name": "Duinen",      "floor": "zacht/oranjezand", "prep": "op", "article": "de" }
+  },
+  "layout": [
+    "DDDGGGZZLL",
+    "DDDGGGZZLL",
+    "DDGGRRZZZL",
+    "GGGRRRZZZZ",
+    "GMMRRRSSSS",
+    "GMMMRSSSKK",
+    "GMMMRSSKKK",
+    "GGMRRSSKKK",
+    "GGGRRSSSKK",
+    "GGGGRRSSSK"
+  ],
+  "objects": {
+    "waterlelie": { "count": 5, "rooms": ["D", "D", "L", "M", "K"] },
+    "roeiboot":   { "count": 3, "rooms": ["D", "L", "K"] },
+    "steiger":    { "count": 4, "rooms": ["D", "L", "K", "M"] },
+    "riet":       { "count": 5, "rooms": ["M", "R", "R", "K"] },
+    "treurwilg":  { "count": 4, "rooms": ["G", "G", "R"] },
+    "visrek":     { "count": 3, "rooms": ["Z", "S", "G"] },
+    "rietbank":   { "count": 3, "rooms": ["Z", "G", "S"] },
+    "modderplas": { "count": 3, "rooms": ["M", "G", "R"] }
+  },
+  "rugs": [
+    { "type": "plankier", "room": "D", "w": 1, "h": 3 },
+    { "type": "plankier", "room": "K", "w": 2, "h": 1 }
+  ],
+  "people": [
+    { "id": "joost",  "name": "Joost",  "kind": "victim", "race": "human", "avatar": 5 },
+    { "id": "arvid",  "name": "Arvid",  "kind": "human",  "avatar": 10 },
+    { "id": "bolgra", "name": "Bolgra", "kind": "orc",    "avatar": 8 },
+    { "id": "cato",   "name": "Cato",   "kind": "human",  "avatar": 4 },
+    { "id": "drogg",  "name": "Drogg",  "kind": "orc",    "avatar": 20 },
+    { "id": "eline",  "name": "Eline",  "kind": "human",  "avatar": 15 },
+    { "id": "ferk",   "name": "Ferk",   "kind": "orc",    "avatar": 18 },
+    { "id": "gijs",   "name": "Gijs",   "kind": "human",  "avatar": 3 },
+    { "id": "hruna",  "name": "Hruna",  "kind": "orc",    "avatar": 1 },
+    { "id": "isolde", "name": "Isolde", "kind": "human",  "avatar": 17 }
+  ]
+}
