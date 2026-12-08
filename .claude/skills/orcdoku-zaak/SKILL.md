@@ -300,6 +300,11 @@ in `js/clues.js` (tekst) en in `tools/stats.mjs` (unary) toevoegen.
   kassei, moskassei, gebarstensteen, siertegel, siertegel2, planken, mosplanken, donkereplanken, plank-steen,
   graspad, padgras, strandgolf, sneeuwwater, sneeuwkassei, mostegels, hout-steen, lava, steengrond, mos, stro,
   bosgrond, grind, paarsgrind, droogzand, ijssteen, blauwsteen, leisteen.
+- **Zachte vloeren** (`assets/floors-zacht/`, ±100 tegels, mag sinds dec 2026 gewoon gebruikt worden - liefst
+  voor nieuwe zaken): `"floor": "zacht/<naam>"`, bv. `zacht/sterrensteen`, `zacht/kristal`, `zacht/jadesteen`,
+  `zacht/terracotta`, `zacht/lichtgras`, `zacht/oudesteen`, `zacht/planken` (zaak 13). Overzicht: de
+  `overzicht-blad-*.png` daar, of alle namen met `ls assets/floors-zacht`. Let op: donkere tegels (sterrensteen,
+  runenhout, kristal) maken donkere iconen (runentroon) minder zichtbaar, en runenhout lijkt grijs naast steen.
 - **Tapijten/paden** (`RUGS` in solver.js): rugs met een **egaal midden** zien er het best uit
   (rood, blauw, groen, paars, vacht, vlechtwerk, stenen vloeren). Rugs met een motief in het midden
   (koningsrood, runenpaars, schaak*) herhalen dat motief op grote tapijten. Bronafbeeldingen zijn klein:

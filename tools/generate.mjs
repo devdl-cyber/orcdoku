@@ -74,7 +74,8 @@ function fail(msg) { console.error(`FOUT: ${msg}`); process.exit(1); }
   for (const t of types) if (!OBJECTS[t]) fail(`onbekend voorwerp "${t}"`);
   for (const t of types) if (!existsSync(`${ASSETS}/objects/${t}.png`)) fail(`geen afbeelding voor "${t}"`);
   for (const [id, room] of Object.entries(spec.rooms)) {
-    if (room.floor && !existsSync(`${ASSETS}/floors/${room.floor}.png`) && !existsSync(`assets/floors/${room.floor}.png`)) fail(`kamer ${id}: vloer "${room.floor}" bestaat niet`);
+    if (room.floor && !existsSync(`${ASSETS}/floors/${room.floor}.png`) && !existsSync(`assets/floors/${room.floor}.png`)
+      && !(room.floor.startsWith("zacht/") && existsSync(`assets/floors-zacht/${room.floor.slice(6)}.png`))) fail(`kamer ${id}: vloer "${room.floor}" bestaat niet`);
   }
   for (const g of spec.rugs ?? []) if (!RUGS[g.type]) fail(`onbekend tapijt "${g.type}"`);
   if (spec.layout) {

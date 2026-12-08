@@ -1,0 +1,42 @@
+{
+  "id": "zaak-013",
+  "title": "Duisternis in de Sterrenwacht",
+  "difficulty": "moeilijk",
+  "story": "Eens in de honderd jaar trekt er een vallende ster over de Nachtvalheuvel. Orcs en humans kwamen samen in de oude Sterrenwacht om haar te zien, op uitnodiging van sterrenwichelaarster Jorinde, die beloofd had te voorspellen wat de ster voor beide volkeren zou brengen. Toen de ster voorbij was, lag Jorinde stil onder de koepel. Wie heeft haar vermoord?",
+  "size": 10,
+  "rooms": {
+    "S": { "name": "Sterrenzaal",  "floor": "zacht/sterrensteen" },
+    "K": { "name": "Kristalgrot",  "floor": "zacht/kristal" },
+    "B": { "name": "Bibliotheek",  "floor": "zacht/planken" },
+    "T": { "name": "Maantuin",     "floor": "zacht/lichtgras" },
+    "J": { "name": "Jadekapel",    "floor": "zacht/jadesteen" },
+    "W": { "name": "Zuilengang",   "floor": "zacht/oudesteen" },
+    "Z": { "name": "Zonneterras",  "floor": "zacht/terracotta", "article": "het", "prep": "op" }
+  },
+  "objects": {
+    "boekenkast": { "count": 5, "rooms": ["B", "B", "B", "S"] },
+    "ijskristal": { "count": 5, "rooms": ["K", "K", "K", "J"] },
+    "dodeboom":   { "count": 4, "rooms": ["T", "T", "Z"] },
+    "obelisk":    { "count": 3, "rooms": ["S", "T", "Z", "W"] },
+    "kandelaber": { "count": 4, "rooms": ["J", "B", "W", "K"] },
+    "sneeuwuil":  { "count": 3, "rooms": ["T", "Z", "S"] },
+    "runentroon": { "count": 3, "rooms": ["J", "S", "W"] },
+    "maanbron":   { "count": 3, "rooms": ["T", "K", "J"] }
+  },
+  "rugs": [
+    { "type": "blauw", "room": "S", "w": 1, "h": 2 },
+    { "type": "rood",  "room": "B", "w": 2, "h": 1 }
+  ],
+  "people": [
+    { "id": "jorinde", "name": "Jorinde", "kind": "victim", "race": "human", "avatar": 23 },
+    { "id": "aldo",    "name": "Aldo",    "kind": "human",  "avatar": 9 },
+    { "id": "brakka",  "name": "Brakka",  "kind": "orc",    "avatar": 0 },
+    { "id": "celeste", "name": "Celeste", "kind": "human",  "avatar": 21 },
+    { "id": "dorrag",  "name": "Dorrag",  "kind": "orc",    "avatar": 6 },
+    { "id": "elmer",   "name": "Elmer",   "kind": "human",  "avatar": 22 },
+    { "id": "fenna",   "name": "Fenna",   "kind": "human",  "avatar": 16 },
+    { "id": "grutz",   "name": "Grutz",   "kind": "orc",    "avatar": 13 },
+    { "id": "hagra",   "name": "Hagra",   "kind": "orc",    "avatar": 2 },
+    { "id": "ivo",     "name": "Ivo",     "kind": "human",  "avatar": 10 }
+  ]
+}

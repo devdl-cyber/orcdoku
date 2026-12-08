@@ -19,9 +19,11 @@ const kindLabel = (p) => p.kind === "victim" ? `${KIND_LABEL.victim} · ${soortL
 // Vloeren uit de gewone set (bv. gras) mogen ook: thema.json somt in "vloeren" op welke van het thema zijn.
 let OBJECTS = objectsOf(null);
 const themeDir = () => puzzle?.theme ? `assets/${puzzle.theme}` : "assets";
+// Vloer "zacht/<naam>" = rechtstreeks een tegel uit assets/floors-zacht (de uitgebreide zachte set).
 // Test: ?vloer=zacht -> zachtere vloeren uit assets/floors-zacht (vervangtabel vervang.json; niet vermeld = oude vloer)
 let ZACHT = null;
-const floorPath = (floor) => (themeOf(puzzle)?.vloeren ?? []).includes(floor) ? `${themeDir()}/floors/${floor}.png`
+const floorPath = (floor) => floor.startsWith("zacht/") ? `assets/floors-zacht/${floor.slice(6)}.png`
+  : (themeOf(puzzle)?.vloeren ?? []).includes(floor) ? `${themeDir()}/floors/${floor}.png`
   : ZACHT?.[floor] ? `assets/floors-zacht/${ZACHT[floor]}.png` : `assets/floors/${floor}.png`;
 const HOLD_MS = 450;
 
