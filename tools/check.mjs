@@ -27,6 +27,14 @@ for (const f of files) {
     continue;
   }
 
+  // plattegrond: size rijen x cols kolommen (breed bord: cols > size, aantal personen = size)
+  const nc = puzzle.cols ?? puzzle.size;
+  if (puzzle.layout.length !== puzzle.size || puzzle.layout.some(row => row.length !== nc) || nc < puzzle.size
+      || puzzle.people.length !== puzzle.size) {
+    bad++; console.log(`FOUT ${f}  -> plattegrond moet ${puzzle.size} rijen x ${nc} kolommen zijn, met ${puzzle.size} personen`);
+    continue;
+  }
+
   // alle voorwerpen moeten bestaan
   const onbekend = [...new Set(puzzle.objects.map(o => o.type).filter(t => !OBJECTS[t]))];
   if (onbekend.length) { bad++; console.log(`FOUT ${f}  -> onbekende voorwerpen: ${onbekend.join(", ")}`); continue; }
@@ -35,7 +43,7 @@ for (const f of files) {
   const bezet = new Set(); let rugFout = "";
   for (const g of puzzle.rugs ?? []) {
     if (!RUGS[g.type]) rugFout ||= `onbekend tapijt "${g.type}"`;
-    if (g.r < 0 || g.c < 0 || g.r + g.h > puzzle.size || g.c + g.w > puzzle.size) rugFout ||= `tapijt "${g.type}" valt buiten het bord`;
+    if (g.r < 0 || g.c < 0 || g.r + g.h > puzzle.size || g.c + g.w > (puzzle.cols ?? puzzle.size)) rugFout ||= `tapijt "${g.type}" valt buiten het bord`;
     for (let r = g.r; r < g.r + g.h; r++) for (let c = g.c; c < g.c + g.w; c++) {
       if (bezet.has(`${r},${c}`)) rugFout ||= `tapijten overlappen op ${r},${c}`;
       bezet.add(`${r},${c}`);

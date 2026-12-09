@@ -68,6 +68,7 @@ function fail(msg) { console.error(`FOUT: ${msg}`); process.exit(1); }
 // ---------- recept controleren ----------
 (function validate() {
   const n = spec.size;
+  if (spec.cols !== undefined && (spec.cols < n || spec.cols > 30)) fail(`cols (${spec.cols}) moet tussen size (${n}) en 30 liggen`);
   if (spec.people?.length !== n) fail(`aantal personen (${spec.people?.length}) moet gelijk zijn aan size (${n})`);
   if (THIEF) { if (!spec.rooms[THIEF]) fail(`thief.room "${THIEF}" staat niet in rooms`);
     if (spec.people.some(p => p.kind === "victim")) fail("dief-variant: geen slachtoffer (kind \"victim\")"); }
@@ -85,7 +86,8 @@ function fail(msg) { console.error(`FOUT: ${msg}`); process.exit(1); }
   }
   for (const g of spec.rugs ?? []) if (!RUGS[g.type]) fail(`onbekend tapijt "${g.type}"`);
   if (spec.layout) {
-    if (spec.layout.length !== n || spec.layout.some(row => row.length !== n)) fail(`layout moet ${n}x${n} zijn`);
+    const nc = spec.cols ?? n;
+    if (spec.layout.length !== n || spec.layout.some(row => row.length !== nc)) fail(`layout moet ${n} rijen x ${nc} kolommen zijn`);
     for (const row of spec.layout) for (const ch of row) if (!spec.rooms[ch]) fail(`layout gebruikt kamer "${ch}" die niet in rooms staat`);
   }
 })();
@@ -102,19 +104,20 @@ const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0;
 const key = (r, c) => `${r},${c}`;
 
 // ---------- 1. plattegrond ----------
-function makeLayout(n, roomIds) {
+function makeLayout(n, nc, roomIds) {
   // kamers laten groeien vanuit willekeurige zaadjes; steeds de kleinste kamer groeit -> evenwichtig
-  const grid = Array.from({ length: n }, () => Array(n).fill(null));
-  const cells = shuffle([...Array(n * n).keys()]).map(i => [Math.floor(i / n), i % n]);
+  // (n rijen x nc kolommen; breed bord: nc > n)
+  const grid = Array.from({ length: n }, () => Array(nc).fill(null));
+  const cells = shuffle([...Array(n * nc).keys()]).map(i => [Math.floor(i / nc), i % nc]);
   const size = {};
   roomIds.forEach((id, i) => { const [r, c] = cells[i]; grid[r][c] = id; size[id] = 1; });
-  const nb = (r, c) => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n);
-  let left = n * n - roomIds.length;
+  const nb = (r, c) => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < nc);
+  let left = n * nc - roomIds.length;
   while (left > 0) {
     const order = shuffle(roomIds).sort((a, b) => size[a] - size[b]);
     for (const id of order) {
       const options = [];
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      for (let r = 0; r < n; r++) for (let c = 0; c < nc; c++)
         if (grid[r][c] === id) for (const [a, b] of nb(r, c)) if (!grid[a][b]) options.push([a, b]);
       if (!options.length) continue;
       // compact groeien: liefst een vakje dat al veel buren van deze kamer heeft (geen slangvormen)
@@ -131,7 +134,7 @@ function makeLayout(n, roomIds) {
 function makeSolution(puzzle, B) {
   const n = puzzle.size;
   for (let t = 0; t < 500; t++) {
-    const cols = shuffle([...Array(n).keys()]);
+    const cols = shuffle([...Array(puzzle.cols ?? n).keys()]).slice(0, n);   // breed bord: niet elke kolom gebruikt
     const people = shuffle(puzzle.people);
     const pos = {};
     people.forEach((p, r) => { pos[p.id] = [r, cols[r]]; });
@@ -145,7 +148,7 @@ function placeObjects(puzzle, pos) {
   const n = puzzle.size;
   const solCells = new Set(Object.values(pos).map(([r, c]) => key(r, c)));
   const roomCells = {};
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) (roomCells[puzzle.layout[r][c]] ??= []).push([r, c]);
+  for (let r = 0; r < n; r++) for (let c = 0; c < (puzzle.cols ?? n); c++) (roomCells[puzzle.layout[r][c]] ??= []).push([r, c]);
   const used = new Set();
   // tapijt-/padvakjes: geen blokkerende voorwerpen erop (betreedbare zoals een troon mogen wel)
   const rugCells = new Set();
@@ -180,7 +183,7 @@ function placeRugs(puzzle) {
     if (g.r !== undefined) { out.push({ type: g.type, r: g.r, c: g.c, w: g.w, h: g.h }); continue; }
     // {type, room, w, h}: zoek een plek volledig binnen die kamer
     const spots = [];
-    for (let r = 0; r + g.h <= puzzle.size; r++) for (let c = 0; c + g.w <= puzzle.size; c++) {
+    for (let r = 0; r + g.h <= puzzle.size; r++) for (let c = 0; c + g.w <= (puzzle.cols ?? puzzle.size); c++) {
       let ok = true;
       for (let a = r; a < r + g.h && ok; a++) for (let b = c; b < c + g.w && ok; b++) {
         if (puzzle.layout[a][b] !== g.room) ok = false;
@@ -209,9 +212,9 @@ function rulePool(puzzle, B, pos, p) {
     pool.push({ type: "row", row: r }, { type: "col", col: c });
     // of/of: eigen rij/kolom samen met een willekeurige andere (vaak: eerste of laatste)
     // (beide randen als partner: zo is er meer kans op een "of" waarvan beide takken kunnen - zie deadOr)
-    const n = B.n, edges = (k) => [0, n - 1].filter(e => e !== k);
-    for (const e of edges(c)) pool.push({ type: "colIn", cols: [c, e].sort((a, b) => a - b) });
-    for (const e of edges(r)) pool.push({ type: "rowIn", rows: [r, e].sort((a, b) => a - b) });
+    const edges = (k, n) => [0, n - 1].filter(e => e !== k);
+    for (const e of edges(c, B.cols)) pool.push({ type: "colIn", cols: [c, e].sort((a, b) => a - b) });
+    for (const e of edges(r, B.rows)) pool.push({ type: "rowIn", rows: [r, e].sort((a, b) => a - b) });
   }
   // naast A of B: een voorwerp waar hij naast staat + een ander soort
   const types2 = shuffle(types);
@@ -259,6 +262,9 @@ function factPool(puzzle, B, pos) {
   }
   const empty = Object.keys(puzzle.rooms).filter(room => !puzzle.people.some(p => B.room(...pos[p.id]) === room)).length;
   pool.push({ type: "emptyRooms", count: empty });
+  // breed bord: "in de 3e kolom stond niemand"
+  for (let c = 0; c < B.cols && B.cols > B.rows; c++)
+    if (!puzzle.people.some(p => pos[p.id][1] === c)) pool.push({ type: "colEmpty", col: c });
   // orcs en humans op zitplaatsen/plassen: "precies 1 orc stond op een plas", "geen enkele human ..."
   const walk = [...new Set(puzzle.objects.map(o => o.type))].filter(t => OBJECTS[t].walkable);
   for (const t of walk) for (const kind of KINDS) {
@@ -296,12 +302,13 @@ const VICTIM_LATE = spec.victimLate ?? true;
 // De regel "slachtoffer + precies 1 verdachte" gebruikt de simulatie NIET: wie pas daarmee te vinden is,
 // komt achteraan (of niet) in de volgorde - precies wat we voor het slachtoffer willen.
 function deductionOrder(puzzle, B) {
-  const n = B.n, people = puzzle.people;
+  const people = puzzle.people;
+  const emptyCol = new Set((puzzle.facts ?? []).filter(f => f.type === "colEmpty").map(f => f.col));
   const cands = {};
   for (const p of people) {
     cands[p.id] = [];
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
-      if (B.walkable(r, c) && (p.rules ?? []).every(rule => unaryOk(rule, r, c, B) !== false)) cands[p.id].push([r, c]);
+    for (let r = 0; r < B.rows; r++) for (let c = 0; c < B.cols; c++)
+      if (B.walkable(r, c) && !emptyCol.has(c) && (p.rules ?? []).every(rule => unaryOk(rule, r, c, B) !== false)) cands[p.id].push([r, c]);
   }
   const placed = {}, order = [];
   const free = () => people.filter(p => !placed[p.id]);
@@ -372,7 +379,9 @@ function deductionOrder(puzzle, B) {
     // verborgen enkelingen en "alles in één rij/kolom"
     for (const axis of [0, 1]) {
       const used = axis === 0 ? usedR : usedC;
-      for (let k = 0; k < n; k++) {
+      const lineCount = axis === 0 ? B.rows : B.cols;
+      // verborgen enkeling: alleen als die lijn zeker iemand krijgt (rijen altijd; kolommen niet op een breed bord)
+      for (let k = 0; k < lineCount && (axis === 0 || B.cols === B.rows); k++) {
         if (used.has(k)) continue;
         const who = free().filter(p => cands[p.id].some(x => x[axis] === k));
         if (who.length === 1) cands[who[0].id] = cands[who[0].id].filter(x => x[axis] === k);
@@ -408,8 +417,9 @@ function attempt(seed) {
   const n = spec.size;
   const puzzle = {
     id: spec.id, ...(THEME ? { theme: THEME } : {}), ...(THIEF ? { thief: spec.thief } : {}), ...(spec.avatarSheet ? { avatarSheet: spec.avatarSheet } : {}), title: spec.title, difficulty: spec.difficulty ?? "gemiddeld", story: spec.story, size: n,
+    ...(spec.cols && spec.cols !== n ? { cols: spec.cols } : {}),
     rooms: spec.rooms,
-    layout: spec.layout ?? makeLayout(n, Object.keys(spec.rooms)),
+    layout: spec.layout ?? makeLayout(n, spec.cols ?? n, Object.keys(spec.rooms)),
     objects: [], rugs: [],
     people: spec.people.map(p => ({ id: p.id, name: p.name, kind: p.kind, race: raceOf(p), avatar: p.avatar, rules: [] })),
     facts: [],
@@ -628,7 +638,8 @@ ${p.theme ? `  "theme": ${JSON.stringify(p.theme)},
   "difficulty": ${JSON.stringify(p.difficulty)},
   "story": ${JSON.stringify(p.story)},
   "size": ${p.size},
-  "generated": { "seed": ${seed}, "spec": ${JSON.stringify(specFile.replace(/\\/g, "/"))} },
+${p.cols ? `  "cols": ${p.cols},
+` : ""}  "generated": { "seed": ${seed}, "spec": ${JSON.stringify(specFile.replace(/\\/g, "/"))} },
   "rooms": {
 ${Object.entries(p.rooms).map(([k, v]) => `    ${JSON.stringify(k)}: ${line(v)}`).join(",\n")}
   },
@@ -652,7 +663,7 @@ ${p.facts.map(f => `    ${line(f)}`).join(",\n")}
 }
 
 const B = makeBoard(puzzle);
-console.log(`${puzzle.title}  (${puzzle.size}x${puzzle.size}, ${puzzle.difficulty}, seed ${seed})`);
+console.log(`${puzzle.title}  (${puzzle.size}x${puzzle.cols ?? puzzle.size}, ${puzzle.difficulty}, seed ${seed})`);
 console.log(puzzle.layout.map(r => "  " + r.split("").join(" ")).join("\n"));
 console.log("\nAanwijzingen:");
 for (const p of puzzle.people) console.log(`  ${String(candidateCount(p, puzzle, B)).padStart(3)} kand. | ${clueText(p, puzzle)}`);

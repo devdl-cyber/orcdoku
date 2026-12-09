@@ -1,0 +1,38 @@
+{
+  "id": "zaak-016",
+  "title": "Gevallen op het Toernooiveld",
+  "difficulty": "moeilijk",
+  "story": "Voor het eerst mochten orcs en humans het tegen elkaar opnemen in het grote steektoernooi van Valkenrade. De tribunes zaten vol, het bier vloeide rijkelijk en ridder Floris, kampioen van drie jaar op rij, zou de laatste ronde rijden. Maar toen zijn naam werd afgeroepen, kwam hij niet. Men vond hem levenloos op het toernooiveld. Wie heeft hem vermoord?",
+  "size": 6,
+  "cols": 10,
+  "rooms": {
+    "T": { "name": "Tribune",      "floor": "zacht/planken" },
+    "S": { "name": "Steekbaan",    "floor": "zacht/bruinzand" },
+    "P": { "name": "Paardenstal",  "floor": "zacht/strogras" },
+    "K": { "name": "Tentenkamp",   "floor": "zacht/lichtgras", "article": "het" },
+    "W": { "name": "Wapenplaats",  "floor": "zacht/plaveisel" },
+    "B": { "name": "Biertuin",     "floor": "zacht/terracotta" }
+  },
+  "objects": {
+    "houtbank":       { "count": 6, "rooms": ["T", "T", "T", "B"] },
+    "streeptent":     { "count": 3, "rooms": ["K", "K", "W"] },
+    "harnas":         { "count": 3, "rooms": ["W", "W", "K"] },
+    "leeuwenvaandel": { "count": 3, "rooms": ["T", "S", "K"] },
+    "hooikar":        { "count": 2, "rooms": ["P", "S"] },
+    "voerbak":        { "count": 3, "rooms": ["P", "P", "S"] },
+    "bierplas":       { "count": 3, "rooms": ["B", "B", "T"] },
+    "ton":            { "count": 3, "rooms": ["B", "B", "P"] }
+  },
+  "rugs": [
+    { "type": "kassei", "room": "S", "w": 3, "h": 1 },
+    { "type": "rood",   "room": "T", "w": 2, "h": 1 }
+  ],
+  "people": [
+    { "id": "floris",    "name": "Floris",    "kind": "victim", "race": "human", "avatar": 10 },
+    { "id": "aelbrecht", "name": "Aelbrecht", "kind": "human",  "avatar": 17 },
+    { "id": "bragh",     "name": "Bragh",     "kind": "orc",    "avatar": 18 },
+    { "id": "clarisse",  "name": "Clarisse",  "kind": "human",  "avatar": 4 },
+    { "id": "dokka",     "name": "Dokka",     "kind": "orc",    "avatar": 6 },
+    { "id": "eskarn",    "name": "Eskarn",    "kind": "orc",    "avatar": 20 }
+  ]
+}

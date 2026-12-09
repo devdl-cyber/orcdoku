@@ -78,8 +78,12 @@ async function start() {
   buildBoard();
   buildLegend();
   const facts = puzzle.facts ?? [];
-  $("facts").innerHTML = facts.map(f => `<li>${factText(f, puzzle, { html: true })}</li>`).join("");
-  document.querySelector(".facts-box").hidden = facts.length === 0;   // geen feiten? geen vak
+  // breed bord (meer kolommen dan rijen): de afwijkende spelregel staat bovenaan bij de feiten en in de Regels
+  const leeg = B.cols - B.rows;
+  const wide = leeg > 0 ? [`Elke kolom heeft <b>hooguit 1</b> persoon: <b>${leeg} ${leeg === 1 ? "kolom blijft" : "kolommen blijven"} leeg</b>.`] : [];
+  if (leeg > 0) $("rule-rowcol").innerHTML = `In elke <b>rij</b> staat precies één persoon, in elke <b>kolom</b> hooguit één. Er zijn meer kolommen dan personen: <b>${leeg} ${leeg === 1 ? "kolom blijft" : "kolommen blijven"} leeg</b>.`;
+  $("facts").innerHTML = [...wide, ...facts.map(f => factText(f, puzzle, { html: true }))].map(t => `<li>${t}</li>`).join("");
+  document.querySelector(".facts-box").hidden = facts.length + wide.length === 0;   // geen feiten? geen vak
   render();
 
   $("btn-reset").onclick = () => { snapshot(); state = emptyState(); selected = null; save(); render(); };
@@ -121,7 +125,7 @@ async function buildCaseMenu(list, current, dir, thema) {
   const cases = await Promise.all(list.map(id =>
     fetch(`${dir}${id}.json`).then(r => r.json()).catch(() => ({ id, title: id }))));
   sel.innerHTML = cases.map((c, i) =>
-    `<option value="${list[i]}"${list[i] === current ? " selected" : ""}>${i + 1}. ${c.title}${c.difficulty ? ` (${c.difficulty}, ${c.size}×${c.size})` : ""}</option>`).join("");
+    `<option value="${list[i]}"${list[i] === current ? " selected" : ""}>${i + 1}. ${c.title}${c.difficulty ? ` (${c.difficulty}, ${c.size}×${c.cols ?? c.size})` : ""}</option>`).join("");
   // andere instellingen in de adresbalk (thema, vloer=zacht) blijven behouden
   sel.onchange = () => { const q = new URLSearchParams(location.search); q.set("zaak", sel.value); location.search = `?${q}`; };
 }
@@ -129,10 +133,12 @@ async function buildCaseMenu(list, current, dir, thema) {
 // ---------- bord opbouwen ----------
 function buildBoard() {
   const board = $("board");
-  board.style.setProperty("--n", B.n);
+  // breed bord (bv. 6 rijen x 10 kolommen): eigen aantal rijen en kolommen
+  board.style.setProperty("--rows", B.rows);
+  board.style.setProperty("--cols", B.cols);
   board.addEventListener("contextmenu", (e) => e.preventDefault());
-  for (let r = 0; r < B.n; r++) {
-    for (let c = 0; c < B.n; c++) {
+  for (let r = 0; r < B.rows; r++) {
+    for (let c = 0; c < B.cols; c++) {
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = `cell room-${B.room(r, c)}`;
@@ -187,10 +193,10 @@ function addRugs(board) {
     const horizontalPath = RUGS[g.type]?.path && g.w > g.h;
     const el = document.createElement("div");
     el.className = "rug";
-    el.style.left = `${g.c / B.n * 100}%`;
-    el.style.top = `${g.r / B.n * 100}%`;
-    el.style.width = `${g.w / B.n * 100}%`;
-    el.style.height = `${g.h / B.n * 100}%`;
+    el.style.left = `${g.c / B.cols * 100}%`;
+    el.style.top = `${g.r / B.rows * 100}%`;
+    el.style.width = `${g.w / B.cols * 100}%`;
+    el.style.height = `${g.h / B.rows * 100}%`;
     // onderlaag: de vloer van de kamer (per vakje één tegel), met hetzelfde lichte waas als de rest van de kamer
     const floor = puzzle.rooms[B.room(g.r, g.c)].floor;
     if (floor) {
@@ -212,17 +218,17 @@ function addWalls(board) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("class", "walls");
-  svg.setAttribute("viewBox", `0 0 ${B.n} ${B.n}`);
+  svg.setAttribute("viewBox", `0 0 ${B.cols} ${B.rows}`);
   svg.setAttribute("preserveAspectRatio", "none");
   const line = (x1, y1, x2, y2) => {
     const l = document.createElementNS(NS, "line");
     l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
     svg.appendChild(l);
   };
-  for (let r = 0; r < B.n; r++)
-    for (let c = 0; c < B.n; c++) {
-      if (c < B.n - 1 && B.room(r, c) !== B.room(r, c + 1)) line(c + 1, r, c + 1, r + 1);   // muur rechts
-      if (r < B.n - 1 && B.room(r, c) !== B.room(r + 1, c)) line(c, r + 1, c + 1, r + 1);   // muur onder
+  for (let r = 0; r < B.rows; r++)
+    for (let c = 0; c < B.cols; c++) {
+      if (c < B.cols - 1 && B.room(r, c) !== B.room(r, c + 1)) line(c + 1, r, c + 1, r + 1);   // muur rechts
+      if (r < B.rows - 1 && B.room(r, c) !== B.room(r + 1, c)) line(c, r + 1, c + 1, r + 1);   // muur onder
     }
   board.appendChild(svg);
 }
@@ -233,10 +239,10 @@ function addRoomLabels(board) {
   // andere kamer (of de rand) begint. Bij gelijke lengte wint het laagste stuk.
   for (const [id, room] of Object.entries(puzzle.rooms)) {
     let best = null;   // { r, from, to }
-    for (let r = 0; r < B.n; r++) {
+    for (let r = 0; r < B.rows; r++) {
       let start = -1;
-      for (let c = 0; c <= B.n; c++) {
-        const wallBelow = c < B.n && B.room(r, c) === id && (r === B.n - 1 || B.room(r + 1, c) !== id);
+      for (let c = 0; c <= B.cols; c++) {
+        const wallBelow = c < B.cols && B.room(r, c) === id && (r === B.rows - 1 || B.room(r + 1, c) !== id);
         if (wallBelow && start < 0) start = c;
         if (!wallBelow && start >= 0) {
           const len = c - start;
@@ -250,8 +256,8 @@ function addRoomLabels(board) {
     const label = document.createElement("span");
     label.className = "room-name";
     label.textContent = room.name;
-    label.style.left = `${(best.from + best.to + 1) / 2 / B.n * 100}%`;
-    label.style.top = `${(best.r + 1) / B.n * 100}%`;
+    label.style.left = `${(best.from + best.to + 1) / 2 / B.cols * 100}%`;
+    label.style.top = `${(best.r + 1) / B.rows * 100}%`;
     board.appendChild(label);
   }
 }

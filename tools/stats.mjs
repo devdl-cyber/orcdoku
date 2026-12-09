@@ -16,7 +16,7 @@ const OBJECTS = objectsOf(p);
 const B = makeBoard(p);
 
 const sols = solve(p, 3);
-console.log(`${p.title}  (${p.size}x${p.size}, ${p.people.length} personen, ${p.difficulty ?? "?"})`);
+console.log(`${p.title}  (${p.size}x${p.cols ?? p.size}, ${p.people.length} personen, ${p.difficulty ?? "?"})`);
 console.log(sols.length === 1 ? "Oplossing: UNIEK" : `Oplossing: ${sols.length === 0 ? "GEEN" : sols.length + "+ (niet uniek!)"}`);
 const s = sols[0];
 

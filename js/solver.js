@@ -3,6 +3,8 @@
 //
 // Spelregels:
 //  1. In elke rij en elke kolom staat precies één persoon.
+//     Breed bord ("cols" > "size", bv. 6 rijen x 10 kolommen): elke rij precies één, elke kolom HOOGUIT één
+//     persoon - er blijven dus cols - size kolommen leeg.
 //  2. Niemand staat op een voorwerp dat niet betreedbaar is (catapult, koe, ...).
 //  3. Elke aanwijzing klopt.
 //  4. De moordenaar is de enige verdachte die alleen met het slachtoffer in een kamer was.
@@ -443,8 +445,12 @@ export function raceOf(p) {
   return p.race ?? (p.avatar != null && p.avatar % 6 < 3 ? "orc" : "human");
 }
 
+// Afmetingen: "size" = aantal rijen (= aantal personen), "cols" = aantal kolommen (standaard = size).
+export const rowsOf = (puzzle) => puzzle.size;
+export const colsOf = (puzzle) => puzzle.cols ?? puzzle.size;
+
 export function makeBoard(puzzle) {
-  const n = puzzle.size;
+  const rows = rowsOf(puzzle), cols = colsOf(puzzle);
   const obj = {};
   const OBJ = objectsOf(puzzle);
   for (const o of puzzle.objects) obj[`${o.r},${o.c}`] = o.type;
@@ -453,7 +459,7 @@ export function makeBoard(puzzle) {
     for (let r = g.r; r < g.r + g.h; r++)
       for (let c = g.c; c < g.c + g.w; c++) rug[`${r},${c}`] = g.type;
   return {
-    n,
+    rows, cols,
     room: (r, c) => puzzle.layout[r][c],
     obj: (r, c) => obj[`${r},${c}`] ?? null,
     rug: (r, c) => rug[`${r},${c}`] ?? null,
@@ -465,7 +471,7 @@ export function makeBoard(puzzle) {
     neighbours(r, c) {
       const room = puzzle.layout[r][c];
       return DIRS.map(([dr, dc]) => [r + dr, c + dc])
-        .filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n && puzzle.layout[a][b] === room);
+        .filter(([a, b]) => a >= 0 && b >= 0 && a < rows && b < cols && puzzle.layout[a][b] === room);
     },
   };
 }
@@ -490,7 +496,7 @@ export function unaryOk(rule, r, c, B) {
     case "nextToAny":  return B.neighbours(r, c).some(([a, b]) => rule.objects.includes(B.obj(a, b)));
     // in een hoek van de eigen kamer: aan twee aangrenzende kanten (boven/onder + links/rechts) een muur of de rand
     case "corner": {
-      const wall = (a, b) => a < 0 || b < 0 || a >= B.n || b >= B.n || B.room(a, b) !== B.room(r, c);
+      const wall = (a, b) => a < 0 || b < 0 || a >= B.rows || b >= B.cols || B.room(a, b) !== B.room(r, c);
       return (wall(r - 1, c) || wall(r + 1, c)) && (wall(r, c - 1) || wall(r, c + 1));
     }
     // "de enige orc op een stoel": zelf op dat voorwerp (unair), de rest hangt af van de anderen (fullOk)
@@ -537,8 +543,8 @@ export function ruleOk(rule, me, pos, puzzle, B = makeBoard(puzzle)) {
 // Op hoeveel vakjes kan iemand staan op basis van alleen zijn eigen unaire regels?
 export function candidateCount(person, puzzle, B = makeBoard(puzzle)) {
   let n = 0;
-  for (let r = 0; r < B.n; r++)
-    for (let c = 0; c < B.n; c++)
+  for (let r = 0; r < B.rows; r++)
+    for (let c = 0; c < B.cols; c++)
       if (B.walkable(r, c) && (person.rules ?? []).every(rule => unaryOk(rule, r, c, B) !== false)) n++;
   return n;
 }
@@ -550,6 +556,8 @@ export function factOk(fact, pos, puzzle, B) {
     case "roomEmpty":     return inRoom(fact.room).length === 0;
     case "noKindInRoom":  return !inRoom(fact.room).some(p => raceOf(p) === fact.kind);
     case "roomCount":     return inRoom(fact.room).length === fact.count;
+    // breed bord: "in de 3e kolom stond niemand"
+    case "colEmpty":      return !puzzle.people.some(p => pos[p.id][1] === fact.col);
     case "emptyRooms":    return Object.keys(puzzle.rooms).filter(id => inRoom(id).length === 0).length === fact.count;
     // "precies 1 orc stond op een plas" / "geen enkele human stond op een stoel"
     case "kindOn":        return puzzle.people.filter(p => raceOf(p) === fact.kind && B.obj(...pos[p.id]) === fact.object).length === fact.count;
@@ -581,9 +589,11 @@ export function findKiller(puzzle, pos, B = makeBoard(puzzle)) {
 //  - regels tussen twee personen en "slachtoffer alleen met de moordenaar" meteen toepassen,
 //  - elke vrije rij en kolom moet nog door iemand gevuld kunnen worden,
 //  - rijen/kolommen als bits (bord tot 30x30).
+const popcount = (x) => { let k = 0; for (; x; x &= x - 1) k++; return k; };
+
 export function solve(puzzle, max = 2, opts = {}) {
   const B = makeBoard(puzzle);
-  const n = B.n;
+  const rows = B.rows, cols = B.cols;
   const people = puzzle.people;
   const P = people.length;
   const facts = puzzle.facts ?? [];
@@ -591,19 +601,21 @@ export function solve(puzzle, max = 2, opts = {}) {
   const idx = Object.fromEntries(people.map((p, i) => [p.id, i]));
   const victim = people.findIndex(p => p.kind === "victim");
   const race = people.map(raceOf);
-  const ALL = (1 << n) - 1;
+  const ALL_R = (1 << rows) - 1, ALL_C = (1 << cols) - 1;
 
-  // vakjes als getal: r * n + c
-  const R = (x) => (x / n) | 0, C = (x) => x % n;
+  // vakjes als getal: r * cols + c
+  const R = (x) => (x / cols) | 0, C = (x) => x % cols;
+  const cells = rows * cols;
   const roomOfCell = [];
-  for (let x = 0; x < n * n; x++) roomOfCell.push(B.room(R(x), C(x)));
+  for (let x = 0; x < cells; x++) roomOfCell.push(B.room(R(x), C(x)));
 
-  // kandidaten per persoon op basis van de eigen (unaire) regels
+  // kandidaten per persoon op basis van de eigen (unaire) regels (en feiten "kolom X was leeg")
+  const emptyCol = new Set(facts.filter(f => f.type === "colEmpty").map(f => f.col));
   const cand = people.map(p => {
     const list = [];
-    for (let r = 0; r < n; r++)
-      for (let c = 0; c < n; c++)
-        if (B.walkable(r, c) && (p.rules ?? []).every(rule => unaryOk(rule, r, c, B) !== false)) list.push(r * n + c);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        if (B.walkable(r, c) && !emptyCol.has(c) && (p.rules ?? []).every(rule => unaryOk(rule, r, c, B) !== false)) list.push(r * cols + c);
     return list;
   });
 
@@ -634,7 +646,7 @@ export function solve(puzzle, max = 2, opts = {}) {
   const earlyFacts = facts.filter(f => f.type === "roomEmpty" || f.type === "noKindInRoom" || f.type === "roomCount");
   // orc/human-regels vroeg toepassen (anders pas op het einde: traag)
   const objOfCell = [];
-  for (let x = 0; x < n * n; x++) objOfCell.push(B.obj(R(x), C(x)));
+  for (let x = 0; x < cells; x++) objOfCell.push(B.obj(R(x), C(x)));
   const kindOnFacts = facts.filter(f => f.type === "kindOn");
   const apart = facts.some(f => f.type === "kindsApart");
   const onlyOnRules = [];      // [persoonIndex, voorwerp, soort of null]
@@ -736,8 +748,10 @@ export function solve(puzzle, max = 2, opts = {}) {
       if (!list.length) return;
       if (!bestList || list.length < bestList.length) { best = i; bestList = list; }
     }
-    // elke vrije rij en kolom moet nog iemand kunnen krijgen
-    if ((rowsCov | usedR) !== ALL || (colsCov | usedC) !== ALL) return;
+    // elke vrije rij moet nog iemand kunnen krijgen; elke vrije kolom ook, behalve op een breed bord
+    // (daar blijven kolommen leeg - wel moeten er genoeg kolommen over zijn voor wie nog niet staat)
+    if ((rowsCov | usedR) !== ALL_R) return;
+    if (cols === rows ? (colsCov | usedC) !== ALL_C : popcount(colsCov & ~usedC) < P - placed) return;
     // slachtoffer staat al: er moet nog een verdachte bij kunnen (of er al staan)
     if (victim >= 0 && pos[victim] >= 0) {
       const vRoom = roomOfCell[pos[victim]];

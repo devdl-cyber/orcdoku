@@ -1,6 +1,6 @@
 // Orcdoku - aanwijzingen en feiten als gewone tekst, automatisch gemaakt uit de regels.
 // Zo zegt de tekst altijd precies wat de oplosser controleert.
-import { RUGS, raceOf, objectsOf, themeOf, kindsOf } from "./solver.js";
+import { RUGS, raceOf, objectsOf, themeOf, kindsOf, colsOf } from "./solver.js";
 
 // namen van de twee groepen: orc/human, of die van het thema (bv. man/vrouw, meervoud mannen/vrouwen)
 let P = null;   // de zaak waarvoor nu tekst gemaakt wordt
@@ -76,7 +76,7 @@ function regelTekst(rule, person, puzzle) {
   const obj = metLidwoord;
   const kamer = (id) => kamerZin(puzzle, id);
   const naam = (id) => puzzle.people.find(p => p.id === id)?.name ?? id;
-  const n = puzzle.size;
+  const n = puzzle.size, nc = colsOf(puzzle);   // rijen / kolommen (breed bord: meer kolommen)
   switch (rule.type) {
     case "inRoom":      return ["was", vet(kamer(rule.room))];
     case "notInRoom":   return ["was", `${vet("niet")} ${kamer(rule.room)}`];
@@ -88,9 +88,9 @@ function regelTekst(rule, person, puzzle) {
     case "notNextTo":   return [stond, `${vet("niet naast")} ${obj(rule.object)}`];
     case "nextToAny":   return [stond, `${vet("naast")} ${rule.objects.map(obj).join(` ${vet("of")} `)}`];
     case "row":         return [stond, `in de ${vet(rijNaam(rule.row, n))}`];
-    case "col":         return [stond, `in de ${vet(kolomNaam(rule.col, n))}`];
+    case "col":         return [stond, `in de ${vet(kolomNaam(rule.col, nc))}`];
     case "rowIn":       return [stond, `in de ${rule.rows.map(r => vet(rijNaam(r, n))).join(" of de ")}`];
-    case "colIn":       return [stond, `in de ${rule.cols.map(c => vet(kolomNaam(c, n))).join(" of de ")}`];
+    case "colIn":       return [stond, `in de ${rule.cols.map(c => vet(kolomNaam(c, nc))).join(" of de ")}`];
     case "corner":      return [stond, `in een ${vet("hoek")} van de kamer`];
     case "sameRoom":    return ["was", `in ${vet("dezelfde kamer")} als ${naam(rule.other)}`];
     case "notSameRoom": return ["was", `${vet("niet")} in dezelfde kamer als ${naam(rule.other)}`];
@@ -149,6 +149,7 @@ export function factText(fact, puzzle, { html = false } = {}) {
     }
     case "kindsApart": { const [a, b] = kindsOf(puzzle);
                          t = `${vet("Geen enkele " + soortNaam(a))} was in een kamer met een ${vet(soortNaam(b))}.`; break; }
+    case "colEmpty":     t = `In de ${vet(kolomNaam(fact.col, colsOf(puzzle)))} stond ${vet("niemand")}.`; break;
     case "emptyRooms":   t = `Er ${fact.count === 1 ? "was" : "waren"} ${vet(`precies ${fact.count} lege ${fact.count === 1 ? "kamer" : "kamers"}`)}.`; break;
     default:             t = `(onbekend feit: ${fact.type})`;
   }

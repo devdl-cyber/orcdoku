@@ -98,6 +98,14 @@ node tools/generate.mjs puzzles/specs/zaak-XXX.json --seed 1          # schrijft
 - Wil de gebruiker iets bijsturen ("die aanwijzing is te makkelijk"), pas dan het gegenereerde zaakbestand met
   de hand aan volgens de werkwijze hieronder, of genereer opnieuw met een andere seed.
 
+## Brede borden (bv. 6x10, zaak 16)
+Recept/zaak met `"size": 6, "cols": 10`: 6 rijen (= 6 personen), 10 kolommen. Regel: elke rij precies één persoon,
+elke kolom **hooguit** één - er blijven `cols - size` kolommen leeg. Oplosser (`rowsOf`/`colsOf`, B.rows/B.cols),
+generator, check.mjs, clues.js en het spel ondersteunen het. Het spel zet de afwijkende regel bovenaan bij de
+feiten en past de Regels aan. Nieuw feit (alleen op brede borden): `colEmpty {col}` -> "In de tweede kolom stond
+niemand." De simulatie gebruikt op een breed bord geen "verborgen enkeling" per kolom (een kolom mag leeg zijn).
+Met 6 personen plaatst de simulatie vaak maar 2-4: kies liefst een seed met 1-2 `colEmpty`-feiten.
+
 ## Losse thema's (bv. "school")
 Staan **los** van de gewone zaken (wens van de gebruiker): eigen map `puzzles/<thema>/` met eigen `index.json`
 en recepten in `puzzles/<thema>/specs/`, spelen via `http://localhost:8080/?thema=school`.
